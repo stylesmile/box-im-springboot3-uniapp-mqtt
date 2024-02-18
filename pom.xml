@@ -140,10 +140,15 @@
         <repository>
             <id>aliyun-maven</id>
             <name>aliyun maven</name>
-            <url>http://maven.aliyun.com/nexus/content/groups/public/</url>
+            <url>http://maven.aliyun.com/repository/public/</url>
             <snapshots>
                 <enabled>false</enabled>
             </snapshots>
+        </repository>
+        <!-- maven 官方仓库-->
+        <repository>
+            <id>maven1</id>
+            <url>https://repo1.maven.org/maven2/</url>
         </repository>
     </repositories>
 </project>
