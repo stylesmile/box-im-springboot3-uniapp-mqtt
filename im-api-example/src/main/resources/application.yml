@@ -7,6 +7,7 @@ server:
   servlet:
     context-path: /
 
+
 knife4j:
   enable: true
   openapi:
@@ -25,5 +26,6 @@ knife4j:
         group-name: 分组名称
         api-rule: package
         api-rule-resources:
-          - com.bx.implatform.controller
+          - com.bx.api.controller
+
 
