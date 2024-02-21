@@ -10,15 +10,15 @@ spring:
       matching-strategy: ant_path_matcher
   datasource:
     driver-class-name: com.mysql.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/solo-test?useSSL=false&useUnicode=true&characterEncoding=utf-8&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3306/fastboot-im?useSSL=false&useUnicode=true&characterEncoding=utf-8&allowPublicKeyRetrieval=true
     username: root
-    password: 123456
+    password: 12345678
   data:
     redis:
       host: 127.0.0.1
       port: 6379
-      database: 3
-      password: 123456
+      database: 4
+#      password: 123456
 
   servlet:
     multipart:
