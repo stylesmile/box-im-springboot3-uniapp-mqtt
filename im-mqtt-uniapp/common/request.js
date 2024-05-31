@@ -11,7 +11,8 @@ const request = (options) => {
 	}
 	return new Promise(function(resolve, reject) {
 		uni.request({
-			url: process.env.BASE_URL + options.url,
+			// url: process.env.BASE_URL + options.url,
+			url: "http://localhost:8888" + options.url,
 			method: options.method || 'GET',
 			header: header,
 			data: options.data || {},
