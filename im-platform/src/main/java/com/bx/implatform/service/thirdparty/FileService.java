@@ -44,15 +44,15 @@ public class FileService {
     private String videoPath;
 
 
-    @PostConstruct
-    public void init() {
-        if (!minioUtil.bucketExists(bucketName)) {
-            // 创建bucket
-            minioUtil.makeBucket(bucketName);
-            // 公开bucket
-            minioUtil.setBucketPublic(bucketName);
-        }
-    }
+//    @PostConstruct
+//    public void init() {
+//        if (!minioUtil.bucketExists(bucketName)) {
+//            // 创建bucket
+//            minioUtil.makeBucket(bucketName);
+//            // 公开bucket
+//            minioUtil.setBucketPublic(bucketName);
+//        }
+//    }
 
 
     public String uploadFile(MultipartFile file) {
