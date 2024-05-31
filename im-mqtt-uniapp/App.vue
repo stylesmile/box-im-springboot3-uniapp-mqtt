@@ -3,6 +3,8 @@
 	import http from './common/request';
 	import * as enums from './common/enums';
 	import * as wsApi from './common/wssocket';
+	import * as mqttApi from './common/mqtt';
+  import {mqttPublish} from "./common/mqtt";
 
 	export default {
 		data() {
@@ -18,11 +20,16 @@
 					this.initAudit();
 					// 初始化websocket
 					this.initWebSocket();
+					this.initMqtt();
 				}).catch((e) => {
 					console.log(e);
 					this.exit();
 				})
 			},
+			initMqtt() {
+        mqttApi.mqttConnect();
+        mqttApi.mqttPublish("1234");
+      },
 			initWebSocket() {
 				let loginInfo = uni.getStorageSync("loginInfo")
 				wsApi.init();

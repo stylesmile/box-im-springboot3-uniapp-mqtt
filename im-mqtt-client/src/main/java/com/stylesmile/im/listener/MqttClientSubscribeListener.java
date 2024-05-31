@@ -17,8 +17,12 @@ import java.nio.charset.StandardCharsets;
 public class MqttClientSubscribeListener {
 	private static final Logger logger = LoggerFactory.getLogger(MqttClientSubscribeListener.class);
 
-	@MqttClientSubscribe("/test/#")
+	@MqttClientSubscribe("/user/2")
 	public void subQos0(String topic, byte[] payload) {
+		logger.info("topic:{} payload:{}", topic, new String(payload, StandardCharsets.UTF_8));
+	}
+	@MqttClientSubscribe("/user/3")
+	public void user3(String topic, byte[] payload) {
 		logger.info("topic:{} payload:{}", topic, new String(payload, StandardCharsets.UTF_8));
 	}
 

@@ -16,6 +16,7 @@
         <module>im-client</module>
         <module>im-api-example</module>
         <module>im-mqtt-server</module>
+        <module>im-mqtt-client</module>
     </modules>
 
     <properties>
