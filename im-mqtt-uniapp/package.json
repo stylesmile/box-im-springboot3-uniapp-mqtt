@@ -3,7 +3,7 @@
 		"scripts": {
 			"dev-h5": {
 				"title": "开发环境-H5",
-				"browser":"chrome",
+				"browser": "chrome",
 				"env": {
 					"UNI_PLATFORM": "h5",
 					"BASE_URL": "/api",
@@ -20,7 +20,7 @@
 			},
 			"prod-h5": {
 				"title": "正式环境-H5",
-				"browser":"chrome",
+				"browser": "chrome",
 				"env": {
 					"UNI_PLATFORM": "h5",
 					"BASE_URL": "https://www.boxim.online/api",
@@ -36,5 +36,8 @@
 				}
 			}
 		}
+	},
+	"dependencies": {
+		"mqtt": "^5.7.0"
 	}
 }
