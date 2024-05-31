@@ -21,6 +21,10 @@ public class ClientService {
 		client.publish("/test/client", body.getBytes(StandardCharsets.UTF_8));
 		return true;
 	}
+	public boolean publish(String toptic,String body) {
+		client.publish(toptic, body.getBytes(StandardCharsets.UTF_8));
+		return true;
+	}
 
 	public boolean sub() {
 		client.subQos0("/test/#", (context, topic, message, payload) -> {
