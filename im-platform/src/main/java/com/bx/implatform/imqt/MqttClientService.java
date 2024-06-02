@@ -1,0 +1,47 @@
+package com.bx.implatform.imqt;
+
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import net.dreamlu.iot.mqtt.spring.client.MqttClientTemplate;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.nio.charset.StandardCharsets;
+
+/**
+ * @author wsq
+ */
+@Slf4j
+@Service
+public class MqttClientService {
+    @Value("mqtt.client.clientId")
+    String clientId;
+
+    @Resource
+    private MqttClientTemplate client;
+
+    /**
+     * 往mqtt推送消息
+     *
+     * @param receiceUserId 接收人id
+     * @param body          消息体
+     * @return bool
+     */
+    public boolean publish(Long receiceUserId, String body) {
+        client.publish("/user/message/" + receiceUserId, body.getBytes(StandardCharsets.UTF_8));
+        return true;
+    }
+
+    /**
+     * 订阅消息
+     *
+     * @return b
+     */
+    public boolean sub() {
+        client.subQos0("/message/" + clientId, (context, topic, message, payload) -> {
+            log.info(topic + '\t' + new String(payload, StandardCharsets.UTF_8));
+        });
+        return true;
+    }
+
+}

@@ -68,6 +68,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         vo.setAccessTokenExpiresIn(jwtProperties.getAccessTokenExpireIn());
         vo.setRefreshToken(refreshToken);
         vo.setRefreshTokenExpiresIn(jwtProperties.getRefreshTokenExpireIn());
+        vo.setRefreshTokenExpiresIn(jwtProperties.getRefreshTokenExpireIn());
+        vo.setUserId(session.getUserId());
         return vo;
     }
 

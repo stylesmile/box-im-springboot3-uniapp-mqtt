@@ -1,5 +1,6 @@
 package com.bx.implatform.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -7,7 +8,9 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.bx.imclient.IMClient;
 import com.bx.imcommon.contant.IMConstant;
+import com.bx.imcommon.enums.IMCmdType;
 import com.bx.imcommon.model.IMPrivateMessage;
+import com.bx.imcommon.model.IMSendInfo;
 import com.bx.imcommon.model.IMUserInfo;
 import com.bx.implatform.dto.PrivateMessageDTO;
 import com.bx.implatform.entity.Friend;
@@ -16,6 +19,7 @@ import com.bx.implatform.enums.MessageStatus;
 import com.bx.implatform.enums.MessageType;
 import com.bx.implatform.enums.ResultCode;
 import com.bx.implatform.exception.GlobalException;
+import com.bx.implatform.imqt.MqttClientService;
 import com.bx.implatform.mapper.PrivateMessageMapper;
 import com.bx.implatform.service.IFriendService;
 import com.bx.implatform.service.IPrivateMessageService;
@@ -41,6 +45,7 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
     private final IFriendService friendService;
     private final IMClient imClient;
     private final SensitiveFilterUtil sensitiveFilterUtil;
+    private final MqttClientService mqttClientService;
 
     @Override
     public Long sendMessage(PrivateMessageDTO dto) {
@@ -66,7 +71,13 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
         sendMessage.setSendToSelf(true);
         sendMessage.setData(msgInfo);
         sendMessage.setSendResult(true);
-        imClient.sendPrivateMessage(sendMessage);
+
+        IMSendInfo<Object> sendInfo = new IMSendInfo<>();
+        sendInfo.setCmd(IMCmdType.PRIVATE_MESSAGE.code());
+        sendInfo.setData(sendMessage.getData());
+        // 给mqtt 发消息
+        mqttClientService.publish(msgInfo.getRecvId(), JSON.toJSONString(sendMessage));
+        //imClient.sendPrivateMessage(sendMessage);
         log.info("发送私聊消息，发送id:{},接收id:{}，内容:{}", session.getUserId(), dto.getRecvId(), dto.getContent());
         return msg.getId();
     }

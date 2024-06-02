@@ -22,7 +22,7 @@ public class LoginController {
     private final IUserService userService;
 
     @PostMapping("/login")
-    @Operation(summary = "用户注册", description = "用户注册")
+    @Operation(summary = "用户登录", description = "用户登录")
     public Result register(@Valid @RequestBody LoginDTO dto) {
         LoginVO vo = userService.login(dto);
         return ResultUtils.success(vo);
