@@ -1,19 +1,16 @@
 
-###  **盒子IM** 
+###  **springboot3-IM** 
 ![MIT协议](https://img.shields.io/badge/license-MIT-red)
-[![star](https://gitee.com/bluexsx/box-im/badge/star.svg)](https://gitee.com/bluexsx/box-im) 
-[![star](https://img.shields.io/github/stars/bluexsx/box-im.svg?style=flat&logo=GitHub)](https://github.com/bluexsx/box-im) 
+[![star](https://gitee.com/stylesmile/box-im-springboot3)](https://gitee.com/bluexsx/box-im) 
+[![star](https://img.shields.io/github/stars/bluexsx/box-im.svg?style=flat&logo=GitHub)](https://github.com/stylesmile/box-im-springboot3) 
 <a href="#加入交流群"><img src="https://img.shields.io/badge/QQ交流群-green.svg?style=plasticr"></a>
 
-1. 盒子IM是一个仿微信实现的网页版聊天软件，目前完全开源。
-1. 支持私聊、群聊、离线消息、发送语音、图片、文件、emoji表情等功能
-1. 支持视频聊天(基于webrtc实现,需要ssl证书)
-1. 后端采用springboot+netty实现，网页端使用vue，移动端使用uniapp
-1. 服务器支持集群化部署，每个im-server仅处理自身连接用户的消息
-
-
-详细文档：https://www.yuque.com/u1475064/mufu2a
-
+1. springboot-IM是一个仿微信实现的网页版聊天软件，目前完全开源。
+2. 支持私聊、群聊、离线消息、发送语音、图片、文件、emoji表情等功能
+3. 支持视频聊天(基于webrtc实现,需要ssl证书)
+4. 后端采用springboot+netty实现，网页端使用vue，移动端使用uniapp
+5. 服务器支持集群化部署，每个im-server仅处理自身连接用户的消息
+6. 基于springboot3, mqtt, uniapp 打造
 
 #### 近期更新
 发布2.0版本，本次更新加入了uniapp版本:
@@ -26,21 +23,18 @@
 
 
 #### 在线体验
-web地址：https://www.boxim.online
 
 微信小程序：
-
 ![输入图片说明](%E6%88%AA%E5%9B%BE/wx%E5%B0%8F%E7%A8%8B%E5%BA%8F%E4%BA%8C%E7%BB%B4%E7%A0%81.jpg)
-
-H5地址: https://www.boxim.online/h5/ ,或扫码：
-
 ![输入图片说明](%E6%88%AA%E5%9B%BE/h5%E4%BA%8C%E7%BB%B4%E7%A0%81.png)
 
 
 账号：
 
-张三/123456
-李四/123456
+im/123456
+im2/123456
+
+
 
 也可以自行注册账号
 
@@ -48,18 +42,20 @@ H5地址: https://www.boxim.online/h5/ ,或扫码：
 
 一位网友的开源项目，基于盒子IM接口开发的仿QQ客户端，有兴趣的小伙伴可以也关注一下:
 
-https://gitee.com/zyzyteam/crim
+参考项目
+![box-im](https://gitee.com/bluexsx/box-im)
+![mica-mqtt](https://gitee.com/596392912/mica-mqtt)
 
 
 #### 项目结构
-|  模块  |     功能 |
-|-------------|------------|
-| im-platform | 与页面进行交互，处理业务请求 |
-| im-server   | 推送聊天消息|
-| im-client   | 消息推送sdk|
-| im-common   | 公共包  |
-| im-ui       | web页面  |
-| im-uniapp   | app页面  |
+| 模块                                        |     功能 |
+|-------------------------------------------|------------|
+| im-platform                               | 与页面进行交互，处理业务请求 |
+| [im-mqtt-server](im-mqtt-server)im-server | 推送聊天消息|
+| im-client                                 | 消息推送sdk|
+| im-common                                 | 公共包  |
+| im-ui                                     | web页面  |
+| im-mqtt-uniapp                            | app页面  |
 
 #### 消息推送方案
 ![输入图片说明](%E6%88%AA%E5%9B%BE/%E6%B6%88%E6%81%AF%E6%8E%A8%E9%80%81%E9%9B%86%E7%BE%A4%E5%8C%96.jpg)
