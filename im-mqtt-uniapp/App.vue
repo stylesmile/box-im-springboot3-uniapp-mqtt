@@ -19,8 +19,8 @@
 					// 审核
 					this.initAudit();
 					// 初始化websocket
-					this.initWebSocket();
-					this.initMqtt();
+					// this.initWebSocket();
+          this.initMqtt();
 				}).catch((e) => {
 					console.log(e);
 					this.exit();
@@ -28,7 +28,6 @@
 			},
 			initMqtt() {
         mqttApi.mqttConnect();
-        mqttApi.mqttPublish("1234");
       },
 			initWebSocket() {
 				let loginInfo = uni.getStorageSync("loginInfo")
@@ -57,15 +56,15 @@
 				});
 				wsApi.onClose((res) => {
 					// 3000是客户端主动关闭
-					if (res.code != 3000) {
-						// 重新连接
-						uni.showToast({
-							title: '连接已断开，尝试重新连接...',
-							icon: 'none',
-						})
-						let loginInfo = uni.getStorageSync("loginInfo")
-						wsApi.reconnect(process.env.WS_URL, loginInfo.accessToken);
-					}
+					// if (res.code != 3000) {
+					// 	// 重新连接
+					// 	uni.showToast({
+					// 		title: '连接已断开，尝试重新连接...',
+					// 		icon: 'none',
+					// 	})
+					// 	let loginInfo = uni.getStorageSync("loginInfo")
+					// 	wsApi.reconnect(process.env.WS_URL, loginInfo.accessToken);
+					// }
 				})
 			},
 			loadPrivateMessage(minId) {

@@ -2,11 +2,12 @@ import mqtt from 'mqtt' //引入mqtt依赖
 
 var client
 let mqttConnected = false  //mqtt连接状态，这个可以不要，直接查询client.connected即可
-const publishTopic = '/user/3'  //发布Topic
+const publishTopic = '/000001'  //发布Topic
+const loginInfo = uni.getStorageSync("loginInfo");
 const MQTT_IP = '127.0.0.1:8083' //mqtt地址端口
 const MQTT_OPTIONS = {
     connectTimeout: 5000,      //连接超时时间
-    clientId: 'user_1',  //clientId不能重复，这里可以随机生成
+    clientId: '/user/1',  //clientId不能重复，这里可以随机生成
     username: 'test',         //用户名
     password: 'test',         //密码
     clean: false
@@ -17,96 +18,60 @@ export function mqttConnect() {
     client = mqtt.connect('mqtt://' + MQTT_IP, MQTT_OPTIONS, function (err) {
         console.log(err)
     })
-    // #ifdef H5
-    // client = mqtt.connect('ws://' + MQTT_IP, MQTT_OPTIONS,function(err){
-    //     console.log(err)
-    // })
-    // #endif
-    // #ifdef MP-WEIXIN||APP-PLUS
-    // client = mqtt.connect('wx://' + MQTT_IP, MQTT_OPTIONS,function(err){
-    //     console.log(err)
-    // })
-    // #endif
-
+    this.connect();
+    this.message();
+    // this.connect().then(
+    //     client.on('connect', function () {
+    //         console.log('连接成功')
+    //         mqttConnected = true
+    //     }).then(message
+    //     )
+    // )
+    this.mqttPublish("1234")
+}
+// 建立链接
+export function connect() {
     client.on('connect', function () {
-        console.log('连接成功')
+        console.log('mqtt连接成功')
         mqttConnected = true
     })
     if (!mqttConnected) {
         client.on('reconnect', function () {
-            console.log('连接成功')
+            console.log('mqtt连接成功')
             mqttConnected = true
         })
     }
-    // client
-    // .on('connect', function () {
-    //     console.log('连接成功')
-    //     mqttConnected = true
-    // }).on('reconnect', function (error) {
-    //     console.log('正在重连...', error)
-    //     mqttConnected = false
-    // }).on('error', function (error) {
-    //     console.log('连接失败...', error)
-    //     mqttConnected = false
-    // }).on('end', function () {
-    //     console.log('连接断开')
-    //     mqttConnected = false
-    // }).on('close', function () {
-    //     console.log('连接关闭')
-    //     mqttConnected = false
-    // }).on('offline', function () {
-    //     console.log('客户端下线')
-    // });
-    // client.on("connect", () => {
-    //     console.log('已连接到MQTT代理服务器');
-    //     client.subscribe(your_topic, (err) => {
-    //         if (err) {
-    //             // console.log('成功订阅topic: your_topic');
-    //             console.error('订阅失败：'+ err);
-    //         } else {
-    //             console.log('成功订阅topic: your_topic');
-    //         }
-    //     });
-    // });
-    let your_topic = "/user/2"
-    // while (mqttConnected){
-    //     // 订阅特定的topic
-    //     client.subscribe(your_topic, (err) => {
-    //         debugger
-    //         if (err) {
-    //             // console.log('成功订阅topic: your_topic');
-    //             console.error('订阅失败：' + err);
-    //         } else {
-    //             console.log('成功订阅topic: ' + your_topic + ' ' + err);
-    //         }
-    //     });
-    // }
+}
+//接收消息
+export function message() {
+    let your_topic = "/user/message/" + loginInfo.userId;
+    this.connect();
     // 订阅主题
     client.on("connect", () => {
         client.subscribe(your_topic, (err) => {
             if (err) {
-                console.error('订阅失败：' + err);
+                console.log('订阅失败：' + err);
             } else {
                 console.log('成功订阅topic: ' + your_topic + ' ' + err);
             }
         });
-    });
-    // 接收消息
-    // client.on('message', function (topic, message) {
-    client.on('message', function (your_topic, message) {
+    }).on('message', function (your_topic, message) {
+        // client.on('message', function (your_topic, message) {
+        // 接收消息
         // message is Buffer
         // Creating textDecoder instance
         let decoder = new TextDecoder("utf-8");
         // Using decode method to get string output
         let str = decoder.decode(message);
-        console.log("收到消息，"+str)
+        console.log("收到消息，" + str)
         // client.end()
     })
 }
 
-//发布消息
+
+
 export function mqttPublish(msg) {
-    if (true) {
+    if (mqttConnected) {
         // if(mqttConnected){
         client.publish(publishTopic, msg, {qos: 1, retain: false});//hello mqtt +
         console.log('发布了一条消息', msg)
@@ -126,5 +91,12 @@ export function mqttDisconnect() {
         client.end(true)
         mqttConnected = false
     }
-
+}
+export function mqttReconnected() {
+    if (!mqttConnected) {
+        client.on('reconnect', function () {
+            console.log('连接成功')
+            mqttConnected = true
+        })
+    }
 }

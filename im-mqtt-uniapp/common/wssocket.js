@@ -61,37 +61,37 @@ let init = () => {
 };
 
 let connect = (url, token) => {
-	wsurl = url;
-	accessToken = token;
-	if (isConnect) {
-		return;
-	}
-	uni.connectSocket({
-		url: wsurl,
-		success: (res) => {
-			console.log("websocket连接成功");
-		},
-		fail: (e) => {
-			console.log(e);
-			console.log("websocket连接失败，10s后重连");
-			setTimeout(() => {
-				connect();
-			}, 10000)
-		}
-	});
+	// wsurl = url;
+	// accessToken = token;
+	// if (isConnect) {
+	// 	return;
+	// }
+	// uni.connectSocket({
+	// 	url: wsurl,
+	// 	success: (res) => {
+	// 		console.log("websocket连接成功");
+	// 	},
+	// 	fail: (e) => {
+	// 		console.log(e);
+	// 		console.log("websocket连接失败，10s后重连");
+	// 		setTimeout(() => {
+	// 			connect();
+	// 		}, 10000)
+	// 	}
+	// });
 }
 
 //定义重连函数
 let reconnect = (wsurl, accessToken) => {
 	console.log("尝试重新连接");
-	if (isConnect) {
-		//如果已经连上就不在重连了
-		return;
-	}
-	rec && clearTimeout(rec);
-	rec = setTimeout(function() { // 延迟15秒重连  避免过多次过频繁请求重连
-		connect(wsurl, accessToken);
-	}, 15000);
+	// if (isConnect) {
+	// 	//如果已经连上就不在重连了
+	// 	return;
+	// }
+	// rec && clearTimeout(rec);
+	// rec = setTimeout(function() { // 延迟15秒重连  避免过多次过频繁请求重连
+	// 	connect(wsurl, accessToken);
+	// }, 15000);
 };
 
 //设置关闭连接
