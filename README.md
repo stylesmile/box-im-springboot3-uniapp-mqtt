@@ -11,8 +11,8 @@
 4. 后端采用springboot+netty实现，网页端使用vue，移动端使用uniapp
 5. 服务器支持集群化部署，每个im-server仅处理自身连接用户的消息
 6. 基于springboot3, mqtt, uniapp 打造
-
 #### 近期更新
+发布3.0版本，支持springboot3:
 发布2.0版本，本次更新加入了uniapp版本:
 
 - 支持移动端和web端同时在线，多端消息同步
