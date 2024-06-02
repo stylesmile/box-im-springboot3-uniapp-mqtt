@@ -14,9 +14,6 @@ export function handlePrivateMessage(msg) {
     //     loadStatus: "loading",
     //     status: this.$enums.MESSAGE_STATUS.UNSEND
     // }
-
-    let message = msg.message
-
     // 标记这条消息是不是自己发的
     msg.selfSend = msg.sendId == store.state.userStore.userInfo.id;
     // 好友id
@@ -36,7 +33,6 @@ export function handlePrivateMessage(msg) {
             store.commit("readedMessage", {
                 friendId: friendId
             })
-
         }
         return;
     }
