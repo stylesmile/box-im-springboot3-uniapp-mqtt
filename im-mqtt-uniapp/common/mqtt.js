@@ -4,10 +4,11 @@ var client
 let mqttConnected = false  //mqtt连接状态，这个可以不要，直接查询client.connected即可
 const publishTopic = '/000001'  //发布Topic
 const loginInfo = uni.getStorageSync("loginInfo");
-const MQTT_IP = '127.0.0.1:8083' //mqtt地址端口
+const MQTT_IP_ADDRESS = 'mqtt://127.0.0.1:1883' //mqtt地址端口
+const MQTT_WS_ADDRESS = 'ws://127.0.0.1:8083' //mqtt ws 地址端口
 const MQTT_OPTIONS = {
     connectTimeout: 5000,      //连接超时时间
-    clientId: '/user/1',  //clientId不能重复，这里可以随机生成
+    clientId: 'user_' + loginInfo.userId,  //clientId不能重复，这里可以随机生成
     username: 'test',         //用户名
     password: 'test',         //密码
     clean: false
@@ -15,56 +16,58 @@ const MQTT_OPTIONS = {
 
 //创建客户端连接
 export function mqttConnect() {
-    client = mqtt.connect('mqtt://' + MQTT_IP, MQTT_OPTIONS, function (err) {
+    // client = mqtt.connect('mqtt://' + MQTT_IP, MQTT_OPTIONS, function (err) {
+    client = mqtt.connect(MQTT_WS_ADDRESS, MQTT_OPTIONS, function (err) {
         console.log(err)
     })
-    this.connect();
-    this.message();
-    // this.connect().then(
-    //     client.on('connect', function () {
-    //         console.log('连接成功')
-    //         mqttConnected = true
-    //     }).then(message
-    //     )
-    // )
+    this.connectMqtt();
+    this.messageMqtt();
+    // 测试消息
     this.mqttPublish("1234")
 }
 // 建立链接
-export function connect() {
+export function connectMqtt() {
     client.on('connect', function () {
         console.log('mqtt连接成功')
         mqttConnected = true
     })
+}
+// 重连
+export function reconnectMqtt() {
     if (!mqttConnected) {
         client.on('reconnect', function () {
-            console.log('mqtt连接成功')
+            console.log('mqtt重连成功')
             mqttConnected = true
         })
     }
 }
 //接收消息
-export function message() {
+export function messageMqtt() {
     let your_topic = "/user/message/" + loginInfo.userId;
-    this.connect();
-    // 订阅主题
-    client.on("connect", () => {
-        client.subscribe(your_topic, (err) => {
-            if (err) {
-                console.log('订阅失败：' + err);
-            } else {
-                console.log('成功订阅topic: ' + your_topic + ' ' + err);
+    client.on('connect', function () {
+        debugger
+        console.log('Connected')
+        // 订阅主题
+        client.subscribe(your_topic, function (err) {
+            console.log("err" + err)
+            if (!err) {
+                // 发布消息
+                client.publish('000001', 'Hello mqtt')
             }
-        });
-    }).on('message', function (your_topic, message) {
-        // client.on('message', function (your_topic, message) {
-        // 接收消息
+        })
+    })
+
+    // 接收消息
+    client.on('message', function (topic, message) {
+        debugger
         // message is Buffer
-        // Creating textDecoder instance
+        // console.log(" 收到消息" + message.toString())
+        // 接收消息
         let decoder = new TextDecoder("utf-8");
         // Using decode method to get string output
         let str = decoder.decode(message);
         console.log("收到消息，" + str)
-        // client.end()
+        client.end()
     })
 }
 
@@ -76,10 +79,12 @@ export function mqttPublish(msg) {
         client.publish(publishTopic, msg, {qos: 1, retain: false});//hello mqtt +
         console.log('发布了一条消息', msg)
     } else {
-        uni.showToast({
-            title: 'MQTT服务器未连接',
-            icon: 'none'
-        });
+        console.log("MQTT服务器未连接!")
+
+        // uni.showToast({
+        //     title: 'MQTT服务器未连接',
+        //     icon: 'none'
+        // });
     }
 }
 
