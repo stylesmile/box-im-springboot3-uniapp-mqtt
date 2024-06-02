@@ -28,10 +28,15 @@ public class MqttClientService {
      * @return bool
      */
     public boolean publish(Long receiceUserId, String body) {
-//        client.publish("/user/message/" + receiceUserId, body.getBytes(StandardCharsets.UTF_8));
         String topic = "/user/message/" + receiceUserId;
-        client.publish(topic, "body".getBytes(StandardCharsets.UTF_8));
+        client.publish(topic, body.getBytes(StandardCharsets.UTF_8));
         log.info("发送消息，topic" + topic + "," + body);
+        return true;
+    }
+
+    public boolean publish(Long receiceUserId, byte[] body) {
+        String topic = "/user/message/" + receiceUserId;
+        client.publish(topic,body);
         return true;
     }
 

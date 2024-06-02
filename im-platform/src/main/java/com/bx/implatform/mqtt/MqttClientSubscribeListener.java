@@ -22,7 +22,7 @@ public class MqttClientSubscribeListener {
 		logger.info("topic:{} payload:{}", topic, new String(payload, StandardCharsets.UTF_8));
 	}
 
-	@MqttClientSubscribe("/user/message/1")
+	@MqttClientSubscribe("/user/message1/1")
 	public void subQos01(String topic, byte[] payload) {
 		logger.info("topic:{} payload:{}", topic, new String(payload, StandardCharsets.UTF_8));
 	}

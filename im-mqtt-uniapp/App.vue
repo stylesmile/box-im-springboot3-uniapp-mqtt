@@ -111,53 +111,8 @@
 					}
 				})
 			},
-			handlePrivateMessage(msg) {
-				// 标记这条消息是不是自己发的
-				msg.selfSend = msg.sendId == store.state.userStore.userInfo.id;
-				// 好友id
-				let friendId = msg.selfSend ? msg.recvId : msg.sendId;
-				// 消息已读处理
-				if (msg.type == enums.MESSAGE_TYPE.READED) {
-					if (msg.selfSend) {
-						// 我已读对方的消息，清空已读数量
-						let chatInfo = {
-							type: 'PRIVATE',
-							targetId: friendId
-						}
-						store.commit("resetUnreadCount", chatInfo)
-					} else {
-						// 对方已读我的消息，修改消息状态为已读
-						store.commit("readedMessage", {
-							friendId: friendId
-						})
 
-					}
-					return;
-				}
-				this.loadFriendInfo(friendId).then((friend) => {
-					this.insertPrivateMessage(friend, msg);
-				})
 
-			},
-			insertPrivateMessage(friend, msg) {
-				// webrtc 信令
-				if (msg.type >= enums.MESSAGE_TYPE.RTC_CALL &&
-					msg.type <= enums.MESSAGE_TYPE.RTC_CANDIDATE) {}
-
-				let chatInfo = {
-					type: 'PRIVATE',
-					targetId: friend.id,
-					showName: friend.nickName,
-					headImage: friend.headImage
-				};
-				// 打开会话
-				store.commit("openChat", chatInfo);
-				// 插入消息
-				store.commit("insertMessage", msg);
-				// 播放提示音
-				!msg.selfSend && this.playAudioTip();
-
-			},
 			handleGroupMessage(msg) {
 				// 标记这条消息是不是自己发的
 				msg.selfSend = msg.sendId == store.state.userStore.userInfo.id;
@@ -192,22 +147,7 @@
 				// 播放提示音
 				!msg.selfSend && this.playAudioTip();
 			},
-			loadFriendInfo(id) {
-				return new Promise((resolve, reject) => {
-					let friend = store.state.friendStore.friends.find((f) => f.id == id);
-					if (friend) {
-						resolve(friend);
-					} else {
-						http({
-							url: `/friend/find/${id}`,
-							method: 'get'
-						}).then((friend) => {
-							store.commit("addFriend", friend);
-							resolve(friend)
-						})
-					}
-				});
-			},
+
 			loadGroupInfo(id) {
 				return new Promise((resolve, reject) => {
 					let group = store.state.groupStore.groups.find((g) => g.id == id);

@@ -146,14 +146,34 @@
 				};
 				// 打开会话
 				store.commit("openChat", chatInfo);
+
+        let msgInfo = {
+          id: 0,
+          fileId: file.uid,
+          sendId: this.mine.id,
+          content: JSON.stringify(data),
+          sendTime: new Date().getTime(),
+          selfSend: true,
+          type: this.$enums.MESSAGE_TYPE.IMAGE,
+          loadStatus: "loading",
+          status: this.$enums.MESSAGE_STATUS.UNSEND
+        }
 				// 插入消息
-				store.commit("insertMessage", msg);
+				store.commit("insertMessage", msgInfo);
 				// 播放提示音
 				!msg.selfSend && this.playAudioTip();
 
 			},
-			handleGroupMessage(msg) {
-				// 标记这条消息是不是自己发的
+
+
+
+
+
+
+
+
+
+      自己发的
 				msg.selfSend = msg.sendId == store.state.userStore.userInfo.id;
 				let groupId = msg.groupId;
 				// 消息已读处理

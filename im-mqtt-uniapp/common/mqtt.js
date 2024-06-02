@@ -1,4 +1,5 @@
-import mqtt from 'mqtt' //引入mqtt依赖
+import mqtt from 'mqtt'
+import {handlePrivateMessage} from "./message"; //引入mqtt依赖
 
 var client
 let mqttConnected = false  //mqtt连接状态，这个可以不要，直接查询client.connected即可
@@ -23,7 +24,7 @@ export function mqttConnect() {
     this.connectMqtt();
     this.messageMqtt();
     // 测试消息
-    this.mqttPublish("1234")
+    // this.mqttPublish("1234")
 }
 // 建立链接
 export function connectMqtt() {
@@ -43,31 +44,32 @@ export function reconnectMqtt() {
 }
 //接收消息
 export function messageMqtt() {
+    // 我的topic
     let your_topic = "/user/message/" + loginInfo.userId;
     client.on('connect', function () {
-        debugger
         console.log('Connected')
         // 订阅主题
         client.subscribe(your_topic, function (err) {
             console.log("err" + err)
-            if (!err) {
-                // 发布消息
-                client.publish('000001', 'Hello mqtt')
-            }
+            // if (!err) {
+            //     // 给服务器发布消息
+            //     client.publish('000001', 'Hello mqtt')
+            // }
         })
     })
 
     // 接收消息
     client.on('message', function (topic, message) {
-        debugger
         // message is Buffer
         // console.log(" 收到消息" + message.toString())
         // 接收消息
         let decoder = new TextDecoder("utf-8");
         // Using decode method to get string output
         let str = decoder.decode(message);
+        let o = JSON.parse(str);
+        handlePrivateMessage(o)
         console.log("收到消息，" + str)
-        client.end()
+        // client.end()
     })
 }
 
