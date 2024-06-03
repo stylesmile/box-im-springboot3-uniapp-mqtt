@@ -12,7 +12,8 @@ const MQTT_OPTIONS = {
     clientId: 'user_' + loginInfo.userId,  //clientId不能重复，这里可以随机生成
     username: 'test',         //用户名
     password: 'test',         //密码
-    clean: false
+    clean: false,
+    keepalive: 60 // 设置心跳间隔为60秒: false
 }
 
 //创建客户端连接
