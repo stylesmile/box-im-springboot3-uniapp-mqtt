@@ -3,7 +3,7 @@ import * as enums from "./enums";
 import http from "./request";
 
 export function handlePrivateMessage(msg) {
-    // let msgInfo = {
+    // let msg = {
     //     id: 0,
     //     fileId: file.uid,
     //     sendId: this.mine.id,
