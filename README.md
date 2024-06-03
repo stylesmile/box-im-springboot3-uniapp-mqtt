@@ -16,6 +16,8 @@
 2. uniapp vue3
 3. pc web
 
+### 详细文档：https://www.yuque.com/u1475064/mufu2a
+
 #### 近期更新
 发布3.0版本，支持springboot3:
 发布2.0版本，本次更新加入了uniapp版本:
