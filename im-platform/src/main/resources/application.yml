@@ -3,9 +3,9 @@ spring:
     active: dev
 
 ## 上下文路径
-#server:
-#  servlet:
-#    context-path: /
+server:
+  servlet:
+    context-path: /api
 
 knife4j:
   enable: true
