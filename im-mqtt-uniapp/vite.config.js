@@ -8,12 +8,13 @@ export default defineConfig({
 	server: {
 		proxy: {
 			'/api': {
-				rewrite: path => path.replace(/^\/api/, ''),
-				logLevel: 'debug',
-				target: 'http://localhost:8888',
+				//rewrite: (path) => path.replace(/^\/api/, ''),
+			    rewrite: (path) => path.replace(/^\/api/, ''),
+
+                logLevel: 'debug',
+                target: 'http://localhost:8888',
 				changeOrigin: true
-			},
-			
+			}
 		}
 	}
 })

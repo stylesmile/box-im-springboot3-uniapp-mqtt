@@ -28,6 +28,8 @@ public class MvcConfig implements WebMvcConfigurer {
                         "/swagger-resources/**", "/webjars/**", "/v2/**", "/swagger-ui.html/**",
                         //openapi config
                         "/doc.html/**",
+                        "/doc.html/**",
+                        "/api/doc.html",
                         "/v3/api-docs/**",
                         "/doc.html"
                 );
