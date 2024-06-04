@@ -19,6 +19,7 @@
 ### 详细文档：https://www.yuque.com/u1475064/mufu2a
 
 #### 近期更新
+发布4.0版本，支持mqtt:
 发布3.0版本，支持springboot3:
 发布2.0版本，本次更新加入了uniapp版本:
 
@@ -75,17 +76,17 @@ im2/123456
 #### 本地快速部署
 1.安装运行环境
 - 安装node:v14.16.0
-- 安装jdk:1.8
+- 安装jdk:17
 - 安装maven:3.6.3
 - 安装mysql:5.7,密码分别为root/root,运行sql脚本(脚本在im-platfrom的resources/db目录)
-- 安装redis:5.0
+- 安装redis:7.0
 - 安装minio，命令端口使用9001，并创建一个名为"box-im"的bucket，并设置访问权限为公开
 
 2.启动后端服务
 ```
 mvn clean package
 java -jar ./im-platform/target/im-platform.jar
-java -jar ./im-server/target/im-server.jar
+java -jar ./im-server/target/im-mqtt-server.jar
 ```
 
 3.启动前端web
