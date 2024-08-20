@@ -1,0 +1,97 @@
+{
+  "uni-app": {
+    "scripts": {
+      "dev-h5": {
+        "title": "开发环境-H5",
+        "browser": "edge",
+        "env": {
+          "UNI_PLATFORM": "h5",
+          "BASE_URL": "http://8.148.11.20:7070/api",
+          "WS_URL": "ws://8.148.11.20:7778/im"
+        }
+      },
+      "dev-wx-mini": {
+        "title": "开发环境-微信小程序",
+        "env": {
+          "UNI_PLATFORM": "mp-weixin",
+          "BASE_URL": "http://127.0.0.1:8888",
+          "WS_URL": "ws://127.0.0.1:8878/im"
+        }
+      },
+      "prod-h5": {
+        "title": "正式环境-H5",
+        "browser": "edge",
+        "env": {
+          "UNI_PLATFORM": "h5",
+          "BASE_URL": "http://8.148.11.20:7070/api",
+          "WS_URL": "ws://8.148.11.20:7778/im"
+        }
+      },
+      "prod-wx-mini": {
+        "title": "正式环境-微信小程序",
+        "env": {
+          "UNI_PLATFORM": "mp-weixin",
+          "BASE_URL": "https://www.boxim.online/api",
+          "WS_URL": "wss://www.boxim.online:81/im"
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/uni-app-plus": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/uni-components": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/uni-h5": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/uni-mp-alipay": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/uni-mp-baidu": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/uni-mp-kuaishou": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/uni-mp-lark": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/uni-mp-qq": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/uni-mp-toutiao": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/uni-mp-weixin": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/uni-quickapp-webview": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/uni-ui": "^1.4.23",
+    "@dcloudio/vite-plugin-uni": "^3.0.0-alpha-3060820221027003",
+    "@vue/runtime-core": "^3.4.19",
+    "mockjs": "^1.1.0",
+    "resolve": "^1.22.8",
+    "vue": "^3.2.41",
+    "vue-i18n": "^9.2.2",
+    "vuex": "^4.1.0"
+  },
+  "devDependencies": {
+    "@dcloudio/types": "^3.0.15",
+    "@dcloudio/uni-automator": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/uni-cli-shared": "^3.0.0-alpha-3060820221027003",
+    "@dcloudio/vite-plugin-uni": "^3.0.0-alpha-3060820221027003",
+    "@types/mockjs": "^1.0.7",
+    "@types/node": "^18.11.9",
+    "@typescript-eslint/eslint-plugin": "^5.42.0",
+    "@typescript-eslint/parser": "^5.42.0",
+    "autoprefixer": "^10.4.13",
+    "eslint": "^8.26.0",
+    "eslint-config-airbnb-base": "^15.0.0",
+    "eslint-config-prettier": "^8.5.0",
+    "eslint-import-resolver-alias": "^1.1.2",
+    "eslint-plugin-import": "^2.26.0",
+    "eslint-plugin-prettier": "^4.2.1",
+    "eslint-plugin-vue": "^9.7.0",
+    "postcss": "8.4.18",
+    "postcss-html": "^1.5.0",
+    "prettier": "^2.7.1",
+    "sass": "^1.55.0",
+    "stylelint": "^14.14.0",
+    "stylelint-config-prettier": "^9.0.3",
+    "stylelint-config-rational-order": "^0.1.2",
+    "stylelint-config-recommended-scss": "^8.0.0",
+    "stylelint-config-recommended-vue": "^1.4.0",
+    "stylelint-config-standard-scss": "^6.0.0",
+    "stylelint-order": "^5.0.0",
+    "ts-loader": "^9.5.1",
+    "tslint": "^6.1.3",
+    "tslint-config-standard": "^9.0.0",
+    "tslint-loader": "^3.5.4",
+    "typescript": "^4.9.5",
+    "vite": "^3.2.2"
+  }
+}
