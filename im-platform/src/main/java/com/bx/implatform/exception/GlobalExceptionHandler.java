@@ -72,7 +72,8 @@ public class GlobalExceptionHandler {
         String msg;
         if (bindResult.hasErrors()) {
             msg = bindResult.getAllErrors().get(0).getDefaultMessage();
-            if (msg.contains("NumberFormatException")) {
+            String ex = "NumberFormatException";
+            if (msg.contains(ex)) {
                 msg = "参数类型错误！";
             }
         } else {

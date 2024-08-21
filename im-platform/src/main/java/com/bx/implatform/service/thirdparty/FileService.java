@@ -89,8 +89,10 @@ public class FileService {
                 throw new GlobalException(ResultCode.PROGRAM_ERROR, "图片上传失败");
             }
             vo.setOriginUrl(generUrl(FileType.IMAGE, fileName));
+            // 30 * 1024
+            int value = 30720;
             // 大于30K的文件需上传缩略图
-            if (file.getSize() > 30 * 1024) {
+            if (file.getSize() > value) {
                 byte[] imageByte = ImageUtil.compressForScale(file.getBytes(), 30);
                 fileName = minioUtil.upload(bucketName, imagePath, Objects.requireNonNull(file.getOriginalFilename()), imageByte, file.getContentType());
                 if (StringUtils.isEmpty(fileName)) {

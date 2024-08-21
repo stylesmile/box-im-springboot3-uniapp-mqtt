@@ -82,7 +82,8 @@ public class MinioUtil {
             throw new RuntimeException();
         }
         String fileName = System.currentTimeMillis() + "";
-        if (originalFilename.lastIndexOf(".") >= 0) {
+        String point = ".";
+        if (originalFilename.lastIndexOf(point) >= 0) {
             fileName += originalFilename.substring(originalFilename.lastIndexOf("."));
         }
         String objectName = DateTimeUtils.getFormatDate(new Date(), DateTimeUtils.PARTDATEFORMAT) + "/" + fileName;
