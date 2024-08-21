@@ -17,9 +17,10 @@ public class PublishAllTask {
 
 	@Scheduled(fixedDelay = 1000)
 	public void run() {
-		mqttServer.publishAll("/user/1", "mica最牛皮".getBytes(StandardCharsets.UTF_8));
-		mqttServer.publishAll("/user/2", "mica最牛皮".getBytes(StandardCharsets.UTF_8));
-		mqttServer.publishAll("/test/123", "mica最牛皮".getBytes(StandardCharsets.UTF_8));
+//		mqttServer.publishAll("/user/message/1", "mica最牛皮".getBytes(StandardCharsets.UTF_8));
+//		mqttServer.publishAll("/user/1", "mica最牛皮".getBytes(StandardCharsets.UTF_8));
+//		mqttServer.publishAll("/user/2", "mica最牛皮".getBytes(StandardCharsets.UTF_8));
+//		mqttServer.publishAll("/test/123", "mica最牛皮".getBytes(StandardCharsets.UTF_8));
 	}
 
 }
