@@ -36,7 +36,6 @@ export function handlePrivateMessage(msg) {
         }
         return;
     }
-    debugger
     loadFriendInfo(friendId).then((friend) => {
         insertPrivateMessage(friend, msg.data);
     })
