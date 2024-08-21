@@ -21,7 +21,7 @@
         </dependency>
         <dependency>
             <groupId>com.bx</groupId>
-            <artifactId>im-commom</artifactId>
+            <artifactId>im-common</artifactId>
             <version>2.0.0</version>
         </dependency>
         <dependency>
