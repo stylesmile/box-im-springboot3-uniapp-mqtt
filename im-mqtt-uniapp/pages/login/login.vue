@@ -9,7 +9,9 @@
 				<uni-easyinput type="password" v-model="loginForm.password" prefix-icon="locked" placeholder="密码" />
 			</uni-forms-item>
 			<button @click="submit" type="primary">登录</button>
-		</uni-forms>
+      <button class="form-button" @click="jumpToRegister()" type="info">没有账号？立即注册</button>
+
+    </uni-forms>
 
 	</view>
 </template>
@@ -55,7 +57,10 @@
 						url: "/pages/chat/chat"
 					})
 				})
-			}
+			},
+      jumpToRegister() {
+        uni.navigateTo({ url: '/pages/register/index' })
+      }
 		},
 		onLoad() {
 			this.loginForm.userName = uni.getStorageSync("userName");

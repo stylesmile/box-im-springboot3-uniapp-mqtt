@@ -2,6 +2,8 @@
 	"pages": [{
 		"path": "pages/login/login"
 	}, {
+		"path": "pages/register/index"
+	}, {
 		"path": "pages/chat/chat"
 	}, {
 		"path": "pages/friend/friend"
