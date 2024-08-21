@@ -85,7 +85,6 @@ export default {
         data: this.registerForm,
         method: 'POST'
       }).then(data => {
-        debugger
         console.log("注册成功...")
         uni.showToast({title: '注册成功！'})
         uni.setStorageSync('userName', form.userName)
