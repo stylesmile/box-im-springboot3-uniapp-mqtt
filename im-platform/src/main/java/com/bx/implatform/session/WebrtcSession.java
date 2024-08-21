@@ -2,10 +2,11 @@ package com.bx.implatform.session;
 
 import lombok.Data;
 
-/*
+/**
  * webrtc 会话信息
- * @Author Blue
- * @Date 2022/10/21
+ *
+ * @author Blue
+ * date 2022/10/21
  */
 @Data
 public class WebrtcSession {

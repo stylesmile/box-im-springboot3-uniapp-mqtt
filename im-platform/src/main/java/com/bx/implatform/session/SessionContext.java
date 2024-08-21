@@ -1,14 +1,12 @@
 package com.bx.implatform.session;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import jakarta.servlet.http.HttpServletRequest;
-
-/*
- * @Description
- * @Author Blue
- * @Date 2022/10/21
+/**
+ * session 工具
+ * @author cy
  */
 public class SessionContext {
 

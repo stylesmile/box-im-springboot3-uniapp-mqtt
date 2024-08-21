@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 @Slf4j
 @Configuration
 @ComponentScan("com.bx.imclient")
+@SuppressWarnings("all")
 public class IMAutoConfiguration {
 
 }

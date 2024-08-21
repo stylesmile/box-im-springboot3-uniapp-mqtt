@@ -8,10 +8,15 @@ import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfi
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
 
+/**
+ * 启动类
+ * 禁用 security
+ * @author cy
+ */
 @Slf4j
 @EnableAspectJAutoProxy(exposeProxy = true)
 @MapperScan(basePackages = {"com.bx.implatform.mapper"})
-@SpringBootApplication(exclude = {SecurityAutoConfiguration.class})// 禁用secrity
+@SpringBootApplication(exclude = {SecurityAutoConfiguration.class})
 @ComponentScan("com.bx")
 public class IMPlatformApp {
 

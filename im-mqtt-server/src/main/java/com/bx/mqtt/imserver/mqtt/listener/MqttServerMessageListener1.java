@@ -1,5 +1,6 @@
 package com.bx.mqtt.imserver.mqtt.listener;
 
+import jakarta.annotation.Resource;
 import net.dreamlu.iot.mqtt.core.server.model.Message;
 import net.dreamlu.iot.mqtt.spring.server.MqttServerTemplate;
 import org.slf4j.Logger;
@@ -17,11 +18,11 @@ import org.tio.core.ChannelContext;
  * </p>
  *
  * @author wsq
+ * @Service
  */
-//@Service
 public class MqttServerMessageListener1 {
 	private static final Logger logger = LoggerFactory.getLogger(MqttServerMessageListener1.class);
-	@Autowired
+	@Resource
 	private MqttServerTemplate mqttServerTemplate;
 
 	@EventListener
