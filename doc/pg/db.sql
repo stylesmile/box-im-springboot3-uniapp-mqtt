@@ -1,19 +1,50 @@
-/*
- Navicat Premium Dump SQL
 
- Source Server         : wc-test-pg-5432
- Source Server Type    : PostgreSQL
- Source Server Version : 160003 (160003)
- Source Host           : localhost:5432
- Source Catalog        : springboot3-im
- Source Schema         : public
+CREATE SEQUENCE if not exists id_seq_im_friend
+INCREMENT 1
+MINVALUE 1
+MAXVALUE 9223372036854775807
+START 10000000
+CACHE 1;
 
- Target Server Type    : PostgreSQL
- Target Server Version : 160003 (160003)
- File Encoding         : 65001
+CREATE SEQUENCE if not exists id_seq_im_group
+INCREMENT 1
+MINVALUE 1
+MAXVALUE 9223372036854775807
+START 10000000
+CACHE 1;
 
- Date: 21/08/2024 11:06:05
-*/
+CREATE SEQUENCE if not exists id_seq_im_group_member
+INCREMENT 1
+MINVALUE 1
+MAXVALUE 9223372036854775807
+START 10000000
+CACHE 1;
+
+CREATE SEQUENCE if not exists id_seq_im_group_message
+INCREMENT 1
+MINVALUE 1
+MAXVALUE 9223372036854775807
+START 10000000
+CACHE 1;
+
+CREATE SEQUENCE if not exists id_seq_im_private_message
+INCREMENT 1
+MINVALUE 1
+MAXVALUE 9223372036854775807
+START 10000000
+CACHE 1;
+
+
+CREATE SEQUENCE if not exists id_seq_im_user
+INCREMENT 1
+MINVALUE 1
+MAXVALUE 9223372036854775807
+START 10000000
+CACHE 1;
+--alter table im_user alter column "id" set default nextval('id_seq_im_user');
+
+
+
 
 
 -- ----------------------------
@@ -225,52 +256,3 @@ CREATE INDEX "idx_group_id" ON "public"."im_group_member" USING btree (
     "group_id" "pg_catalog"."int8_ops" ASC NULLS LAST
     );
 
-
-CREATE SEQUENCE if not exists id_seq_im_friend
-INCREMENT 1
-MINVALUE 1
-MAXVALUE 9223372036854775807
-START 10000000
-CACHE 1;
-alter table im_friend alter column "id" set default nextval('id_seq_im_friend');
-
-CREATE SEQUENCE if not exists id_seq_im_group
-INCREMENT 1
-MINVALUE 1
-MAXVALUE 9223372036854775807
-START 10000000
-CACHE 1;
-alter table im_group alter column "id" set default nextval('id_seq_im_group');
-
-CREATE SEQUENCE if not exists id_seq_im_group_member
-INCREMENT 1
-MINVALUE 1
-MAXVALUE 9223372036854775807
-START 10000000
-CACHE 1;
-alter table im_group_member alter column "id" set default nextval('id_seq_im_group_member');
-
-CREATE SEQUENCE if not exists id_seq_im_group_message
-INCREMENT 1
-MINVALUE 1
-MAXVALUE 9223372036854775807
-START 10000000
-CACHE 1;
-alter table im_group_member alter column "id" set default nextval('id_seq_im_group_message');
-
-CREATE SEQUENCE if not exists id_seq_im_private_message
-INCREMENT 1
-MINVALUE 1
-MAXVALUE 9223372036854775807
-START 10000000
-CACHE 1;
-alter table im_private_message alter column "id" set default nextval('id_seq_im_private_message');
-
-
-CREATE SEQUENCE if not exists id_seq_im_user
-INCREMENT 1
-MINVALUE 1
-MAXVALUE 9223372036854775807
-START 10000000
-CACHE 1;
-alter table im_user alter column "id" set default nextval('id_seq_im_user');
