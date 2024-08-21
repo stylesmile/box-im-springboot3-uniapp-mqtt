@@ -7,13 +7,19 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
 
+/**
+ * 启动类
+ *
+ * @author cy
+ * 禁用security
+ */
 @Slf4j
 @EnableAspectJAutoProxy(exposeProxy = true)
 @MapperScan(basePackages = {"com.bx.api.mapper"})
-@SpringBootApplication(exclude = {SecurityAutoConfiguration.class})// 禁用secrity
-public class ApiApp {
+@SpringBootApplication(exclude = {SecurityAutoConfiguration.class})
+public class ApiExampleApp {
 
     public static void main(String[] args) {
-        SpringApplication.run(ApiApp.class, args);
+        SpringApplication.run(ApiExampleApp.class, args);
     }
 }
