@@ -84,7 +84,7 @@ CREATE TABLE "public"."im_group_member" (
                                             "alias_name" varchar(255) COLLATE "pg_catalog"."default",
                                             "head_image" varchar(255) COLLATE "pg_catalog"."default",
                                             "remark" varchar(255) COLLATE "pg_catalog"."default",
-                                            "quit" int2,
+                                            "quit" bool,
                                             "created_time" timestamp(6)
 )
 ;
