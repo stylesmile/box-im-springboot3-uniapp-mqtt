@@ -33,7 +33,7 @@ mybatis-plus:
   configuration:
     # 是否开启自动驼峰命名规则（camel case）映射，即从经典数据库列名 A_COLUMN（下划线命名） 到经典 Java 属性名 aColumn（驼峰命名） 的类似映射
     map-underscore-to-camel-case: true
-    #log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
     # mapper
   mapper-locations:
     # *.xml的具体路径
@@ -90,3 +90,8 @@ mqtt:
       truststore-path:          # 可选参数：ssl 双向认证 truststore 目录，支持 classpath:/ 路径。
       truststore-pass:          # 可选参数：ssl 双向认证 truststore 密码
 
+logging:
+  level:
+    com.baomidou: debug # MyBatis Plus 包下的日志级别
+    # 也可以指定具体的 Mapper 接口所在的包名，例如：
+    # your.package.name.mapper: debu
