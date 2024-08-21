@@ -21,7 +21,7 @@
     </uni-forms>
   </view>
   <button class="submit-button" type="primary" @click="register()">注册</button>
-  <button class="submit-button" @click="jumpToLogin()" type="info">已有账号，立即登录</button>
+  <button class="submit-button register" id="register" @click="jumpToLogin()" type="info">已有账号，立即登录</button>
 </template>
 
 <script lang="ts">
@@ -80,15 +80,6 @@ export default {
       uni.navigateTo({url: '/pages/login/login'})
     },
     register() {
-      // const registerForm = this.$refs.registerForm as any
-      // registerForm.validate().then((form: IRegisterForm) => {
-      //   loginApi.register(form).then(() => {
-      //     uni.showToast({ title: '注册成功！' })
-      //     uni.setStorageSync('userName', form.userName)
-      //     uni.setStorageSync('password', form.password)
-      //     this.jumpToLogin()
-      //   })
-      // })
       this.$http({
         url: '/register',
         data: this.registerForm,
@@ -101,12 +92,6 @@ export default {
         uni.setStorageSync('password', form.password)
         uni.setStorageSync("loginInfo", data);
         this.jumpToLogin()
-        // // 调用App.vue的初始化方法
-        // getApp().init()
-        // // 跳转到聊天页面
-        // uni.switchTab({
-        //   url: "/pages/chat/chat"
-        // })
       })
     }
   }
@@ -129,7 +114,10 @@ export default {
 
 .submit-button {
   margin: 100rpx;
-  margin-top: 20rpx;
+  margin-top: 30rpx;
   margin-bottom: 20rpx;
+}
+.register {
+	margin-top: 10rpx;
 }
 </style>

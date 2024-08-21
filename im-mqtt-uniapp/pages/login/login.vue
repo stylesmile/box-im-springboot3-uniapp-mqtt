@@ -9,7 +9,7 @@
 				<uni-easyinput type="password" v-model="loginForm.password" prefix-icon="locked" placeholder="密码" />
 			</uni-forms-item>
 			<button @click="submit" type="primary">登录</button>
-      <button class="form-button" @click="jumpToRegister()" type="info">没有账号？立即注册</button>
+			<button class="form-button register" @click="jumpToRegister()" type="info">没有账号？立即注册</button>
 
     </uni-forms>
 
@@ -59,7 +59,7 @@
 				})
 			},
       jumpToRegister() {
-        uni.navigateTo({ url: '/pages/register/index' })
+        uni.navigateTo({ url: '/pages/register/register' })
       }
 		},
 		onLoad() {
@@ -89,5 +89,8 @@
 			font-size: 60rpx;
 			font-weight: 600;
 		}
+	}
+	.register {
+		margin-top: 30rpx;
 	}
 </style>

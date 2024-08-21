@@ -2,7 +2,7 @@
 	"pages": [{
 		"path": "pages/login/login"
 	}, {
-		"path": "pages/register/index"
+		"path": "pages/register/register"
 	}, {
 		"path": "pages/chat/chat"
 	}, {
