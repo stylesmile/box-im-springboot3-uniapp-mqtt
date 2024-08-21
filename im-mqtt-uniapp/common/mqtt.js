@@ -1,5 +1,6 @@
 import mqtt from 'mqtt'
 import {handlePrivateMessage} from "./message"; //引入mqtt依赖
+import {getGuid} from "./guid"; //引入mqtt依赖
 
 var client
 let mqttConnected = false  //mqtt连接状态，这个可以不要，直接查询client.connected即可
@@ -9,7 +10,7 @@ const MQTT_IP_ADDRESS = 'mqtt://127.0.0.1:1883' //mqtt地址端口
 const MQTT_WS_ADDRESS = 'mqtt://127.0.0.1:8083' //mqtt ws 地址端口
 const MQTT_OPTIONS = {
     connectTimeout: 5000,      //连接超时时间
-    clientId: 'user_' + loginInfo.userId,  //clientId不能重复，这里可以随机生成
+    clientId: getGuid() +'_user_' + loginInfo.userId,  //clientId不能重复，这里可以随机生成
     username: 'test',         //用户名
     password: 'test',         //密码
     clean: false,
@@ -62,7 +63,7 @@ export function messageMqtt() {
     // 接收消息
     client.on('message', function (topic, message) {
         // message is Buffer
-        // console.log(" 收到消息" + message.toString())
+        console.log(" 收到消息" + message.toString())
         // 接收消息
         let decoder = new TextDecoder("utf-8");
         // Using decode method to get string output
