@@ -17,11 +17,11 @@ export function handlePrivateMessage(msg) {
     // 标记这条消息是不是自己发的
     msg.selfSend = msg.sendId == store.state.userStore.userInfo.id;
     // 好友id
-    let friendId = msg.selfSend ? msg.recvId : msg.sendId;
+    let friendId = msg.data.selfSend ? msg.data.recvId : msg.data.sendId;
     let messageType = msg.type;
     // 消息已读处理
     if (messageType == enums.MESSAGE_TYPE.READED) {
-        if (msg.selfSend) {
+        if (msg.data.selfSend) {
             // 我已读对方的消息，清空已读数量
             let chatInfo = {
                 type: 'PRIVATE',
@@ -36,8 +36,9 @@ export function handlePrivateMessage(msg) {
         }
         return;
     }
+    debugger
     loadFriendInfo(friendId).then((friend) => {
-        insertPrivateMessage(friend, msg);
+        insertPrivateMessage(friend, msg.data);
     })
 
 }

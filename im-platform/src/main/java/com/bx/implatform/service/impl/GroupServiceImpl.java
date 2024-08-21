@@ -236,6 +236,12 @@ public class GroupServiceImpl extends ServiceImpl<GroupMapper, Group> implements
             vo.setOnline(onlineUserIds.contains(m.getUserId()));
             return vo;
         }).sorted((m1, m2) -> m2.getOnline().compareTo(m1.getOnline())).collect(Collectors.toList());
+
+//        return members.stream().map(m -> {
+//            GroupMemberVO vo = BeanUtils.copyProperties(m, GroupMemberVO.class);
+//            vo.setOnline(onlineUserIds.contains(m.getUserId()));
+//            return vo;
+//        }).sorted((m1, m2) -> m2.getOnline().compareTo(m1.getOnline())).collect(Collectors.toList());
     }
 
 }

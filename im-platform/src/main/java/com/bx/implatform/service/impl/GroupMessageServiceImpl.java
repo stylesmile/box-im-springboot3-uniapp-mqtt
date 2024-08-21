@@ -23,7 +23,7 @@ import com.bx.implatform.enums.MessageType;
 import com.bx.implatform.enums.ResultCode;
 import com.bx.implatform.exception.GlobalException;
 import com.bx.implatform.mapper.GroupMessageMapper;
-import com.bx.implatform.mqtt.MqttClientService;
+//import com.bx.implatform.mqtt.MqttClientService;
 import com.bx.implatform.service.IGroupMemberService;
 import com.bx.implatform.service.IGroupMessageService;
 import com.bx.implatform.service.IGroupService;
@@ -52,7 +52,7 @@ public class GroupMessageServiceImpl extends ServiceImpl<GroupMessageMapper, Gro
     private final RedisTemplate<String, Object> redisTemplate;
     private final IMClient imClient;
     private final SensitiveFilterUtil sensitiveFilterUtil;
-    private final MqttClientService mqttClientService;
+//    private final MqttClientService mqttClientService;
 
     @Override
     public Long sendMessage(GroupMessageDTO dto) {
@@ -93,10 +93,10 @@ public class GroupMessageServiceImpl extends ServiceImpl<GroupMessageMapper, Gro
         sendMessage.setRecvIds(userIds);
         sendMessage.setSendResult(false);
         sendMessage.setData(msgInfo);
-        for (Long userId :userIds){
-            mqttClientService.publish(userId, JSON.toJSONString(msgInfo));
-        }
-//        imClient.sendGroupMessage(sendMessage);
+//        for (Long userId :userIds){
+//            mqttClientService.publish(userId, JSON.toJSONString(msgInfo));
+//        }
+        imClient.sendGroupMessage(sendMessage);
         log.info("发送群聊消息，发送id:{},群聊id:{},内容:{}", session.getUserId(), dto.getGroupId(), dto.getContent());
         return msg.getId();
     }

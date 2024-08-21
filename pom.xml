@@ -11,7 +11,7 @@
 
     <modules>
         <module>im-platform</module>
-        <module>im-server</module>
+<!--        <module>im-server</module>-->
         <module>im-commom</module>
         <module>im-client</module>
 <!--        <module>im-api-example</module>-->
