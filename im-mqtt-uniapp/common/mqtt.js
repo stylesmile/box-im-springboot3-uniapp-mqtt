@@ -7,7 +7,10 @@ let mqttConnected = false  //mqtt连接状态，这个可以不要，直接查�
 const publishTopic = '/000001'  //发布Topic
 const loginInfo = uni.getStorageSync("loginInfo");
 const MQTT_IP_ADDRESS = 'mqtt://127.0.0.1:1883' //mqtt地址端口
-const MQTT_WS_ADDRESS = 'mqtt://127.0.0.1:8083' //mqtt ws 地址端口
+let MQTT_WS_ADDRESS = process.env.MQTT_WS_URL //mqtt ws 地址端口
+if(!MQTT_WS_ADDRESS){
+    MQTT_WS_ADDRESS = "mqtt://127.0.0.1:8083";
+}
 const MQTT_OPTIONS = {
     connectTimeout: 5000,      //连接超时时间
     clientId: getGuid() +'_user_' + loginInfo.userId,  //clientId不能重复，这里可以随机生成

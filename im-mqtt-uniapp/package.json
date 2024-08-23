@@ -6,8 +6,9 @@
 				"browser": "chrome",
 				"env": {
 					"UNI_PLATFORM": "h5",
-					"BASE_URL": "/api",
-					"WS_URL": "ws://127.0.0.1:8878/im"
+					"BASE_URL": "http://127.0.0.1:8888/api",
+					"WS_URL": "ws://127.0.0.1:8878/im",
+					"MQTT_WS_URL": "mqtt://127.0.0.1:8083"
 				}
 			},
 			"dev-wx-mini": {
@@ -24,7 +25,8 @@
 				"env": {
 					"UNI_PLATFORM": "h5",
 					"BASE_URL": "https://www.boxim.online/api",
-					"WS_URL": "wss://www.boxim.online:81/im"
+					"WS_URL": "wss://www.boxim.online:81/im",
+					"MQTT_WS_URL": "mqtt://127.0.0.1:8083"
 				}
 			},
 			"prod-wx-mini": {
