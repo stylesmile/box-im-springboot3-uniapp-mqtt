@@ -1,8 +1,8 @@
 package com.bx.implatform.controller;
 
 import com.bx.implatform.dto.GroupMessageDTO;
-import com.bx.implatform.result.Result;
-import com.bx.implatform.result.ResultUtils;
+import com.bx.implatform.common.result.Result;
+import com.bx.implatform.common.result.ResultUtils;
 import com.bx.implatform.service.IGroupMessageService;
 import com.bx.implatform.vo.GroupMessageVO;
 import io.swagger.v3.oas.annotations.Parameter;

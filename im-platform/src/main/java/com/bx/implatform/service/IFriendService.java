@@ -1,6 +1,7 @@
 package com.bx.implatform.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.bx.implatform.dto.AddFriendApplyDTO;
 import com.bx.implatform.entity.Friend;
 import com.bx.implatform.vo.FriendVO;
 
@@ -32,6 +33,13 @@ public interface IFriendService extends IService<Friend> {
      * @param friendId 好友的用户id
      */
     void addFriend(Long friendId);
+
+    /**
+     * 添加好友申请，互相建立好友关系
+     *
+     * @param friendId 好友的用户id
+     */
+    void addFriendApply(AddFriendApplyDTO friendId);
 
     /**
      * 删除好友，双方都会解除好友关系

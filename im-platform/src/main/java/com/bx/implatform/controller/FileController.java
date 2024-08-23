@@ -1,7 +1,7 @@
 package com.bx.implatform.controller;
 
-import com.bx.implatform.result.Result;
-import com.bx.implatform.result.ResultUtils;
+import com.bx.implatform.common.result.Result;
+import com.bx.implatform.common.result.ResultUtils;
 import com.bx.implatform.service.thirdparty.FileService;
 import com.bx.implatform.vo.UploadImageVO;
 import io.swagger.v3.oas.annotations.tags.Tag;

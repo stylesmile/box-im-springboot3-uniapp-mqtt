@@ -1,12 +1,12 @@
 package com.bx.implatform.controller;
 
 import com.bx.implatform.entity.User;
-import com.bx.implatform.result.Result;
-import com.bx.implatform.result.ResultUtils;
+import com.bx.implatform.common.result.Result;
+import com.bx.implatform.common.result.ResultUtils;
 import com.bx.implatform.service.IUserService;
-import com.bx.implatform.session.SessionContext;
-import com.bx.implatform.session.UserSession;
-import com.bx.implatform.util.BeanUtils;
+import com.bx.implatform.common.session.SessionContext;
+import com.bx.implatform.common.session.UserSession;
+import com.bx.implatform.common.util.BeanUtils;
 import com.bx.implatform.vo.OnlineTerminalVO;
 import com.bx.implatform.vo.UserVO;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
+
 import java.util.List;
 
 @Tag(name = "用户")

@@ -5,8 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.*;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -20,6 +19,9 @@ import java.util.Date;
  * @since 2022-10-01
  */
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @TableName("im_private_message")
 public class PrivateMessage extends Model<PrivateMessage> {
@@ -51,7 +53,7 @@ public class PrivateMessage extends Model<PrivateMessage> {
     private String content;
 
     /**
-     * 消息类型 0:文字 1:图片 2:文件 3:语音  10:撤回消息
+     * 消息类型 0:文字 1:图片 2:文件 3:语音,4:好友申请消息  10:撤回消息
      */
     @TableField("type")
     private Integer type;

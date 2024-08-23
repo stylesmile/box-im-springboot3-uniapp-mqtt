@@ -1,15 +1,15 @@
 package com.bx.implatform.controller;
 
+import com.bx.implatform.dto.AddFriendApplyDTO;
 import com.bx.implatform.entity.Friend;
-import com.bx.implatform.result.Result;
-import com.bx.implatform.result.ResultUtils;
+import com.bx.implatform.common.result.Result;
+import com.bx.implatform.common.result.ResultUtils;
 import com.bx.implatform.service.IFriendService;
-import com.bx.implatform.session.SessionContext;
+import com.bx.implatform.common.session.SessionContext;
 import com.bx.implatform.vo.FriendVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -44,6 +44,13 @@ public class FriendController {
     @Operation(summary = "添加好友", description = "双方建立好友关系")
     public Result addFriend(@NotNull(message = "好友id不可为空") @RequestParam("friendId") Long friendId) {
         friendService.addFriend(friendId);
+        return ResultUtils.success();
+    }
+
+    @PostMapping("/addFriendApply")
+    @Operation(summary = "添加好友申请", description = "添加好友申请")
+    public Result addFriendApply(@RequestBody AddFriendApplyDTO addFriendApplyDTO) {
+        friendService.addFriendApply(addFriendApplyDTO);
         return ResultUtils.success();
     }
 

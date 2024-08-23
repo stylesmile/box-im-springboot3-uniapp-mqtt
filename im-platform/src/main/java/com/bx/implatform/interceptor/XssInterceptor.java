@@ -1,8 +1,8 @@
 package com.bx.implatform.interceptor;
 
-import com.bx.implatform.enums.ResultCode;
-import com.bx.implatform.exception.GlobalException;
-import com.bx.implatform.util.XssUtil;
+import com.bx.implatform.common.enums.ResultCode;
+import com.bx.implatform.common.exception.GlobalException;
+import com.bx.implatform.common.util.XssUtil;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;

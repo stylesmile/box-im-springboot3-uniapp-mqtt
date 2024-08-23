@@ -1,6 +1,6 @@
 package com.bx.implatform.service;
 
-import com.bx.implatform.config.ICEServer;
+import com.bx.implatform.common.config.ICEServer;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;

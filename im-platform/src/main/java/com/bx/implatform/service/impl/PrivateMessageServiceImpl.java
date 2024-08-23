@@ -12,20 +12,21 @@ import com.bx.imcommon.enums.IMCmdType;
 import com.bx.imcommon.model.IMPrivateMessage;
 import com.bx.imcommon.model.IMSendInfo;
 import com.bx.imcommon.model.IMUserInfo;
+import com.bx.implatform.dto.AddFriendApplyDTO;
 import com.bx.implatform.dto.PrivateMessageDTO;
 import com.bx.implatform.entity.Friend;
 import com.bx.implatform.entity.PrivateMessage;
-import com.bx.implatform.enums.MessageStatus;
-import com.bx.implatform.enums.MessageType;
-import com.bx.implatform.enums.ResultCode;
-import com.bx.implatform.exception.GlobalException;
+import com.bx.implatform.common.enums.MessageStatus;
+import com.bx.implatform.common.enums.MessageType;
+import com.bx.implatform.common.enums.ResultCode;
+import com.bx.implatform.common.exception.GlobalException;
 import com.bx.implatform.mapper.PrivateMessageMapper;
 import com.bx.implatform.service.IFriendService;
 import com.bx.implatform.service.IPrivateMessageService;
-import com.bx.implatform.session.SessionContext;
-import com.bx.implatform.session.UserSession;
-import com.bx.implatform.util.BeanUtils;
-import com.bx.implatform.util.SensitiveFilterUtil;
+import com.bx.implatform.common.session.SessionContext;
+import com.bx.implatform.common.session.UserSession;
+import com.bx.implatform.common.util.BeanUtils;
+import com.bx.implatform.common.util.SensitiveFilterUtil;
 import com.bx.implatform.vo.PrivateMessageVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.bx.implatform.common.enums.MessageType.ADD_FRIEND_APPLY;
 
 @Slf4j
 @Service
@@ -79,6 +82,52 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
 //        mqttClientService.publish(msgInfo.getRecvId(), JSON.toJSONString(msgInfo));
         imClient.sendPrivateMessage(sendMessage);
         log.info("发送私聊消息，发送id:{},接收id:{}，内容:{}", session.getUserId(), dto.getRecvId(), dto.getContent());
+        return msg.getId();
+    }
+
+    @Override
+    public Long sendFriendApplyMessage(AddFriendApplyDTO addFriendApplyDTO) {
+        long friendId = addFriendApplyDTO.getFriendId();
+        UserSession session = SessionContext.getSession();
+        String content = sensitiveFilterUtil.filter(addFriendApplyDTO.getReason());
+        Date date = new Date();
+        PrivateMessage msg = PrivateMessage.builder()
+                .type(ADD_FRIEND_APPLY.code())
+                .content(content)
+                .sendId(session.getUserId())
+                .recvId(friendId)
+                .status(MessageStatus.UNSEND.code())
+                .sendTime(date)
+                .build();
+        // 保存消息
+        this.save(msg);
+
+        // 过滤消息内容
+        msg.setContent(content);
+        PrivateMessageVO privateMessageVO = PrivateMessageVO.builder()
+                .type(ADD_FRIEND_APPLY.code())
+                .content(content)
+                .sendId(session.getUserId())
+                .recvId(friendId)
+                .status(MessageStatus.UNSEND.code())
+                .sendTime(date)
+                .build();
+        // 推送消息
+        IMPrivateMessage<PrivateMessageVO> sendMessage = new IMPrivateMessage<>();
+        sendMessage.setSender(new IMUserInfo(session.getUserId(), session.getTerminal()));
+        sendMessage.setRecvId(privateMessageVO.getRecvId());
+        sendMessage.setSendToSelf(true);
+        sendMessage.setData(privateMessageVO);
+        sendMessage.setSendResult(true);
+
+        IMSendInfo<Object> sendInfo = new IMSendInfo<>();
+        sendInfo.setCmd(IMCmdType.PRIVATE_MESSAGE.code());
+        sendInfo.setData(sendMessage.getData());
+
+        // 给mqtt 发消息
+//        mqttClientService.publish(msgInfo.getRecvId(), JSON.toJSONString(msgInfo));
+        imClient.sendPrivateMessage(sendMessage);
+        log.info("发送私聊消息，发送id:{},接收id:{}，内容:{}", session.getUserId(), privateMessageVO.getRecvId(), privateMessageVO.getContent());
         return msg.getId();
     }
 

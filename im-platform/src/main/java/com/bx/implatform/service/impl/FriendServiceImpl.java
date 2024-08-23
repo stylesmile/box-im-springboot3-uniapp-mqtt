@@ -4,16 +4,19 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.bx.implatform.contant.RedisKey;
+import com.bx.implatform.common.contant.RedisKey;
+import com.bx.implatform.dto.AddFriendApplyDTO;
+import com.bx.implatform.dto.PrivateMessageDTO;
 import com.bx.implatform.entity.Friend;
 import com.bx.implatform.entity.User;
-import com.bx.implatform.enums.ResultCode;
-import com.bx.implatform.exception.GlobalException;
+import com.bx.implatform.common.enums.ResultCode;
+import com.bx.implatform.common.exception.GlobalException;
 import com.bx.implatform.mapper.FriendMapper;
 import com.bx.implatform.mapper.UserMapper;
 import com.bx.implatform.service.IFriendService;
-import com.bx.implatform.session.SessionContext;
-import com.bx.implatform.session.UserSession;
+import com.bx.implatform.service.IPrivateMessageService;
+import com.bx.implatform.common.session.SessionContext;
+import com.bx.implatform.common.session.UserSession;
 import com.bx.implatform.vo.FriendVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+import static com.bx.implatform.common.enums.MessageType.ADD_FRIEND_APPLY;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -33,6 +38,7 @@ import java.util.List;
 public class FriendServiceImpl extends ServiceImpl<FriendMapper, Friend> implements IFriendService {
 
     private final UserMapper userMapper;
+    private final IPrivateMessageService iPrivateMessageService;
 
     @Override
     public List<Friend> findFriendByUserId(Long userId) {
@@ -49,6 +55,22 @@ public class FriendServiceImpl extends ServiceImpl<FriendMapper, Friend> impleme
         if (userId == friendId) {
             throw new GlobalException(ResultCode.PROGRAM_ERROR, "不允许添加自己为好友");
         }
+        // 互相绑定好友关系
+        FriendServiceImpl proxy = (FriendServiceImpl) AopContext.currentProxy();
+        proxy.bindFriend(userId, friendId);
+        proxy.bindFriend(friendId, userId);
+        log.info("添加好友，用户id:{},好友id:{}", userId, friendId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void addFriendApply(AddFriendApplyDTO addFriendApplyDTO) {
+        long friendId = addFriendApplyDTO.getFriendId();
+        long userId = SessionContext.getSession().getUserId();
+        if (userId == friendId) {
+            throw new GlobalException(ResultCode.PROGRAM_ERROR, "不允许添加自己为好友");
+        }
+        iPrivateMessageService.sendFriendApplyMessage(addFriendApplyDTO);
         // 互相绑定好友关系
         FriendServiceImpl proxy = (FriendServiceImpl) AopContext.currentProxy();
         proxy.bindFriend(userId, friendId);

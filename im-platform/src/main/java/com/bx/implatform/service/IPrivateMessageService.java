@@ -1,6 +1,7 @@
 package com.bx.implatform.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.bx.implatform.dto.AddFriendApplyDTO;
 import com.bx.implatform.dto.PrivateMessageDTO;
 import com.bx.implatform.entity.PrivateMessage;
 import com.bx.implatform.vo.PrivateMessageVO;
@@ -17,6 +18,13 @@ public interface IPrivateMessageService extends IService<PrivateMessage> {
      */
     Long sendMessage(PrivateMessageDTO dto);
 
+    /**
+     * 发送好友申请消息(高并发接口，查询mysql接口都要进行缓存)
+     *
+     * @param dto 私聊消息
+     * @return 消息id
+     */
+    Long sendFriendApplyMessage(AddFriendApplyDTO dto);
 
     /**
      * 撤回消息

@@ -2,6 +2,10 @@ package com.bx.implatform.common.enums;
 
 import lombok.AllArgsConstructor;
 
+/**
+ * @author Stylesmile
+ */
+
 @AllArgsConstructor
 public enum MessageStatus {
 

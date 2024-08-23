@@ -1,15 +1,14 @@
 package com.bx.implatform.service.thirdparty;
 
-import com.bx.implatform.contant.Constant;
-import com.bx.implatform.enums.FileType;
-import com.bx.implatform.enums.ResultCode;
-import com.bx.implatform.exception.GlobalException;
-import com.bx.implatform.session.SessionContext;
-import com.bx.implatform.util.FileUtil;
-import com.bx.implatform.util.ImageUtil;
-import com.bx.implatform.util.MinioUtil;
+import com.bx.implatform.common.contant.Constant;
+import com.bx.implatform.common.enums.FileType;
+import com.bx.implatform.common.enums.ResultCode;
+import com.bx.implatform.common.exception.GlobalException;
+import com.bx.implatform.common.session.SessionContext;
+import com.bx.implatform.common.util.FileUtil;
+import com.bx.implatform.common.util.ImageUtil;
+import com.bx.implatform.common.util.MinioUtil;
 import com.bx.implatform.vo.UploadImageVO;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
