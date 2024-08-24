@@ -11,6 +11,7 @@ import org.springframework.context.annotation.EnableAspectJAutoProxy;
 /**
  * 启动类
  * 禁用 security
+ *
  * @author cy
  */
 @Slf4j

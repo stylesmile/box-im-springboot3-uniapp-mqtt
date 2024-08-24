@@ -42,6 +42,7 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
     private final FriendApplyMapper friendApplyMapper;
     private final SensitiveFilterUtil sensitiveFilterUtil;
     private final IMClient imClient;
+
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void addFriendApply(AddFriendApplyDTO addFriendApplyDTO) {
@@ -67,6 +68,7 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
 
     /**
      * 发送好友消息
+     *
      * @param addFriendApplyDTO 好友申请信息
      */
     public void sendFriendApplyMessage(AddFriendApplyDTO addFriendApplyDTO) {
@@ -114,8 +116,10 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
         // 保存好友申请
         this.save(friendApply);
     }
+
     /**
      * 好友申请消息回复
+     *
      * @param addFriendApplyDTO 好友申请信息
      */
     public void friendApplyReplyMessage(AddFriendApplyDTO addFriendApplyDTO) {
@@ -162,6 +166,7 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
         // 保存消息
         privateMessageService.save(msg);
     }
+
     public void save(FriendApply friendApply) {
         friendApplyMapper.insert(friendApply);
     }
@@ -186,15 +191,16 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
 
     /**
      * 修改好友申请状态
+     *
      * @param friendApplyId id
      */
-    public void updateFriendApplyStatus(Long  friendApplyId) {
+    @Override
+    public void updateFriendApplyStatus(Long friendApplyId) {
         FriendApply friend = FriendApply.builder()
                 .status(FriendApplyStatus.COMPLETE)
                 .build();
         QueryWrapper<FriendApply> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("id",friendApplyId);
-        friendApplyMapper.update(friend,queryWrapper);
-
+        queryWrapper.eq("id", friendApplyId);
+        friendApplyMapper.update(friend, queryWrapper);
     }
 }

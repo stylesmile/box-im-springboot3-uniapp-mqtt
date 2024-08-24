@@ -13,23 +13,22 @@ import com.bx.imcommon.contant.IMConstant;
 import com.bx.imcommon.model.IMGroupMessage;
 import com.bx.imcommon.model.IMUserInfo;
 import com.bx.implatform.common.contant.RedisKey;
-import com.bx.implatform.dto.GroupMessageDTO;
-import com.bx.implatform.entity.Group;
-import com.bx.implatform.entity.GroupMember;
-import com.bx.implatform.entity.GroupMessage;
 import com.bx.implatform.common.enums.MessageStatus;
 import com.bx.implatform.common.enums.MessageType;
 import com.bx.implatform.common.enums.ResultCode;
 import com.bx.implatform.common.exception.GlobalException;
-import com.bx.implatform.mapper.GroupMessageMapper;
-//import com.bx.implatform.mqtt.MqttClientService;
-import com.bx.implatform.service.IGroupMemberService;
-import com.bx.implatform.service.IGroupMessageService;
-import com.bx.implatform.service.IGroupService;
 import com.bx.implatform.common.session.SessionContext;
 import com.bx.implatform.common.session.UserSession;
 import com.bx.implatform.common.util.BeanUtils;
 import com.bx.implatform.common.util.SensitiveFilterUtil;
+import com.bx.implatform.dto.GroupMessageDTO;
+import com.bx.implatform.entity.Group;
+import com.bx.implatform.entity.GroupMember;
+import com.bx.implatform.entity.GroupMessage;
+import com.bx.implatform.mapper.GroupMessageMapper;
+import com.bx.implatform.service.IGroupMemberService;
+import com.bx.implatform.service.IGroupMessageService;
+import com.bx.implatform.service.IGroupService;
 import com.bx.implatform.vo.GroupMessageVO;
 import com.google.common.base.Splitter;
 import lombok.RequiredArgsConstructor;
@@ -168,20 +167,20 @@ public class GroupMessageServiceImpl extends ServiceImpl<GroupMessageMapper, Gro
         List<GroupMessage> messages = this.list(wrapper);
         // 转成vo
         List<GroupMessageVO> vos = messages.stream()
-            .filter(m -> {
-                //排除加群之前的消息
-                GroupMember member = groupMemberMap.get(m.getGroupId());
-                return Objects.nonNull(member) && DateUtil.compare(member.getCreatedTime(), m.getSendTime()) <= 0;
-            })
-            .map(m -> {
-                GroupMessageVO vo = BeanUtils.copyProperties(m, GroupMessageVO.class);
-                // 被@用户列表
-                if (StringUtils.isNotBlank(m.getAtUserIds()) && Objects.nonNull(vo)) {
-                    List<String> atIds = Splitter.on(",").trimResults().splitToList(m.getAtUserIds());
-                    vo.setAtUserIds(atIds.stream().map(Long::parseLong).collect(Collectors.toList()));
-                }
-                return vo;
-            }).collect(Collectors.toList());
+                .filter(m -> {
+                    //排除加群之前的消息
+                    GroupMember member = groupMemberMap.get(m.getGroupId());
+                    return Objects.nonNull(member) && DateUtil.compare(member.getCreatedTime(), m.getSendTime()) <= 0;
+                })
+                .map(m -> {
+                    GroupMessageVO vo = BeanUtils.copyProperties(m, GroupMessageVO.class);
+                    // 被@用户列表
+                    if (StringUtils.isNotBlank(m.getAtUserIds()) && Objects.nonNull(vo)) {
+                        List<String> atIds = Splitter.on(",").trimResults().splitToList(m.getAtUserIds());
+                        vo.setAtUserIds(atIds.stream().map(Long::parseLong).collect(Collectors.toList()));
+                    }
+                    return vo;
+                }).collect(Collectors.toList());
         // 消息状态,数据库没有存群聊的消息状态，需要从redis取
         List<String> keys = ids.stream().map(id -> String.join(":", RedisKey.IM_GROUP_READED_POSITION, id.toString(), session.getUserId().toString()))
                 .collect(Collectors.toList());

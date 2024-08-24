@@ -12,20 +12,20 @@ import com.bx.imcommon.enums.IMCmdType;
 import com.bx.imcommon.model.IMPrivateMessage;
 import com.bx.imcommon.model.IMSendInfo;
 import com.bx.imcommon.model.IMUserInfo;
-import com.bx.implatform.dto.PrivateMessageDTO;
-import com.bx.implatform.entity.Friend;
-import com.bx.implatform.entity.PrivateMessage;
 import com.bx.implatform.common.enums.MessageStatus;
 import com.bx.implatform.common.enums.MessageType;
 import com.bx.implatform.common.enums.ResultCode;
 import com.bx.implatform.common.exception.GlobalException;
-import com.bx.implatform.mapper.PrivateMessageMapper;
-import com.bx.implatform.service.IFriendService;
-import com.bx.implatform.service.IPrivateMessageService;
 import com.bx.implatform.common.session.SessionContext;
 import com.bx.implatform.common.session.UserSession;
 import com.bx.implatform.common.util.BeanUtils;
 import com.bx.implatform.common.util.SensitiveFilterUtil;
+import com.bx.implatform.dto.PrivateMessageDTO;
+import com.bx.implatform.entity.Friend;
+import com.bx.implatform.entity.PrivateMessage;
+import com.bx.implatform.mapper.PrivateMessageMapper;
+import com.bx.implatform.service.IFriendService;
+import com.bx.implatform.service.IPrivateMessageService;
 import com.bx.implatform.vo.PrivateMessageVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -130,10 +130,10 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
         long stIdx = (page - 1) * size;
         QueryWrapper<PrivateMessage> wrapper = new QueryWrapper<>();
         wrapper.lambda().and(wrap -> wrap.and(
-                wp -> wp.eq(PrivateMessage::getSendId, userId)
-                        .eq(PrivateMessage::getRecvId, friendId))
-                .or(wp -> wp.eq(PrivateMessage::getRecvId, userId)
-                        .eq(PrivateMessage::getSendId, friendId)))
+                                wp -> wp.eq(PrivateMessage::getSendId, userId)
+                                        .eq(PrivateMessage::getRecvId, friendId))
+                        .or(wp -> wp.eq(PrivateMessage::getRecvId, userId)
+                                .eq(PrivateMessage::getSendId, friendId)))
                 .ne(PrivateMessage::getStatus, MessageStatus.RECALL.code())
                 .orderByDesc(PrivateMessage::getId)
                 .last("limit " + stIdx + "," + size);
@@ -161,8 +161,8 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
                 .ge(PrivateMessage::getSendTime, minDate)
                 .ne(PrivateMessage::getStatus, MessageStatus.RECALL.code())
                 .and(wrap -> wrap.and(
-                        wp -> wp.eq(PrivateMessage::getSendId, session.getUserId())
-                                .in(PrivateMessage::getRecvId, friendIds))
+                                wp -> wp.eq(PrivateMessage::getSendId, session.getUserId())
+                                        .in(PrivateMessage::getRecvId, friendIds))
                         .or(wp -> wp.eq(PrivateMessage::getRecvId, session.getUserId())
                                 .in(PrivateMessage::getSendId, friendIds)))
                 .orderByAsc(PrivateMessage::getId)
@@ -224,7 +224,7 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
                 .select(PrivateMessage::getId)
                 .last("limit 1");
         PrivateMessage message = this.getOne(wrapper);
-        if(Objects.isNull(message)){
+        if (Objects.isNull(message)) {
             return -1L;
         }
         return message.getId();

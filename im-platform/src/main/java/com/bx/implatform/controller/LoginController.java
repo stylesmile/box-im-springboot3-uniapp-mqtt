@@ -1,18 +1,17 @@
 package com.bx.implatform.controller;
 
+import com.bx.implatform.common.result.Result;
+import com.bx.implatform.common.result.ResultUtils;
 import com.bx.implatform.dto.LoginDTO;
 import com.bx.implatform.dto.ModifyPwdDTO;
 import com.bx.implatform.dto.RegisterDTO;
-import com.bx.implatform.common.result.Result;
-import com.bx.implatform.common.result.ResultUtils;
 import com.bx.implatform.service.IUserService;
 import com.bx.implatform.vo.LoginVO;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-
-import jakarta.validation.Valid;
 
 /**
  * @author Stylesmile

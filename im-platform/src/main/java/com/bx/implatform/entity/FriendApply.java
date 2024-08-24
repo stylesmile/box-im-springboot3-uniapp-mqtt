@@ -11,7 +11,6 @@ import lombok.*;
 import java.util.Date;
 
 /**
- *
  * @author Stylesmile
  * @since 2024-08-24
  */

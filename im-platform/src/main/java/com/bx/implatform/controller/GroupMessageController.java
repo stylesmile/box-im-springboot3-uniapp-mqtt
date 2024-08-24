@@ -1,18 +1,18 @@
 package com.bx.implatform.controller;
 
-import com.bx.implatform.dto.GroupMessageDTO;
 import com.bx.implatform.common.result.Result;
 import com.bx.implatform.common.result.ResultUtils;
+import com.bx.implatform.dto.GroupMessageDTO;
 import com.bx.implatform.service.IGroupMessageService;
 import com.bx.implatform.vo.GroupMessageVO;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 @Tag(name = "群聊消息")

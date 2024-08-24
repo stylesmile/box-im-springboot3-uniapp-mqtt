@@ -7,8 +7,8 @@ import com.bx.imclient.listener.MessageListener;
 import com.bx.imcommon.enums.IMListenerType;
 import com.bx.imcommon.enums.IMSendCode;
 import com.bx.imcommon.model.IMSendResult;
-import com.bx.implatform.entity.PrivateMessage;
 import com.bx.implatform.common.enums.MessageStatus;
+import com.bx.implatform.entity.PrivateMessage;
 import com.bx.implatform.service.IPrivateMessageService;
 import com.bx.implatform.vo.PrivateMessageVO;
 import lombok.extern.slf4j.Slf4j;
@@ -25,10 +25,11 @@ public class PrivateMessageListener implements MessageListener<PrivateMessageVO>
     @Lazy
     @Autowired
     private IPrivateMessageService privateMessageService;
+
     @Override
     public void process(List<IMSendResult<PrivateMessageVO>> results) {
         Set<Long> messageIds = new HashSet<>();
-        for(IMSendResult<PrivateMessageVO> result : results){
+        for (IMSendResult<PrivateMessageVO> result : results) {
             PrivateMessageVO messageInfo = result.getData();
             // 更新消息状态,这里只处理成功消息，失败的消息继续保持未读状态
             if (result.getCode().equals(IMSendCode.SUCCESS.code())) {
@@ -37,7 +38,7 @@ public class PrivateMessageListener implements MessageListener<PrivateMessageVO>
             }
         }
         // 批量修改状态
-        if(CollUtil.isNotEmpty(messageIds)){
+        if (CollUtil.isNotEmpty(messageIds)) {
             UpdateWrapper<PrivateMessage> updateWrapper = new UpdateWrapper<>();
             updateWrapper.lambda().in(PrivateMessage::getId, messageIds)
                     .eq(PrivateMessage::getStatus, MessageStatus.UNSEND.code())

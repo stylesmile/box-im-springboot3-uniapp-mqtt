@@ -21,7 +21,7 @@ public class GroupMessageListener implements MessageListener<GroupMessageVO> {
 
     @Override
     public void process(List<IMSendResult<GroupMessageVO>> results) {
-        for(IMSendResult<GroupMessageVO> result:results){
+        for (IMSendResult<GroupMessageVO> result : results) {
             GroupMessageVO messageInfo = result.getData();
             if (result.getCode().equals(IMSendCode.SUCCESS.code())) {
                 log.info("消息送达，消息id:{}，发送者:{},接收者:{},终端:{}", messageInfo.getId(), result.getSender().getId(), result.getReceiver().getId(), result.getReceiver().getTerminal());

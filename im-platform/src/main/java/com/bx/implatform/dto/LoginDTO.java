@@ -7,6 +7,9 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+/**
+ * @author Administrator
+ */
 @Data
 @Schema(description = "用户登录DTO")
 public class LoginDTO {

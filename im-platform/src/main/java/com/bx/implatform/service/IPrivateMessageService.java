@@ -52,7 +52,7 @@ public interface IPrivateMessageService extends IService<PrivateMessage> {
     void readedMessage(Long friendId);
 
     /**
-     *  获取某个会话中已读消息的最大id
+     * 获取某个会话中已读消息的最大id
      *
      * @param friendId 好友id
      */

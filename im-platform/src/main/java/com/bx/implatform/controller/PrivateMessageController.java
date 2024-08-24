@@ -1,8 +1,8 @@
 package com.bx.implatform.controller;
 
-import com.bx.implatform.dto.PrivateMessageDTO;
 import com.bx.implatform.common.result.Result;
 import com.bx.implatform.common.result.ResultUtils;
+import com.bx.implatform.dto.PrivateMessageDTO;
 import com.bx.implatform.service.IPrivateMessageService;
 import com.bx.implatform.vo.PrivateMessageVO;
 import io.swagger.v3.oas.annotations.Operation;

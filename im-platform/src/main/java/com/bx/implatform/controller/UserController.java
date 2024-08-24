@@ -1,21 +1,20 @@
 package com.bx.implatform.controller;
 
-import com.bx.implatform.entity.User;
 import com.bx.implatform.common.result.Result;
 import com.bx.implatform.common.result.ResultUtils;
-import com.bx.implatform.service.IUserService;
 import com.bx.implatform.common.session.SessionContext;
 import com.bx.implatform.common.session.UserSession;
 import com.bx.implatform.common.util.BeanUtils;
+import com.bx.implatform.entity.User;
+import com.bx.implatform.service.IUserService;
 import com.bx.implatform.vo.OnlineTerminalVO;
 import com.bx.implatform.vo.UserVO;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-
-import jakarta.validation.Valid;
 
 import java.util.List;
 
