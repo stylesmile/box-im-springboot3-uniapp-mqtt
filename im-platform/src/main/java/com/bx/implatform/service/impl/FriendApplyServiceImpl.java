@@ -27,6 +27,7 @@ import org.springframework.aop.framework.AopContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 
@@ -111,7 +112,7 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
         // 保存消息
         privateMessageService.save(msg);
 
-        FriendApply friendApply = FriendApply.builder().createTime(date).sendId(userId).recvId(friendId)
+        FriendApply friendApply = FriendApply.builder().createTime(LocalDateTime.now()).sendId(userId).recvId(friendId)
                 .status(FriendApplyStatus.APPLYING).content(content).build();
         // 保存好友申请
         this.save(friendApply);
@@ -129,6 +130,7 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
         // 过滤消息内容
         String content = sensitiveFilterUtil.filter(addFriendApplyDTO.getReason());
         Date date = new Date();
+        LocalDateTime now = LocalDateTime.now();
 
         PrivateMessageVO privateMessageVO = PrivateMessageVO.builder()
                 .type(MessageType.ADD_FRIEND_APPLY_REPLY.code())
@@ -202,5 +204,10 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
         QueryWrapper<FriendApply> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("id", friendApplyId);
         friendApplyMapper.update(friend, queryWrapper);
+    }
+
+    public static void main(String[] args) {
+        LocalDateTime now = LocalDateTime.now();
+        System.out.printf(now.toString());
     }
 }

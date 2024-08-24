@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.extension.activerecord.Model;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 /**
  * @author Stylesmile
@@ -50,12 +50,6 @@ public class FriendApply extends Model<FriendApply> {
     private String content;
 
     /**
-     * 消息类型 0:文字 1:图片 2:文件 3:语音,4:好友申请消息  10:撤回消息
-     */
-//    @TableField("type")
-//    private Integer type;
-
-    /**
      * 状态
      */
     @Schema(description = "状态0未处理，1回复中，2已完成")
@@ -66,6 +60,6 @@ public class FriendApply extends Model<FriendApply> {
      * 时间
      */
     @TableField("create_time")
-    private Date createTime;
+    private LocalDateTime createTime;
 
 }

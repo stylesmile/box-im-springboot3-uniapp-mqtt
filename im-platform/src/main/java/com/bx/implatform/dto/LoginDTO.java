@@ -21,11 +21,11 @@ public class LoginDTO {
     private Integer terminal;
 
     @NotEmpty(message = "用户名不可为空")
-    @Schema(description = "用户名")
+    @Schema(description = "用户名",example = "im")
     private String userName;
 
     @NotEmpty(message = "用户密码不可为空")
-    @Schema(description = "用户密码")
+    @Schema(description = "用户密码",example = "123456")
     private String password;
 
 }
