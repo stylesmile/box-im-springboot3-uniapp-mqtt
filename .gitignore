@@ -8,3 +8,4 @@
 /im-server/src/main/resources/logback-prod.xml
 /im-common/im-common.iml
 /im-uniapp/node_modules/
+.class
