@@ -86,52 +86,6 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
     }
 
     @Override
-    public Long sendFriendApplyMessage(AddFriendApplyDTO addFriendApplyDTO) {
-        long friendId = addFriendApplyDTO.getFriendId();
-        UserSession session = SessionContext.getSession();
-        String content = sensitiveFilterUtil.filter(addFriendApplyDTO.getReason());
-        Date date = new Date();
-        PrivateMessage msg = PrivateMessage.builder()
-                .type(ADD_FRIEND_APPLY.code())
-                .content(content)
-                .sendId(session.getUserId())
-                .recvId(friendId)
-                .status(MessageStatus.UNSEND.code())
-                .sendTime(date)
-                .build();
-        // 保存消息
-        this.save(msg);
-
-        // 过滤消息内容
-        msg.setContent(content);
-        PrivateMessageVO privateMessageVO = PrivateMessageVO.builder()
-                .type(ADD_FRIEND_APPLY.code())
-                .content(content)
-                .sendId(session.getUserId())
-                .recvId(friendId)
-                .status(MessageStatus.UNSEND.code())
-                .sendTime(date)
-                .build();
-        // 推送消息
-        IMPrivateMessage<PrivateMessageVO> sendMessage = new IMPrivateMessage<>();
-        sendMessage.setSender(new IMUserInfo(session.getUserId(), session.getTerminal()));
-        sendMessage.setRecvId(privateMessageVO.getRecvId());
-        sendMessage.setSendToSelf(true);
-        sendMessage.setData(privateMessageVO);
-        sendMessage.setSendResult(true);
-
-        IMSendInfo<Object> sendInfo = new IMSendInfo<>();
-        sendInfo.setCmd(IMCmdType.PRIVATE_MESSAGE.code());
-        sendInfo.setData(sendMessage.getData());
-
-        // 给mqtt 发消息
-//        mqttClientService.publish(msgInfo.getRecvId(), JSON.toJSONString(msgInfo));
-        imClient.sendPrivateMessage(sendMessage);
-        log.info("发送私聊消息，发送id:{},接收id:{}，内容:{}", session.getUserId(), privateMessageVO.getRecvId(), privateMessageVO.getContent());
-        return msg.getId();
-    }
-
-    @Override
     public void recallMessage(Long id) {
         UserSession session = SessionContext.getSession();
         PrivateMessage msg = this.getById(id);

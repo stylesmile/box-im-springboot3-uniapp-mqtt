@@ -2,9 +2,12 @@ package com.bx.implatform.common.enums;
 
 import lombok.AllArgsConstructor;
 
+/**
+ * @author Administrator
+ */
+
 @AllArgsConstructor
 public enum MessageType {
-
     /**
      * 文字
      */
@@ -37,10 +40,15 @@ public enum MessageType {
      * 加好友申请
      */
     ADD_FRIEND_APPLY(20, "加好友申请"),
+
     /**
      * 加群申请
      */
     Add_group_APPLY(21, "加群申请"),
+    /**
+     *加好友申请回复
+     */
+    ADD_FRIEND_APPLY_REPLY(20, "加好友申请回复"),
 
     /**
      * 呼叫

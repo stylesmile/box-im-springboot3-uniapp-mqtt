@@ -34,12 +34,6 @@ public interface IFriendService extends IService<Friend> {
      */
     void addFriend(Long friendId);
 
-    /**
-     * 添加好友申请，互相建立好友关系
-     *
-     * @param friendId 好友的用户id
-     */
-    void addFriendApply(AddFriendApplyDTO friendId);
 
     /**
      * 删除好友，双方都会解除好友关系

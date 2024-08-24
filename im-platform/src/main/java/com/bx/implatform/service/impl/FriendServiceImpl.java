@@ -38,7 +38,6 @@ import static com.bx.implatform.common.enums.MessageType.ADD_FRIEND_APPLY;
 public class FriendServiceImpl extends ServiceImpl<FriendMapper, Friend> implements IFriendService {
 
     private final UserMapper userMapper;
-    private final IPrivateMessageService iPrivateMessageService;
 
     @Override
     public List<Friend> findFriendByUserId(Long userId) {
@@ -61,23 +60,6 @@ public class FriendServiceImpl extends ServiceImpl<FriendMapper, Friend> impleme
         proxy.bindFriend(friendId, userId);
         log.info("添加好友，用户id:{},好友id:{}", userId, friendId);
     }
-
-    @Transactional(rollbackFor = Exception.class)
-    @Override
-    public void addFriendApply(AddFriendApplyDTO addFriendApplyDTO) {
-        long friendId = addFriendApplyDTO.getFriendId();
-        long userId = SessionContext.getSession().getUserId();
-        if (userId == friendId) {
-            throw new GlobalException(ResultCode.PROGRAM_ERROR, "不允许添加自己为好友");
-        }
-        iPrivateMessageService.sendFriendApplyMessage(addFriendApplyDTO);
-        // 互相绑定好友关系
-        FriendServiceImpl proxy = (FriendServiceImpl) AopContext.currentProxy();
-        proxy.bindFriend(userId, friendId);
-        proxy.bindFriend(friendId, userId);
-        log.info("添加好友，用户id:{},好友id:{}", userId, friendId);
-    }
-
 
     @Transactional(rollbackFor = Exception.class)
     @Override
