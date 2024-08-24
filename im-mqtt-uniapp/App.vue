@@ -27,6 +27,8 @@ export default {
     },
     initMqtt() {
       mqttApi.mqttConnect();
+      this.loadPrivateMessage(0)
+      this.loadGroupMessage(0)
     },
     initWebSocket() {
       let loginInfo = uni.getStorageSync("loginInfo")
