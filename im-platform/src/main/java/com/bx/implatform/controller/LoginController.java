@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
 
+/**
+ * @author Stylesmile
+ */
 @Tag(name = "用户登录和注册")
 @RestController
 @RequiredArgsConstructor

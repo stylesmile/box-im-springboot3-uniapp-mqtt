@@ -5,8 +5,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.bx.implatform.common.contant.RedisKey;
-import com.bx.implatform.dto.AddFriendApplyDTO;
-import com.bx.implatform.dto.PrivateMessageDTO;
 import com.bx.implatform.entity.Friend;
 import com.bx.implatform.entity.User;
 import com.bx.implatform.common.enums.ResultCode;
@@ -14,7 +12,6 @@ import com.bx.implatform.common.exception.GlobalException;
 import com.bx.implatform.mapper.FriendMapper;
 import com.bx.implatform.mapper.UserMapper;
 import com.bx.implatform.service.IFriendService;
-import com.bx.implatform.service.IPrivateMessageService;
 import com.bx.implatform.common.session.SessionContext;
 import com.bx.implatform.common.session.UserSession;
 import com.bx.implatform.vo.FriendVO;
@@ -28,8 +25,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-
-import static com.bx.implatform.common.enums.MessageType.ADD_FRIEND_APPLY;
 
 @Slf4j
 @Service

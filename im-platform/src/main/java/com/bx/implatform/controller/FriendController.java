@@ -1,6 +1,5 @@
 package com.bx.implatform.controller;
 
-import com.bx.implatform.dto.AddFriendApplyDTO;
 import com.bx.implatform.entity.Friend;
 import com.bx.implatform.common.result.Result;
 import com.bx.implatform.common.result.ResultUtils;
@@ -23,7 +22,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FriendController {
 
-
+    private final IFriendService friendService;
 
     @GetMapping("/list")
     @Operation(summary = "好友列表", description = "获取好友列表")

@@ -11,12 +11,9 @@ import lombok.*;
 import java.util.Date;
 
 /**
- * <p>
  *
- * </p>
- *
- * @author blue
- * @since 2022-10-01
+ * @author Stylesmile
+ * @since 2024-08-24
  */
 @Data
 @Builder

@@ -44,11 +44,15 @@ public enum MessageType {
     /**
      * 加群申请
      */
-    Add_group_APPLY(21, "加群申请"),
+    ADD_GROUP_APPLY(21, "加群申请"),
     /**
      *加好友申请回复
      */
-    ADD_FRIEND_APPLY_REPLY(20, "加好友申请回复"),
+    ADD_FRIEND_APPLY_REPLY(22, "加好友申请回复"),
+    /**
+     * 加群申请
+     */
+    ADD_GROUP_APPLY_REPLY(23, "加群申请回复"),
 
     /**
      * 呼叫

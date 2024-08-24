@@ -1,4 +1,4 @@
-package com.bx.implatform.dto;
+package com.bx.implatform.dto.friend;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;

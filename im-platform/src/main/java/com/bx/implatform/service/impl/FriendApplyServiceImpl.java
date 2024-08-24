@@ -1,5 +1,6 @@
 package com.bx.implatform.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.bx.imclient.IMClient;
 import com.bx.imcommon.enums.IMCmdType;
 import com.bx.imcommon.model.IMPrivateMessage;
@@ -13,7 +14,8 @@ import com.bx.implatform.common.exception.GlobalException;
 import com.bx.implatform.common.session.SessionContext;
 import com.bx.implatform.common.session.UserSession;
 import com.bx.implatform.common.util.SensitiveFilterUtil;
-import com.bx.implatform.dto.AddFriendApplyDTO;
+import com.bx.implatform.dto.friend.AddFriendApplyDTO;
+import com.bx.implatform.dto.friend.AddFriendDTO;
 import com.bx.implatform.entity.FriendApply;
 import com.bx.implatform.entity.PrivateMessage;
 import com.bx.implatform.mapper.FriendApplyMapper;
@@ -162,5 +164,37 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
     }
     public void save(FriendApply friendApply) {
         friendApplyMapper.insert(friendApply);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void addFriend(AddFriendDTO addFriendDTO) {
+        long userId = SessionContext.getSession().getUserId();
+        long friendId = addFriendDTO.getFriendId();
+        if (userId == friendId) {
+            throw new GlobalException(ResultCode.PROGRAM_ERROR, "不允许添加自己为好友");
+        }
+
+        // 互相绑定好友关系
+        FriendServiceImpl proxy = (FriendServiceImpl) AopContext.currentProxy();
+        proxy.bindFriend(userId, friendId);
+        proxy.bindFriend(friendId, userId);
+        log.info("添加好友，用户id:{},好友id:{}", userId, friendId);
+        // 更新好友申请状态
+        updateFriendApplyStatus(addFriendDTO.getFriendApplyId());
+    }
+
+    /**
+     * 修改好友申请状态
+     * @param friendApplyId id
+     */
+    public void updateFriendApplyStatus(Long  friendApplyId) {
+        FriendApply friend = FriendApply.builder()
+                .status(FriendApplyStatus.COMPLETE)
+                .build();
+        QueryWrapper<FriendApply> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("id",friendApplyId);
+        friendApplyMapper.update(friend,queryWrapper);
+
     }
 }

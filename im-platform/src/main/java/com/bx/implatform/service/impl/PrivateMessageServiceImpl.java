@@ -12,7 +12,6 @@ import com.bx.imcommon.enums.IMCmdType;
 import com.bx.imcommon.model.IMPrivateMessage;
 import com.bx.imcommon.model.IMSendInfo;
 import com.bx.imcommon.model.IMUserInfo;
-import com.bx.implatform.dto.AddFriendApplyDTO;
 import com.bx.implatform.dto.PrivateMessageDTO;
 import com.bx.implatform.entity.Friend;
 import com.bx.implatform.entity.PrivateMessage;
@@ -36,8 +35,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
-
-import static com.bx.implatform.common.enums.MessageType.ADD_FRIEND_APPLY;
 
 @Slf4j
 @Service
