@@ -20,6 +20,7 @@ import java.util.Date;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @TableName("im_friend_apply")
+@Schema(description = "好友申请")
 public class FriendApply extends Model<FriendApply> {
 
     private static final long serialVersionUID = 1L;
@@ -27,8 +28,8 @@ public class FriendApply extends Model<FriendApply> {
     /**
      * id
      */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
+    @TableId(value = "id", type = IdType.ASSIGN_UUID)
+    private String id;
 
     /**
      * 发送用户id
