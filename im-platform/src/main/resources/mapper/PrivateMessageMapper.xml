@@ -11,4 +11,8 @@
             (#{privateMessage.sendId},#{privateMessage.recvId},#{privateMessage.type},
              #{privateMessage.status},#{privateMessage.content},#{privateMessage.sendTime})
     </insert>
+    <select id="listByUserId" resultType="com.bx.implatform.entity.PrivateMessage">
+        select * from ${tableName} where recv_id=#{userId} and status=0
+                                   --order by send_time desc
+    </select>
 </mapper>

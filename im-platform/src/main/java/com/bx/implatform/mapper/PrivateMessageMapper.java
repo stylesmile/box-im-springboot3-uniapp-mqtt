@@ -2,9 +2,9 @@ package com.bx.implatform.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.bx.implatform.entity.PrivateMessage;
-import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * @author Stylesmile
@@ -12,5 +12,19 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface PrivateMessageMapper extends BaseMapper<PrivateMessage> {
 
+    /**
+     * 根据用户id插入消息
+     * @param privateMessage 消息
+     * @param tableName 表明
+     */
     void insertByUserId(PrivateMessage privateMessage, String tableName);
+
+    /**
+     * 根据用户id查询消息
+     *
+     * @param userId    查询条件
+     * @param tableName 表名
+     * @return 消息列表
+     */
+    List<PrivateMessage> listByUserId(Long userId, String tableName);
 }

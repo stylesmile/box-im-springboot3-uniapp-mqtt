@@ -28,7 +28,6 @@ import com.bx.implatform.mapper.PrivateMessageMapper;
 import com.bx.implatform.service.IFriendService;
 import com.bx.implatform.service.IPrivateMessageService;
 import com.bx.implatform.vo.PrivateMessageVO;
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.time.DateUtils;
@@ -48,6 +47,7 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
     private final SensitiveFilterUtil sensitiveFilterUtil;
     private final MqttClientService mqttClientService;
     private final TableNameUtils userTableUtils;
+
     @Override
     public Long sendMessage(PrivateMessageDTO dto) {
         UserSession session = SessionContext.getSession();
@@ -154,6 +154,7 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
     @Override
     public List<PrivateMessageVO> loadMessage(Long minId) {
         UserSession session = SessionContext.getSession();
+        long userId = session.getUserId();
         List<Friend> friends = friendService.findFriendByUserId(session.getUserId());
         if (friends.isEmpty()) {
             return new ArrayList<>();
@@ -174,7 +175,9 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
                 .orderByAsc(PrivateMessage::getId)
                 .last("limit 100");
 
-        List<PrivateMessage> messages = this.list(queryWrapper);
+//        List<PrivateMessage> messages = this.list(queryWrapper);
+        String tableName = userTableUtils.getPrivateMessageTableNameByUserId(userId);
+        List<PrivateMessage> messages = this.baseMapper.listByUserId(userId, tableName);
         // 更新发送状态
         List<Long> ids = messages.stream()
                 .filter(m -> !m.getSendId().equals(session.getUserId()) && m.getStatus().equals(MessageStatus.UNSEND.code()))
@@ -235,14 +238,15 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
         }
         return message.getId();
     }
+
     @Override
     public boolean save(PrivateMessage dto) {
         // 发送人消息
         String tableName = userTableUtils.getPrivateMessageTableNameByUserId(dto.getSendId());
-        this.baseMapper.insertByUserId(dto,tableName);
+        this.baseMapper.insertByUserId(dto, tableName);
         // 接收人消息
         String tableName2 = userTableUtils.getPrivateMessageTableNameByUserId(dto.getSendId());
-        this.baseMapper.insertByUserId(dto,tableName2);
+        this.baseMapper.insertByUserId(dto, tableName2);
         return false;
     }
 }
