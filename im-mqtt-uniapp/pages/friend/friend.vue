@@ -13,7 +13,14 @@
 		</view>
 		<view class="friend-items" v-else>
 			<scroll-view class="scroll-bar" scroll-with-animation="true" scroll-y="true">
+        <view style="margin: 50rpx 50rpx 50rpx 50rpx;font-size: 40rpx" @click="toFriendApply()">
+          新的好友
+        </view>
+        <view style="margin: 50rpx 50rpx 50rpx 50rpx;font-size: 40rpx">
+          群聊
+        </view>
 				<view v-for="(friend,index) in $store.state.friendStore.friends" :key="index">
+
 					<friend-item :friend="friend"></friend-item>
 				</view>
 			</scroll-view>
@@ -33,6 +40,11 @@
 			onFocusSearch() {
 				uni.navigateTo({
 					url: "/pages/friend/friend-search"
+				})
+			},
+      toFriendApply() {
+				uni.navigateTo({
+					url: "/pages/friend/friend-apply"
 				})
 			},
 			onAddNewFriends(){

@@ -14,6 +14,8 @@
 	}, {
 		"path": "pages/friend/friend-search"
 	}, {
+		"path": "pages/friend/friend-apply"
+	}, {
 		"path": "pages/common/user-info"
 	}, {
 		"path": "pages/chat/chat-box"
