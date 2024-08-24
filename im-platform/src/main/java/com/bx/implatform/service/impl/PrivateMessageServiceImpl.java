@@ -20,6 +20,7 @@ import com.bx.implatform.common.session.SessionContext;
 import com.bx.implatform.common.session.UserSession;
 import com.bx.implatform.common.util.BeanUtils;
 import com.bx.implatform.common.util.SensitiveFilterUtil;
+import com.bx.implatform.common.util.TableNameUtils;
 import com.bx.implatform.dto.PrivateMessageDTO;
 import com.bx.implatform.entity.Friend;
 import com.bx.implatform.entity.PrivateMessage;
@@ -27,6 +28,7 @@ import com.bx.implatform.mapper.PrivateMessageMapper;
 import com.bx.implatform.service.IFriendService;
 import com.bx.implatform.service.IPrivateMessageService;
 import com.bx.implatform.vo.PrivateMessageVO;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.time.DateUtils;
@@ -45,7 +47,7 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
     private final IMClient imClient;
     private final SensitiveFilterUtil sensitiveFilterUtil;
     private final MqttClientService mqttClientService;
-
+    private final TableNameUtils userTableUtils;
     @Override
     public Long sendMessage(PrivateMessageDTO dto) {
         UserSession session = SessionContext.getSession();
@@ -53,17 +55,12 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
         if (Boolean.FALSE.equals(isFriends)) {
             throw new GlobalException(ResultCode.PROGRAM_ERROR, "您已不是对方好友，无法发送消息");
         }
-        // 保存消息
-        PrivateMessage msg = BeanUtils.copyProperties(dto, PrivateMessage.class);
-        msg.setSendId(session.getUserId());
-        msg.setStatus(MessageStatus.UNSEND.code());
-        msg.setSendTime(new Date());
-        this.save(msg);
+
         // 过滤消息内容
         String content = sensitiveFilterUtil.filter(dto.getContent());
-        msg.setContent(content);
+        dto.setContent(content);
         // 推送消息
-        PrivateMessageVO msgInfo = BeanUtils.copyProperties(msg, PrivateMessageVO.class);
+        PrivateMessageVO msgInfo = BeanUtils.copyProperties(dto, PrivateMessageVO.class);
         IMPrivateMessage<PrivateMessageVO> sendMessage = new IMPrivateMessage<>();
         sendMessage.setSender(new IMUserInfo(session.getUserId(), session.getTerminal()));
         sendMessage.setRecvId(msgInfo.getRecvId());
@@ -79,6 +76,15 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
 //        mqttClientService.publish(msgInfo.getRecvId(), JSON.toJSONString(msgInfo));
         imClient.sendPrivateMessage(sendMessage);
         log.info("发送私聊消息，发送id:{},接收id:{}，内容:{}", session.getUserId(), dto.getRecvId(), dto.getContent());
+
+
+        // 保存消息
+        PrivateMessage msg = BeanUtils.copyProperties(dto, PrivateMessage.class);
+        msg.setSendId(session.getUserId());
+        msg.setStatus(MessageStatus.UNSEND.code());
+        msg.setSendTime(new Date());
+        msg.setContent(content);
+        this.save(msg);
         return msg.getId();
     }
 
@@ -228,5 +234,15 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
             return -1L;
         }
         return message.getId();
+    }
+    @Override
+    public boolean save(PrivateMessage dto) {
+        // 发送人消息
+        String tableName = userTableUtils.getPrivateMessageTableNameByUserId(dto.getSendId());
+        this.baseMapper.insertByUserId(dto,tableName);
+        // 接收人消息
+        String tableName2 = userTableUtils.getPrivateMessageTableNameByUserId(dto.getSendId());
+        this.baseMapper.insertByUserId(dto,tableName2);
+        return false;
     }
 }

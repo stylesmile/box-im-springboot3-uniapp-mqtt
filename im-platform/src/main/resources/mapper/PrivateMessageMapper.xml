@@ -3,4 +3,12 @@
 <mapper namespace="com.bx.implatform.mapper.PrivateMessageMapper">
     <resultMap id="depart_result" type="com.bx.implatform.entity.PrivateMessage"/>
     <parameterMap id="depart_parameter" type="com.bx.implatform.entity.PrivateMessage"/>
+    <insert id="insertByUserId">
+        insert into ${tableName}
+        (
+            send_id,recv_id,type,status,content,send_time)
+        values
+            (#{privateMessage.sendId},#{privateMessage.recvId},#{privateMessage.type},
+             #{privateMessage.status},#{privateMessage.content},#{privateMessage.sendTime})
+    </insert>
 </mapper>
