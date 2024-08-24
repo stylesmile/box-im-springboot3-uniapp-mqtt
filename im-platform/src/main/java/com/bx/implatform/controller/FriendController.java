@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FriendController {
 
-    private final IFriendService friendService;
+
 
     @GetMapping("/list")
     @Operation(summary = "好友列表", description = "获取好友列表")
@@ -47,12 +47,6 @@ public class FriendController {
         return ResultUtils.success();
     }
 
-    @PostMapping("/addFriendApply")
-    @Operation(summary = "添加好友申请", description = "添加好友申请")
-    public Result addFriendApply(@RequestBody AddFriendApplyDTO addFriendApplyDTO) {
-        friendService.addFriendApply(addFriendApplyDTO);
-        return ResultUtils.success();
-    }
 
     @GetMapping("/find/{friendId}")
     @Operation(summary = "查找好友信息", description = "查找好友信息")
