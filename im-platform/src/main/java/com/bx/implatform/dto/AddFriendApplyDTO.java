@@ -5,11 +5,12 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 /**
- * @author Administrator
+ * @author Stylesmile
  */
 @Data
 @Schema(description = "好友申请")
 public class AddFriendApplyDTO {
+
     @NotNull(message = "好友id不可为空")
     @Schema(description = "朋友id")
     private Long friendId;

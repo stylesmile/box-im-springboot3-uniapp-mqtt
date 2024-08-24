@@ -5,6 +5,7 @@ import com.bx.imcommon.enums.IMCmdType;
 import com.bx.imcommon.model.IMPrivateMessage;
 import com.bx.imcommon.model.IMSendInfo;
 import com.bx.imcommon.model.IMUserInfo;
+import com.bx.implatform.common.contant.FriendApplyStatus;
 import com.bx.implatform.common.enums.MessageStatus;
 import com.bx.implatform.common.enums.MessageType;
 import com.bx.implatform.common.enums.ResultCode;
@@ -13,7 +14,9 @@ import com.bx.implatform.common.session.SessionContext;
 import com.bx.implatform.common.session.UserSession;
 import com.bx.implatform.common.util.SensitiveFilterUtil;
 import com.bx.implatform.dto.AddFriendApplyDTO;
+import com.bx.implatform.entity.FriendApply;
 import com.bx.implatform.entity.PrivateMessage;
+import com.bx.implatform.mapper.FriendApplyMapper;
 import com.bx.implatform.service.IFriendApplyService;
 import com.bx.implatform.vo.PrivateMessageVO;
 import lombok.RequiredArgsConstructor;
@@ -24,10 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
 
-import static com.bx.implatform.common.enums.MessageType.ADD_FRIEND_APPLY;
 
 /**
- * @author Administrator
+ * @author Stylesmile
  */
 @Slf4j
 @Service
@@ -35,6 +37,7 @@ import static com.bx.implatform.common.enums.MessageType.ADD_FRIEND_APPLY;
 public class FriendApplyServiceImpl implements IFriendApplyService {
 
     private final PrivateMessageServiceImpl privateMessageService;
+    private final FriendApplyMapper friendApplyMapper;
     private final SensitiveFilterUtil sensitiveFilterUtil;
     private final IMClient imClient;
     @Transactional(rollbackFor = Exception.class)
@@ -67,21 +70,22 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
     public void sendFriendApplyMessage(AddFriendApplyDTO addFriendApplyDTO) {
         long friendId = addFriendApplyDTO.getFriendId();
         UserSession session = SessionContext.getSession();
+        long userId = session.getUserId();
         // 过滤消息内容
         String content = sensitiveFilterUtil.filter(addFriendApplyDTO.getReason());
         Date date = new Date();
 
         PrivateMessageVO privateMessageVO = PrivateMessageVO.builder()
-                .type(ADD_FRIEND_APPLY.code())
+                .type(MessageType.ADD_FRIEND_APPLY.code())
                 .content(content)
-                .sendId(session.getUserId())
+                .sendId(userId)
                 .recvId(friendId)
                 .status(MessageStatus.UNSEND.code())
                 .sendTime(date)
                 .build();
         // 推送消息
         IMPrivateMessage<PrivateMessageVO> sendMessage = new IMPrivateMessage<>();
-        sendMessage.setSender(new IMUserInfo(session.getUserId(), session.getTerminal()));
+        sendMessage.setSender(new IMUserInfo(userId, session.getTerminal()));
         sendMessage.setRecvId(privateMessageVO.getRecvId());
         sendMessage.setSendToSelf(true);
         sendMessage.setData(privateMessageVO);
@@ -91,20 +95,22 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
         sendInfo.setCmd(IMCmdType.PRIVATE_MESSAGE.code());
         sendInfo.setData(sendMessage.getData());
 
-        // 给mqtt 发消息
+        // 发消息
         imClient.sendPrivateMessage(sendMessage);
-        log.debug("发送私聊消息，发送id:{},接收id:{}，内容:{}", session.getUserId(), privateMessageVO.getRecvId(), privateMessageVO.getContent());
+        log.debug("发送私聊消息，发送id:{},接收id:{}，内容:{}", userId, privateMessageVO.getRecvId(), privateMessageVO.getContent());
 
         PrivateMessage msg = PrivateMessage.builder()
-                .type(MessageType.ADD_FRIEND_APPLY.code())
-                .content(content)
-                .sendId(session.getUserId())
-                .recvId(friendId)
+                .type(MessageType.ADD_FRIEND_APPLY.code()).sendTime(date)
+                .content(content).sendId(userId).recvId(friendId)
                 .status(MessageStatus.UNSEND.code())
-                .sendTime(date)
                 .build();
         // 保存消息
         privateMessageService.save(msg);
+
+        FriendApply friendApply = FriendApply.builder().createTime(date).sendId(userId).recvId(friendId)
+                .status(FriendApplyStatus.APPLYING).content(content).build();
+        // 保存好友申请
+        this.save(friendApply);
     }
     /**
      * 好友申请消息回复
@@ -113,6 +119,7 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
     public void friendApplyReplyMessage(AddFriendApplyDTO addFriendApplyDTO) {
         long friendId = addFriendApplyDTO.getFriendId();
         UserSession session = SessionContext.getSession();
+        long userId = session.getUserId();
         // 过滤消息内容
         String content = sensitiveFilterUtil.filter(addFriendApplyDTO.getReason());
         Date date = new Date();
@@ -120,7 +127,7 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
         PrivateMessageVO privateMessageVO = PrivateMessageVO.builder()
                 .type(MessageType.ADD_FRIEND_APPLY_REPLY.code())
                 .content(content)
-                .sendId(session.getUserId())
+                .sendId(userId)
                 .recvId(friendId)
                 .status(MessageStatus.UNSEND.code())
                 .sendTime(date)
@@ -128,7 +135,7 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
 
         // 推送消息
         IMPrivateMessage<PrivateMessageVO> sendMessage = new IMPrivateMessage<>();
-        sendMessage.setSender(new IMUserInfo(session.getUserId(), session.getTerminal()));
+        sendMessage.setSender(new IMUserInfo(userId, session.getTerminal()));
         sendMessage.setRecvId(privateMessageVO.getRecvId());
         sendMessage.setSendToSelf(true);
         sendMessage.setData(privateMessageVO);
@@ -140,17 +147,20 @@ public class FriendApplyServiceImpl implements IFriendApplyService {
 
         // 给mqtt 发消息
         imClient.sendPrivateMessage(sendMessage);
-        log.debug("发送私聊消息，发送id:{},接收id:{}，内容:{}", session.getUserId(), privateMessageVO.getRecvId(), privateMessageVO.getContent());
+        log.debug("发送私聊消息，发送id:{},接收id:{}，内容:{}", userId, privateMessageVO.getRecvId(), privateMessageVO.getContent());
 
         PrivateMessage msg = PrivateMessage.builder()
-                .type(ADD_FRIEND_APPLY.code())
+                .type(MessageType.ADD_FRIEND_APPLY.code())
                 .content(content)
-                .sendId(session.getUserId())
+                .sendId(userId)
                 .recvId(friendId)
                 .status(MessageStatus.UNSEND.code())
                 .sendTime(date)
                 .build();
         // 保存消息
         privateMessageService.save(msg);
+    }
+    public void save(FriendApply friendApply) {
+        friendApplyMapper.insert(friendApply);
     }
 }

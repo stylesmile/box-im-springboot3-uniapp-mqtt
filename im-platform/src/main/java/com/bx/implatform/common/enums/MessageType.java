@@ -3,7 +3,7 @@ package com.bx.implatform.common.enums;
 import lombok.AllArgsConstructor;
 
 /**
- * @author Administrator
+ * @author Stylesmile
  */
 
 @AllArgsConstructor
