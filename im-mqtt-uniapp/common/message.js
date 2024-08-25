@@ -41,10 +41,12 @@ export function handlePrivateMessage(msg) {
     })
 
 }
+
 export function insertPrivateMessage(friend, msg) {
     // webrtc 信令
     if (msg.type >= enums.MESSAGE_TYPE.RTC_CALL &&
-        msg.type <= enums.MESSAGE_TYPE.RTC_CANDIDATE) {}
+        msg.type <= enums.MESSAGE_TYPE.RTC_CANDIDATE) {
+    }
 
     let chatInfo = {
         type: 'PRIVATE',
@@ -57,8 +59,9 @@ export function insertPrivateMessage(friend, msg) {
     // 插入消息
     store.commit("insertMessage", msg);
     // 播放提示音
-    !msg.selfSend && this.playAudioTip();
+    !msg.selfSend && playAudioTip();
 }
+
 export function loadFriendInfo(id) {
     return new Promise((resolve, reject) => {
         let friend = store.state.friendStore.friends.find((f) => f.id == id);
@@ -74,4 +77,12 @@ export function loadFriendInfo(id) {
             })
         }
     });
+}
+
+export function playAudioTip() {
+    debugger
+    let audio = new Audio();
+    let url = require(`@/assets/audio/tip.wav`);
+    audio.src = url;
+    audio.play();
 }

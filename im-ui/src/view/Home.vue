@@ -268,7 +268,6 @@
 					audio.src = url;
 					audio.play();
 				}
-
 			},
 			showSetting() {
 				this.showSettingDialog = true;

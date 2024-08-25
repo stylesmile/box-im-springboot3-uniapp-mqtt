@@ -1,6 +1,7 @@
 <script>
 import store from './store';
 import http from './common/request';
+import {insertPrivateMessage,handlePrivateMessage} from './common/message';
 import * as enums from './common/enums';
 import * as wsApi from './common/wssocket';
 import * as mqttApi from './common/mqtt';
@@ -26,9 +27,12 @@ export default {
       })
     },
     initMqtt() {
+      let loginInfo = uni.getStorageSync("loginInfo")
       mqttApi.mqttConnect();
-      this.loadPrivateMessage(0)
-      this.loadGroupMessage(0)
+      this.loadPrivateMessage(0);
+      store.commit("loadingPrivateMsg", false)
+
+      this.loadGroupMessage(0);
     },
     initWebSocket() {
       let loginInfo = uni.getStorageSync("loginInfo")
@@ -69,17 +73,21 @@ export default {
       })
     },
     loadPrivateMessage(minId) {
+      debugger
       store.commit("loadingPrivateMsg", true)
       http({
         url: "/message/private/loadMessage?minId=" + minId,
         method: 'GET'
       }).then((msgInfos) => {
+        debugger;
         msgInfos.forEach((msgInfo) => {
           msgInfo.selfSend = msgInfo.sendId == store.state.userStore.userInfo.id;
           let friendId = msgInfo.selfSend ? msgInfo.recvId : msgInfo.sendId;
           let friend = store.state.friendStore.friends.find((f) => f.id == friendId);
+          debugger;
           if (friend) {
-            this.insertPrivateMessage(friend, msgInfo);
+            // this.insertPrivateMessage(friend, msgInfo);
+            insertPrivateMessage(friend, msgInfo);
           }
         })
         if (msgInfos.length == 100) {
