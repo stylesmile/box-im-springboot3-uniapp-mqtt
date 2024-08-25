@@ -27,12 +27,16 @@ export default {
       })
     },
     initMqtt() {
-      let loginInfo = uni.getStorageSync("loginInfo")
+      // 连接mqtt
       mqttApi.mqttConnect();
-      this.loadPrivateMessage(0);
-      store.commit("loadingPrivateMsg", false)
+      // 定时器
+      this.timer = setInterval(() => {
+        this.loadPrivateMessage(0);
+      },5000)
 
-      this.loadGroupMessage(0);
+      this.timer = setInterval(() => {
+        this.loadGroupMessage(0);
+      }, 100000);
     },
     initWebSocket() {
       let loginInfo = uni.getStorageSync("loginInfo")
@@ -83,17 +87,17 @@ export default {
           let friendId = msgInfo.selfSend ? msgInfo.recvId : msgInfo.sendId;
           let friend = store.state.friendStore.friends.find((f) => f.id == friendId);
           if (friend) {
-            // this.insertPrivateMessage(friend, msgInfo);
             insertPrivateMessage(friend, msgInfo);
           }
         })
-        if (msgInfos.length == 100) {
+        if (msgInfos.length === 100) {
           // 继续拉取
           this.loadPrivateMessage(msgInfos[99].id);
         } else {
           store.commit("loadingPrivateMsg", false)
         }
       })
+      store.commit("loadingPrivateMsg", false)
     },
     loadGroupMessage(minId) {
       store.commit("loadingGroupMsg", true)
@@ -109,13 +113,14 @@ export default {
             this.insertGroupMessage(group, msgInfo);
           }
         })
-        if (msgInfos.length == 100) {
+        if (msgInfos.length === 100) {
           // 继续拉取
           this.loadGroupMessage(msgInfos[99].id);
         } else {
-          store.commit("loadingGroupMsg", false)
+          store.commit("loadingGroupMsg", false);
         }
       })
+      store.commit("loadingGroupMsg", true);
     },
 
 
