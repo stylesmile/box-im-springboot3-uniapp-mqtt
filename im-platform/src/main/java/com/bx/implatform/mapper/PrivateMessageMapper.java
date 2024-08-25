@@ -3,6 +3,7 @@ package com.bx.implatform.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.bx.implatform.entity.PrivateMessage;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -27,4 +28,13 @@ public interface PrivateMessageMapper extends BaseMapper<PrivateMessage> {
      * @return 消息列表
      */
     List<PrivateMessage> listByUserId(Long userId, String tableName);
+
+    /**
+     * 修改消息状态
+     * @param tableName 已读
+     * @param recvId 接收人
+     * @param sendId 发送人
+     * @param status 状态
+     */
+    void updateStatus(String tableName, Long recvId, Long sendId, Integer status);
 }

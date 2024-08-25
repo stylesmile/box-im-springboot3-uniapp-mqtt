@@ -11,6 +11,9 @@
             (#{privateMessage.sendId},#{privateMessage.recvId},#{privateMessage.type},
              #{privateMessage.status},#{privateMessage.content},#{privateMessage.sendTime})
     </insert>
+    <update id="updateStatus">
+        update #{tableName} set status = #{status} where recv_id=#{recvId} and send_id=#{sendId}
+    </update>
     <select id="listByUserId" resultType="com.bx.implatform.entity.PrivateMessage">
         select * from ${tableName} where recv_id=#{userId} and status=0
                                    --order by send_time desc

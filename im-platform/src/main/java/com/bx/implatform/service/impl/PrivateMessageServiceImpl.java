@@ -46,7 +46,7 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
     private final IMClient imClient;
     private final SensitiveFilterUtil sensitiveFilterUtil;
     private final MqttClientService mqttClientService;
-    private final TableNameUtils userTableUtils;
+    private final TableNameUtils tableNameUtils;
 
     @Override
     public Long sendMessage(PrivateMessageDTO dto) {
@@ -176,7 +176,7 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
                 .last("limit 100");
 
 //        List<PrivateMessage> messages = this.list(queryWrapper);
-        String tableName = userTableUtils.getPrivateMessageTableNameByUserId(userId);
+        String tableName = tableNameUtils.getPrivateMessageTableNameByUserId(userId);
         List<PrivateMessage> messages = this.baseMapper.listByUserId(userId, tableName);
         // 更新发送状态
         List<Long> ids = messages.stream()
@@ -212,12 +212,16 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
         sendMessage.setSendResult(false);
         imClient.sendPrivateMessage(sendMessage);
         // 修改消息状态为已读
-        LambdaUpdateWrapper<PrivateMessage> updateWrapper = Wrappers.lambdaUpdate();
-        updateWrapper.eq(PrivateMessage::getSendId, friendId)
-                .eq(PrivateMessage::getRecvId, session.getUserId())
-                .eq(PrivateMessage::getStatus, MessageStatus.SENDED.code())
-                .set(PrivateMessage::getStatus, MessageStatus.READED.code());
-        this.update(updateWrapper);
+//        LambdaUpdateWrapper<PrivateMessage> updateWrapper = Wrappers.lambdaUpdate();
+//        updateWrapper.eq(PrivateMessage::getSendId, friendId)
+//                .eq(PrivateMessage::getRecvId, session.getUserId())
+//                .eq(PrivateMessage::getStatus, MessageStatus.SENDED.code())
+//                .set(PrivateMessage::getStatus, MessageStatus.READED.code());
+//        this.update(updateWrapper);
+        Long recvId = session.getUserId();
+        Long sendId = friendId;
+        String tableName = tableNameUtils.getPrivateMessageTableNameByUserId(friendId);
+        this.baseMapper.updateStatus(tableName, recvId, sendId, MessageStatus.READED.code());
         log.info("消息已读，接收方id:{},发送方id:{}", session.getUserId(), friendId);
     }
 
@@ -242,11 +246,11 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
     @Override
     public boolean save(PrivateMessage dto) {
         // 发送人消息
-        String tableName = userTableUtils.getPrivateMessageTableNameByUserId(dto.getSendId());
+        String tableName = tableNameUtils.getPrivateMessageTableNameByUserId(dto.getSendId());
         this.baseMapper.insertByUserId(dto, tableName);
         // 接收人消息
-        String tableName2 = userTableUtils.getPrivateMessageTableNameByUserId(dto.getSendId());
-        if(!tableName.equals(tableName2)){
+        String tableName2 = tableNameUtils.getPrivateMessageTableNameByUserId(dto.getSendId());
+        if (!tableName.equals(tableName2)) {
             this.baseMapper.insertByUserId(dto, tableName2);
         }
         return false;
