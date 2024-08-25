@@ -82,7 +82,7 @@ export function loadFriendInfo(id) {
 export function playAudioTip() {
     debugger
     let audio = new Audio();
-    let url = require(`@/assets/audio/tip.wav`);
-    audio.src = url;
+    let audioUrl = '../static/audio/tip.wav';
+    audio.src = audioUrl;
     audio.play();
 }
