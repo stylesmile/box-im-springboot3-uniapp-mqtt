@@ -73,18 +73,15 @@ export default {
       })
     },
     loadPrivateMessage(minId) {
-      debugger
       store.commit("loadingPrivateMsg", true)
       http({
         url: "/message/private/loadMessage?minId=" + minId,
         method: 'GET'
       }).then((msgInfos) => {
-        debugger;
         msgInfos.forEach((msgInfo) => {
           msgInfo.selfSend = msgInfo.sendId == store.state.userStore.userInfo.id;
           let friendId = msgInfo.selfSend ? msgInfo.recvId : msgInfo.sendId;
           let friend = store.state.friendStore.friends.find((f) => f.id == friendId);
-          debugger;
           if (friend) {
             // this.insertPrivateMessage(friend, msgInfo);
             insertPrivateMessage(friend, msgInfo);

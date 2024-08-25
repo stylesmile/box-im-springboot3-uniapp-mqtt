@@ -18,7 +18,7 @@ export function handlePrivateMessage(msg) {
     msg.selfSend = msg.sendId == store.state.userStore.userInfo.id;
     // 好友id
     let friendId = msg.data.selfSend ? msg.data.recvId : msg.data.sendId;
-    let messageType = msg.type;
+    let messageType = msg.data.type;
     // 消息已读处理
     if (messageType == enums.MESSAGE_TYPE.READED) {
         if (msg.data.selfSend) {
@@ -80,7 +80,6 @@ export function loadFriendInfo(id) {
 }
 
 export function playAudioTip() {
-    debugger
     let audio = new Audio();
     let audioUrl = '../static/audio/tip.wav';
     audio.src = audioUrl;
