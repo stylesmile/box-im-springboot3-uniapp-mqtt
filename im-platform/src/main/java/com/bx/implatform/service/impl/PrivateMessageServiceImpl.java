@@ -246,7 +246,9 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
         this.baseMapper.insertByUserId(dto, tableName);
         // 接收人消息
         String tableName2 = userTableUtils.getPrivateMessageTableNameByUserId(dto.getSendId());
-        this.baseMapper.insertByUserId(dto, tableName2);
+        if(!tableName.equals(tableName2)){
+            this.baseMapper.insertByUserId(dto, tableName2);
+        }
         return false;
     }
 }
