@@ -208,8 +208,11 @@ export default {
     }
   },
   onLaunch() {
+    // 启动时执行
+    let loinInfo = uni.getStorageSync("loginInfo");
+    let userId = loinInfo.userId;
     // 登录状态校验
-    if (uni.getStorageSync("loginInfo")) {
+    if (loinInfo && userId) {
       // 初始化
       this.init()
     } else {
