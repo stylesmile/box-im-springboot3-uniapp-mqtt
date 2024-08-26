@@ -19,6 +19,7 @@ import com.bx.implatform.common.exception.GlobalException;
 import com.bx.implatform.common.session.SessionContext;
 import com.bx.implatform.common.session.UserSession;
 import com.bx.implatform.common.util.BeanUtils;
+import com.bx.implatform.common.util.LambdaToSqlUtil;
 import com.bx.implatform.common.util.SensitiveFilterUtil;
 import com.bx.implatform.common.util.TableNameUtils;
 import com.bx.implatform.dto.PrivateMessageDTO;
@@ -91,7 +92,7 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
     @Override
     public void recallMessage(Long id) {
         UserSession session = SessionContext.getSession();
-        PrivateMessage msg = this.getById(id);
+        PrivateMessage msg = this.baseMapper.getById(id);
         if (Objects.isNull(msg)) {
             throw new GlobalException(ResultCode.PROGRAM_ERROR, "消息不存在");
         }
@@ -126,7 +127,6 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
         imClient.sendPrivateMessage(sendMessage);
         log.info("撤回私聊消息，发送id:{},接收id:{}，内容:{}", msg.getSendId(), msg.getRecvId(), msg.getContent());
     }
-
 
     @Override
     public List<PrivateMessageVO> findHistoryMessage(Long friendId, Long page, Long size) {
@@ -229,14 +229,19 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
     @Override
     public Long getMaxReadedId(Long friendId) {
         UserSession session = SessionContext.getSession();
-        LambdaQueryWrapper<PrivateMessage> wrapper = Wrappers.lambdaQuery();
-        wrapper.eq(PrivateMessage::getSendId, session.getUserId())
-                .eq(PrivateMessage::getRecvId, friendId)
-                .eq(PrivateMessage::getStatus, MessageStatus.READED.code())
-                .orderByDesc(PrivateMessage::getId)
-                .select(PrivateMessage::getId)
-                .last("limit 1");
-        PrivateMessage message = this.getOne(wrapper);
+//        LambdaQueryWrapper<PrivateMessage> wrapper = Wrappers.lambdaQuery();
+//        wrapper.eq(PrivateMessage::getSendId, session.getUserId())
+//                .eq(PrivateMessage::getRecvId, friendId)
+//                .eq(PrivateMessage::getStatus, MessageStatus.READED.code())
+//                .orderByDesc(PrivateMessage::getId)
+//                .select(PrivateMessage::getId)
+//                .last("limit 1");
+//        PrivateMessage message = this.baseMapper.getOne(wrapper);
+
+        long sendId = friendId;
+        long recvId = session.getUserId();
+        String tableName = tableNameUtils.getPrivateMessageTableNameByUserId(recvId);
+        PrivateMessage message = this.baseMapper.getOneByCondition(tableName,sendId,recvId, MessageStatus.READED.code());
         if (Objects.isNull(message)) {
             return -1L;
         }
@@ -255,4 +260,5 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
         }
         return false;
     }
+
 }

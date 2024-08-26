@@ -18,4 +18,36 @@
         select * from ${tableName} where recv_id=#{userId} and status=0
                                    --order by send_time desc
     </select>
+    <select id="getOneByCondition" resultType="com.bx.implatform.entity.PrivateMessage">
+        SELECT id,send_id, recv_id,type,status,content,send_time FROM ${tableName}
+        <where>
+            1=1
+            <if test="sendId != null">
+                and send_id = #{sendId}
+            </if>
+            <if test="recvId != null">
+                and recv_id = #{recvId}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC limit 1
+    </select>
+    <select id="list" resultType="com.bx.implatform.entity.PrivateMessage">
+        SELECT id,send_id, recv_id,type,status,content,send_time FROM ${tableName}
+        <where>
+            1=1
+            <if test="sendId != null">
+                and send_id = #{sendId}
+            </if>
+            <if test="recvId != null">
+                and recv_id = #{recvId}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
 </mapper>

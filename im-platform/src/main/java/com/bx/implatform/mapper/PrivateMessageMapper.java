@@ -1,8 +1,10 @@
 package com.bx.implatform.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.bx.implatform.entity.PrivateMessage;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
@@ -37,4 +39,32 @@ public interface PrivateMessageMapper extends BaseMapper<PrivateMessage> {
      * @param status 状态
      */
     void updateStatus(String tableName, Long recvId, Long sendId, Integer status);
+
+
+    /**
+     * 根据id查询消息
+     * @param id id
+     * @return 消息
+     */
+    @SuppressWarnings("all")
+    @Select("select * from ${tableName} where id = #{id})")
+    PrivateMessage getById(Long id);
+
+    /**
+     * 根据条件查询消息
+     * @param tableName 表名
+     * @param sendId 发送人
+     * @param recvId 接收人
+     * @param status 状态
+     * @return 消息
+     */
+    PrivateMessage getOneByCondition(String tableName, long sendId, long recvId, Integer status);
+    @Select("""
+            SELECT id,send_id, recv_id,type,status,content,send_time FROM ${tableName}
+                     send_id = #{sendId}
+                    and recv_id = #{recvId}
+                    and status = #{status}
+            ORDER BY id DESC limit 1
+    """)
+    List<PrivateMessage> list(String tableName, long sendId, long recvId, Integer status);
 }
