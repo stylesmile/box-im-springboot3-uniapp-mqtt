@@ -59,12 +59,13 @@ public interface PrivateMessageMapper extends BaseMapper<PrivateMessage> {
      * @return 消息
      */
     PrivateMessage getOneByCondition(String tableName, long sendId, long recvId, Integer status);
-    @Select("""
-            SELECT id,send_id, recv_id,type,status,content,send_time FROM ${tableName}
-                     send_id = #{sendId}
-                    and recv_id = #{recvId}
-                    and status = #{status}
-            ORDER BY id DESC limit 1
-    """)
+    /**
+     * 根据条件查询消息
+     * @param tableName 表名
+     * @param sendId 发送人
+     * @param recvId 接收人
+     * @param status 状态
+     * @return 消息
+     */
     List<PrivateMessage> list(String tableName, long sendId, long recvId, Integer status);
 }
