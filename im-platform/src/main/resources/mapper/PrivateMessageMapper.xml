@@ -34,19 +34,11 @@
         </where>
         ORDER BY id DESC limit 1
     </select>
-    <select id="list" resultType="com.bx.implatform.entity.PrivateMessage">
+    <select id="listMyMessage" resultType="com.bx.implatform.entity.PrivateMessage">
         SELECT id,send_id, recv_id,type,status,content,send_time FROM ${tableName}
         <where>
-            1=1
-            <if test="sendId != null">
-                and send_id = #{sendId}
-            </if>
-            <if test="recvId != null">
-                and recv_id = #{recvId}
-            </if>
-            <if test="status != null">
-                and status = #{status}
-            </if>
+                (send_id = #{sendId} and recv_id = #{recvId})
+                or (send_id =#{recvId}  and recv_id = #{sendId})
         </where>
         ORDER BY id DESC
     </select>

@@ -143,8 +143,12 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
                 .ne(PrivateMessage::getStatus, MessageStatus.RECALL.code())
                 .orderByDesc(PrivateMessage::getId)
                 .last("limit " + stIdx + "," + size);
+        long sendId = friendId;
+        long recvId = userId;
+        String tableName = tableNameUtils.getPrivateMessageTableNameByUserId(recvId);
+        List<PrivateMessage> messages = this.baseMapper.listMyMessage(tableName,sendId,recvId, MessageStatus.READED.code());
 
-        List<PrivateMessage> messages = this.list(wrapper);
+//        List<PrivateMessage> messages = this.list(wrapper);
         List<PrivateMessageVO> messageInfos = messages.stream().map(m -> BeanUtils.copyProperties(m, PrivateMessageVO.class)).collect(Collectors.toList());
         log.info("拉取聊天记录，用户id:{},好友id:{}，数量:{}", userId, friendId, messageInfos.size());
         return messageInfos;

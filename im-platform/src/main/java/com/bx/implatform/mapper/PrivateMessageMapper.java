@@ -67,5 +67,5 @@ public interface PrivateMessageMapper extends BaseMapper<PrivateMessage> {
      * @param status 状态
      * @return 消息
      */
-    List<PrivateMessage> list(String tableName, long sendId, long recvId, Integer status);
+    List<PrivateMessage> listMyMessage(String tableName, long sendId, long recvId, Integer status);
 }
