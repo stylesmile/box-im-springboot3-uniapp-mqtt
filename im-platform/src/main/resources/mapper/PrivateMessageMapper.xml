@@ -15,7 +15,7 @@
         update ${tableName} set status = #{status} where recv_id=#{recvId} and send_id=#{sendId}
     </update>
     <select id="listByUserId" resultType="com.bx.implatform.entity.PrivateMessage">
-        select * from ${tableName} where recv_id=#{userId} and status=0
+        select id,send_id, recv_id,type,status,content,send_time from ${tableName} where recv_id=#{userId} and status=0
                                    --order by send_time desc
     </select>
     <select id="getOneByCondition" resultType="com.bx.implatform.entity.PrivateMessage">
