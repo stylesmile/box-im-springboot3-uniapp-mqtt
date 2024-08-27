@@ -85,7 +85,7 @@ CREATE TABLE "public"."im_group" (
                                      "head_image_thumb" varchar(255) COLLATE "pg_catalog"."default",
                                      "notice" varchar(1024) COLLATE "pg_catalog"."default",
                                      "remark" varchar(255) COLLATE "pg_catalog"."default",
-                                     "deleted" bool
+                                     "deleted" bool,
                                      "created_time" timestamp(6)
 )
 ;
@@ -167,8 +167,8 @@ COMMENT ON TABLE "public"."im_group_message" IS '群消息';
 -- ----------------------------
 -- Table structure for im_private_message
 -- ----------------------------
-DROP TABLE IF EXISTS "public"."im_private_message";
-CREATE TABLE "public"."im_private_message" (
+DROP TABLE IF EXISTS "public"."im_private_message_0";
+CREATE TABLE "public"."im_private_message_0" (
                                                "id" int8 NOT NULL DEFAULT nextval('id_seq_im_private_message'::regclass),
                                                "send_id" int8 NOT NULL,
                                                "recv_id" int8 NOT NULL,
@@ -178,17 +178,17 @@ CREATE TABLE "public"."im_private_message" (
                                                "send_time" timestamp(6)
 )
 ;
-COMMENT ON COLUMN "public"."im_private_message"."id" IS 'id';
-COMMENT ON COLUMN "public"."im_private_message"."send_id" IS '发送用户id';
-COMMENT ON COLUMN "public"."im_private_message"."recv_id" IS '接收用户id';
-COMMENT ON COLUMN "public"."im_private_message"."content" IS '发送内容';
-COMMENT ON COLUMN "public"."im_private_message"."type" IS '消息类型 0:文字 1:图片 2:文件 3:语音 10:系统提示';
-COMMENT ON COLUMN "public"."im_private_message"."status" IS '状态 0:未读 1:已读 2:撤回';
-COMMENT ON COLUMN "public"."im_private_message"."send_time" IS '发送时间';
-COMMENT ON TABLE "public"."im_private_message" IS '私聊消息';
+COMMENT ON COLUMN "public"."im_private_message_0"."id" IS 'id';
+COMMENT ON COLUMN "public"."im_private_message_0"."send_id" IS '发送用户id';
+COMMENT ON COLUMN "public"."im_private_message_0"."recv_id" IS '接收用户id';
+COMMENT ON COLUMN "public"."im_private_message_0"."content" IS '发送内容';
+COMMENT ON COLUMN "public"."im_private_message_0"."type" IS '消息类型 0:文字 1:图片 2:文件 3:语音 10:系统提示';
+COMMENT ON COLUMN "public"."im_private_message_0"."status" IS '状态 0:未读 1:已读 2:撤回';
+COMMENT ON COLUMN "public"."im_private_message_0"."send_time" IS '发送时间';
+COMMENT ON TABLE "public"."im_private_message_0" IS '私聊消息';
 
 -- ----------------------------
--- Records of im_private_message
+-- Records of im_private_message_0
 -- ----------------------------
 
 -- ----------------------------
