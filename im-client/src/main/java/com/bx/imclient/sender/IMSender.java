@@ -90,7 +90,9 @@ public class IMSender {
 
     public <T> void sendGroupMessage(IMGroupMessage<T> message) {
         for (Long userId :message.getRecvIds()){
-            mqttClientService.publish(userId, JSON.toJSONString(message));
+            if(userId.intValue() != message.getSender().getId()){
+                mqttClientService.publish(userId, JSON.toJSONString(message));
+            }
         }
         // 根据群聊每个成员所连的IM-server，进行分组
 //        Map<String, IMUserInfo> sendMap = new HashMap<>();
