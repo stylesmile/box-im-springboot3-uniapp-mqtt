@@ -85,7 +85,7 @@ CREATE TABLE "public"."im_group" (
                                      "head_image_thumb" varchar(255) COLLATE "pg_catalog"."default",
                                      "notice" varchar(1024) COLLATE "pg_catalog"."default",
                                      "remark" varchar(255) COLLATE "pg_catalog"."default",
-                                     "deleted" bool,
+                                     "deleted" int2 NOT NULL DEFAULT 0,
                                      "created_time" timestamp(6)
 )
 ;
@@ -115,7 +115,7 @@ CREATE TABLE "public"."im_group_member" (
                                             "alias_name" varchar(255) COLLATE "pg_catalog"."default",
                                             "head_image" varchar(255) COLLATE "pg_catalog"."default",
                                             "remark" varchar(255) COLLATE "pg_catalog"."default",
-                                            "quit" bool,
+                                            "quit" int2 NOT NULL DEFAULT 0,
                                             "created_time" timestamp(6)
 )
 ;
