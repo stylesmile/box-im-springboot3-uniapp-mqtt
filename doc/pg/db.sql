@@ -85,7 +85,7 @@ CREATE TABLE "public"."im_group" (
                                      "head_image_thumb" varchar(255) COLLATE "pg_catalog"."default",
                                      "notice" varchar(1024) COLLATE "pg_catalog"."default",
                                      "remark" varchar(255) COLLATE "pg_catalog"."default",
-                                     "deleted" int2,
+                                     "deleted" bool
                                      "created_time" timestamp(6)
 )
 ;
