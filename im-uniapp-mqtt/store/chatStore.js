@@ -1,8 +1,10 @@
 import {MESSAGE_STATUS, MESSAGE_TYPE} from '@/common/enums.js';
 import userStore from './userStore';
 
-var PRIVATE = 'PRIVATE';
-var GROUP = 'GROUP';
+let PRIVATE = "PRIVATE";
+let GROUP = "GROUP";
+let constant_box_target_friend = "friend_";
+let constant_box_target_group = "group_";
 export default {
 
     state: {
@@ -44,10 +46,10 @@ export default {
                 let targetId = chatInfo.targetId;
                 let type = chatInfo.type;
                 if (type === PRIVATE && typeof targetId !== 'number') {
-                    targetId = "friend" + targetId;
+                    targetId = constant_box_target_friend + targetId;
                 }
                 if (type === GROUP && typeof targetId !== 'number') {
-                    targetId = "group" + targetId;
+                    targetId = constant_box_target_group + targetId;
                 }
                 chat = {
                     targetId: chatInfo.targetId,
@@ -138,7 +140,7 @@ export default {
             let chat = null;
             for (let idx in state.chats) {
                 if (state.chats[idx].type === type &&
-                    state.chats[idx].targetId === "group" + targetId &&
+                    state.chats[idx].targetId === constant_box_target_group + targetId &&
                     GROUP === type
                 ) {
                     chat = state.chats[idx];
@@ -147,7 +149,7 @@ export default {
                 }
 
                 if (state.chats[idx].type == type &&
-                    state.chats[idx].targetId === "friend" + targetId &&
+                    state.chats[idx].targetId === constant_box_target_friend + targetId &&
                     PRIVATE === type
                 ) {
                     chat = state.chats[idx];
@@ -175,7 +177,7 @@ export default {
                 chat.unreadCount++;
             }
             // 是否有人@我
-            if (!msgInfo.selfSend && chat.type == "GROUP" && msgInfo.atUserIds
+            if (!msgInfo.selfSend && chat.type == GROUP && msgInfo.atUserIds
                 && msgInfo.status != MESSAGE_STATUS.READED) {
                 let userId = userStore.state.userInfo.id;
                 if (msgInfo.atUserIds.indexOf(userId) >= 0) {
@@ -186,10 +188,10 @@ export default {
                 }
             }
             // 记录消息的最大id
-            if (msgInfo.id && type == "PRIVATE" && msgInfo.id > state.privateMsgMaxId) {
+            if (msgInfo.id && type == PRIVATE && msgInfo.id > state.privateMsgMaxId) {
                 state.privateMsgMaxId = msgInfo.id;
             }
-            if (msgInfo.id && type == "GROUP" && msgInfo.id > state.groupMsgMaxId) {
+            if (msgInfo.id && type == GROUP && msgInfo.id > state.groupMsgMaxId) {
                 state.groupMsgMaxId = msgInfo.id;
             }
             // 如果是已存在消息，则覆盖旧的消息数据

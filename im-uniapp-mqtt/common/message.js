@@ -2,6 +2,9 @@ import store from "../store";
 import * as enums from "./enums";
 import http from "./request";
 
+let constant_box_target_friend = "friend_";
+let constant_box_target_group = "group_";
+
 export function handlePrivateMessage(msg) {
     // let msg = {
     //     id: 0,
@@ -51,7 +54,7 @@ export function handleGroupMessage(msg) {
         // 我已读对方的消息，清空已读数量
         let chatInfo = {
             type: 'GROUP',
-            targetId: "group" + groupId
+            targetId: constant_box_target_group + groupId
         }
         store.commit("resetUnreadCount", chatInfo)
         return;
@@ -69,7 +72,7 @@ export function insertPrivateMessage(friend, msg) {
 
     let chatInfo = {
         type: 'PRIVATE',
-        targetId: "friend" + friend.id,
+        targetId: constant_box_target_friend + friend.id,
         showName: friend.nickName,
         headImage: friend.headImage
     };
@@ -84,7 +87,7 @@ export function insertPrivateMessage(friend, msg) {
 export function insertGroupMessage(group, msg) {
     let chatInfo = {
         type: 'GROUP',
-        targetId: "group" + group.id,
+        targetId: constant_box_target_group + group.id,
         showName: group.remark,
         headImage: group.headImageThumb
     };
@@ -96,14 +99,17 @@ export function insertGroupMessage(group, msg) {
     !msg.selfSend && playAudioTip();
 }
 
-export function loadFriendInfo(id) {
+export function loadFriendInfo(friendId) {
+    if (typeof friendId === "string") {
+        friendId = friendId.replace(constant_box_target_friend + "");
+    }
     return new Promise((resolve, reject) => {
-        let friend = store.state.friendStore.friends.find((f) => f.id === id);
+        let friend = store.state.friendStore.friends.find((f) => f.id === friendId);
         if (friend) {
             resolve(friend);
         } else {
             http({
-                url: `/friend/find/${id}`,
+                url: `/friend/find/${friendId}`,
                 method: 'get'
             }).then((friend) => {
                 store.commit("addFriend", friend);
@@ -112,6 +118,7 @@ export function loadFriendInfo(id) {
         }
     });
 }
+
 export function loadGroupInfo(groupId) {
     return new Promise((resolve, reject) => {
         let group = store.state.groupStore.groups.find((f) => f.id === groupId);
@@ -128,6 +135,7 @@ export function loadGroupInfo(groupId) {
         }
     });
 }
+
 export function playAudioTip() {
     let audio = new Audio();
     let audioUrl = '../static/audio/tip.wav';

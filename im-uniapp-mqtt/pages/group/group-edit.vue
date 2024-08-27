@@ -27,6 +27,7 @@
 </template>
 
 <script>
+let constant_box_target_group = "group_";
 	export default {
 		data() {
 			return {
@@ -96,7 +97,7 @@
 				})
 			},
 			loadGroupInfo(id) {
-        id = id.replace("group", "");
+        id = id.replace(constant_box_target_group, "");
         this.$http({
 					url: `/group/find/${id}`,
 					method: 'GET'
