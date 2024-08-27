@@ -16,7 +16,7 @@ spring:
     driver-class-name: org.postgresql.Driver
     url: jdbc:postgresql://localhost:5432/springboot3-im?useSSL=false&useUnicode=true&characterEncoding=utf-8&allowPublicKeyRetrieval=true
     username: postgres
-    password: db12345678
+    password: 12345678
   data:
     redis:
       host: 127.0.0.1

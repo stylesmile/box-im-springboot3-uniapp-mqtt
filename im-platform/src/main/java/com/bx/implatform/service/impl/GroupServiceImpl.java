@@ -52,6 +52,7 @@ public class GroupServiceImpl extends ServiceImpl<GroupMapper, Group> implements
         // 保存群组数据
         Group group = BeanUtils.copyProperties(vo, Group.class);
         group.setOwnerId(user.getId());
+        group.setDeleted(0);
         this.save(group);
         // 把群主加入群
         GroupMember groupMember = new GroupMember();
@@ -196,7 +197,7 @@ public class GroupServiceImpl extends ServiceImpl<GroupMapper, Group> implements
         }
         // 群聊人数校验
         List<GroupMember> members = groupMemberService.findByGroupId(vo.getGroupId());
-        long size = members.stream().filter(m -> !m.getQuit()).count();
+        long size = members.stream().filter(m -> m.getQuit() != 1).count();
         if (vo.getFriendIds().size() + size > Constant.MAX_GROUP_MEMBER) {
             throw new GlobalException(ResultCode.PROGRAM_ERROR, "群聊人数不能大于" + Constant.MAX_GROUP_MEMBER + "人");
         }
@@ -217,7 +218,7 @@ public class GroupServiceImpl extends ServiceImpl<GroupMapper, Group> implements
             groupMember.setRemark(group.getName());
             groupMember.setHeadImage(f.getFriendHeadImage());
             groupMember.setCreatedTime(new Date());
-            groupMember.setQuit(false);
+            groupMember.setQuit(0);
             return groupMember;
         }).collect(Collectors.toList());
         if (!groupMembers.isEmpty()) {

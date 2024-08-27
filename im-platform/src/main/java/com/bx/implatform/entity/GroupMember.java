@@ -66,7 +66,7 @@ public class GroupMember extends Model<GroupMember> {
      * 是否已离开群聊
      */
     @TableField("quit")
-    private Boolean quit;
+    private Integer quit;
 
 
     /**
