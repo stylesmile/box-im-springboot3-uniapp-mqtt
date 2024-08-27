@@ -12,12 +12,12 @@ if(!MQTT_WS_ADDRESS){
     MQTT_WS_ADDRESS = "mqtt://127.0.0.1:8083";
 }
 const MQTT_OPTIONS = {
-    connectTimeout: 5000,      //连接超时时间
-    clientId: getGuid() +'_user_' + loginInfo.userId,  //clientId不能重复，这里可以随机生成
-    username: 'test',         //用户名
-    password: 'test',         //密码
-    clean: false,
-    keepalive: 60 // 设置心跳间隔为60秒: false
+    connectTimeout: 5000,                              // 连接超时时间
+    clientId: getGuid() +'_user_' + loginInfo.userId,  // clientId不能重复，这里可以随机生成
+    username: 'test',                                  // 用户名
+    password: 'test',                                  // 密码
+    clean: true,                                       // 清理session
+    keepalive: 60                                      // 设置心跳间隔为60秒: false
 }
 
 //创建客户端连接
