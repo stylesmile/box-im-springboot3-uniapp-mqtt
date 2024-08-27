@@ -78,7 +78,7 @@ INSERT INTO "public"."im_friend" VALUES (10000002, 1, 1, '1', NULL, NULL);
 -- ----------------------------
 DROP TABLE IF EXISTS "public"."im_group";
 CREATE TABLE "public"."im_group" (
-                                     "id" int8 NOT NULL,
+                                     "id" int8 NOT NULL DEFAULT nextval('id_seq_im_group'::regclass),
                                      "name" varchar(255) COLLATE "pg_catalog"."default" NOT NULL,
                                      "owner_id" int8 NOT NULL,
                                      "head_image" varchar(255) COLLATE "pg_catalog"."default",
@@ -256,3 +256,35 @@ CREATE INDEX "idx_group_id" ON "public"."im_group_member" USING btree (
     "group_id" "pg_catalog"."int8_ops" ASC NULLS LAST
     );
 
+DROP TABLE IF EXISTS "public"."im_friend_apply";
+CREATE TABLE "public"."im_friend_apply" (
+                                            "id" varchar(64) COLLATE "pg_catalog"."default" NOT NULL DEFAULT nextval('id_seq_im_friend'::regclass),
+                                            "send_id" int8 NOT NULL,
+                                            "recv_id" int8 NOT NULL,
+                                            "content" varchar(255) COLLATE "pg_catalog"."default" NOT NULL,
+                                            "status" varchar(255) COLLATE "pg_catalog"."default" NOT NULL,
+                                            "create_time" timestamp(6) NOT NULL
+)
+;
+COMMENT ON COLUMN "public"."im_friend_apply"."id" IS 'id';
+COMMENT ON COLUMN "public"."im_friend_apply"."send_id" IS '发送用户id';
+COMMENT ON COLUMN "public"."im_friend_apply"."recv_id" IS '接收用户id';
+COMMENT ON COLUMN "public"."im_friend_apply"."content" IS '发送内容';
+COMMENT ON COLUMN "public"."im_friend_apply"."status" IS '状态0未处理，1回复中，2已完成';
+COMMENT ON COLUMN "public"."im_friend_apply"."create_time" IS '创建时间';
+COMMENT ON TABLE "public"."im_friend_apply" IS '好友';
+
+-- ----------------------------
+-- Indexes structure for table im_friend_apply
+-- ----------------------------
+CREATE INDEX "idx_friend_id_copy1" ON "public"."im_friend_apply" USING btree (
+    "recv_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+    );
+CREATE INDEX "idx_user_id_copy1" ON "public"."im_friend_apply" USING btree (
+    "send_id" "pg_catalog"."int8_ops" ASC NULLS LAST
+    );
+
+-- ----------------------------
+-- Primary Key structure for table im_friend_apply
+-- ----------------------------
+ALTER TABLE "public"."im_friend_apply" ADD CONSTRAINT "im_friend_copy1_pkey" PRIMARY KEY ("id");
