@@ -52,6 +52,7 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
     @Override
     public Long sendMessage(PrivateMessageDTO dto) {
         UserSession session = SessionContext.getSession();
+        Long userId = session.getUserId();
         Boolean isFriends = friendService.isFriend(session.getUserId(), dto.getRecvId());
         if (Boolean.FALSE.equals(isFriends)) {
             throw new GlobalException(ResultCode.PROGRAM_ERROR, "您已不是对方好友，无法发送消息");
@@ -62,6 +63,10 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
         dto.setContent(content);
         // 推送消息
         PrivateMessageVO msgInfo = BeanUtils.copyProperties(dto, PrivateMessageVO.class);
+        msgInfo.setSendId(userId);
+        msgInfo.setStatus(MessageStatus.UNSEND.code());
+        msgInfo.setSendTime(new Date());
+
         IMPrivateMessage<PrivateMessageVO> sendMessage = new IMPrivateMessage<>();
         sendMessage.setSender(new IMUserInfo(session.getUserId(), session.getTerminal()));
         sendMessage.setRecvId(msgInfo.getRecvId());
