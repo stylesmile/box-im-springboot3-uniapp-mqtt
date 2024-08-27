@@ -14,6 +14,19 @@
     <update id="updateStatus">
         update ${tableName} set status = #{status} where recv_id=#{recvId} and send_id=#{sendId}
     </update>
+    <update id="updateStatusBatch">
+        <!--        <foreach collection="list" item="list" index="index" open="" close="" separator=";">-->
+        <!--            update ${tableName}-->
+        <!--            <set>-->
+        <!--                status=#{status}-->
+        <!--            </set>-->
+        <!--            where id = ${list.id}-->
+        <!--        </foreach>-->
+        update ${tableName} set status = #{status} where id in
+        <foreach item="id" index="index" collection="list" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </update>
     <select id="listByUserId" resultType="com.bx.implatform.entity.PrivateMessage">
         select id,send_id, recv_id,type,status,content,send_time
         from ${tableName}

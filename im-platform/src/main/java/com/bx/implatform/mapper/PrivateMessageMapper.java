@@ -68,4 +68,12 @@ public interface PrivateMessageMapper extends BaseMapper<PrivateMessage> {
      * @return 消息
      */
     List<PrivateMessage> listMyMessage(String tableName, long sendId, long recvId, Integer status);
+    /**
+     * 修改消息状态
+     *
+     * @param tableName 已读
+     * @param list      接收人
+     * @param status    状态
+     */
+    void updateStatusBatch(String tableName, List<Long> list, Integer status);
 }

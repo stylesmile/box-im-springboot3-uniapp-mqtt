@@ -188,10 +188,12 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
                 .map(PrivateMessage::getId)
                 .collect(Collectors.toList());
         if (!ids.isEmpty()) {
-            LambdaUpdateWrapper<PrivateMessage> updateWrapper = Wrappers.lambdaUpdate();
-            updateWrapper.in(PrivateMessage::getId, ids)
-                    .set(PrivateMessage::getStatus, MessageStatus.SENDED.code());
-            this.update(updateWrapper);
+//            LambdaUpdateWrapper<PrivateMessage> updateWrapper = Wrappers.lambdaUpdate();
+//            updateWrapper.in(PrivateMessage::getId, ids)
+//                    .set(PrivateMessage::getStatus, MessageStatus.SENDED.code());
+//            this.update(updateWrapper);
+            String tableName1 = tableNameUtils.getPrivateMessageTableNameByUserId(userId);
+            this.baseMapper.updateStatusBatch(tableName1, ids, MessageStatus.READED.code());
         }
         log.info("拉取消息，用户id:{},数量:{}", session.getUserId(), messages.size());
         return messages.stream().map(m -> BeanUtils.copyProperties(m, PrivateMessageVO.class)).collect(Collectors.toList());
