@@ -31,7 +31,7 @@ export default {
       // 定时器
       this.timer = setInterval(() => {
         this.loadPrivateMessage(0);
-      }, 10000)
+      }, 100000)
 
       this.timer = setInterval(() => {
         this.loadGroupMessage(0);
@@ -128,8 +128,10 @@ export default {
         if (group) {
           resolve(group);
         } else {
+          let groupId = id;
+          groupId = groupId.replace("group", "");
           http({
-            url: `/group/find/${id}`,
+            url: `/group/find/${groupId}`,
             method: 'get'
           }).then((group) => {
             resolve(group)

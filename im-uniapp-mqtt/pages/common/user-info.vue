@@ -50,7 +50,7 @@
 			onSendMessage() {
 				let chat = {
 					type: 'PRIVATE',
-					targetId: this.userInfo.id,
+					targetId: "friend"+this.userInfo.id,
 					showName: this.userInfo.nickName,
 					headImage: this.userInfo.headImage,
 				};

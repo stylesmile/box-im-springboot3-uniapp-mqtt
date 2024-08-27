@@ -81,7 +81,7 @@
 			onSendMessage() {
 				let chat = {
 					type: 'GROUP',
-					targetId: this.group.id,
+					targetId: "group" + this.group.id,
 					showName: this.group.remark,
 					headImage: this.group.headImage,
 				};
@@ -151,8 +151,12 @@
 
 			},
 			loadGroupInfo() {
-				this.$http({
-					url: `/group/find/${this.groupId}`,
+        let groupId = this.groupId;
+        if(typeof groupId === "string") {
+          groupId = groupId.replace("group", "");
+        }
+        this.$http({
+					url: `/group/find/${groupId}`,
 					method: 'GET'
 				}).then((group) => {
 					this.group = group;

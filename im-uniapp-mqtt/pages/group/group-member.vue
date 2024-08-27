@@ -63,8 +63,11 @@
 				})
 			},
 			loadGroupInfo(id) {
+        debugger;
+        let groupId = id;
+        groupId = groupId.replace("group", "");
 				this.$http({
-					url: `/group/find/${id}`,
+					url: `/group/find/${groupId}`,
 					method: 'GET'
 				}).then((group) => {
 					this.group = group;

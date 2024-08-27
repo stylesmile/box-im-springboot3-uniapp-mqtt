@@ -41,23 +41,23 @@ export function handlePrivateMessage(msg) {
     })
 
 }
+
 export function handleGroupMessage(msg) {
     // 标记这条消息是不是自己发的
-    msg.selfSend = msg.sendId == store.state.userStore.userInfo.id;
-    let groupId = msg.groupId;
+    msg.selfSend = msg.data.sendId == store.state.userStore.userInfo.id;
+    let groupId = msg.data.groupId;
     // 消息已读处理
-    if (msg.type == enums.MESSAGE_TYPE.READED) {
+    if (msg.data.type === enums.MESSAGE_TYPE.READED) {
         // 我已读对方的消息，清空已读数量
         let chatInfo = {
             type: 'GROUP',
-            targetId: groupId
+            targetId: "group" + groupId
         }
         store.commit("resetUnreadCount", chatInfo)
         return;
     }
-    this.loadGroupInfo(groupId).then((group) => {
-        // 插入群聊消息
-        this.insertGroupMessage(group, msg);
+    loadGroupInfo(groupId).then((group) => {
+        insertGroupMessage(group, msg.data);
     })
 }
 
@@ -69,7 +69,7 @@ export function insertPrivateMessage(friend, msg) {
 
     let chatInfo = {
         type: 'PRIVATE',
-        targetId: friend.id,
+        targetId: "friend" + friend.id,
         showName: friend.nickName,
         headImage: friend.headImage
     };
@@ -80,10 +80,11 @@ export function insertPrivateMessage(friend, msg) {
     // 播放提示音
     !msg.selfSend && playAudioTip();
 }
+
 export function insertGroupMessage(group, msg) {
     let chatInfo = {
         type: 'GROUP',
-        targetId: group.id,
+        targetId: "group" + group.id,
         showName: group.remark,
         headImage: group.headImageThumb
     };
@@ -92,11 +93,12 @@ export function insertGroupMessage(group, msg) {
     // 插入消息
     store.commit("insertMessage", msg);
     // 播放提示音
-    !msg.selfSend && this.playAudioTip();
+    !msg.selfSend && playAudioTip();
 }
+
 export function loadFriendInfo(id) {
     return new Promise((resolve, reject) => {
-        let friend = store.state.friendStore.friends.find((f) => f.id == id);
+        let friend = store.state.friendStore.friends.find((f) => f.id === id);
         if (friend) {
             resolve(friend);
         } else {
@@ -110,7 +112,22 @@ export function loadFriendInfo(id) {
         }
     });
 }
-
+export function loadGroupInfo(groupId) {
+    return new Promise((resolve, reject) => {
+        let group = store.state.groupStore.groups.find((f) => f.id === groupId);
+        if (group) {
+            resolve(group);
+        } else {
+            http({
+                url: `/group/find/${groupId}`,
+                method: 'get'
+            }).then((friend) => {
+                store.commit("addGroup", friend);
+                resolve(friend)
+            })
+        }
+    });
+}
 export function playAudioTip() {
     let audio = new Audio();
     let audioUrl = '../static/audio/tip.wav';

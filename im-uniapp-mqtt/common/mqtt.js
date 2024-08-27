@@ -1,5 +1,5 @@
 import mqtt from 'mqtt'
-import {handlePrivateMessage} from "./message"; //引入mqtt依赖
+import {handleGroupMessage, handlePrivateMessage} from "./message"; //引入mqtt依赖
 import {getGuid} from "./guid"; //引入mqtt依赖
 
 var client
@@ -8,12 +8,12 @@ const publishTopic = '/000001'  //发布Topic
 const loginInfo = uni.getStorageSync("loginInfo");
 const MQTT_IP_ADDRESS = 'mqtt://127.0.0.1:1883' //mqtt地址端口
 let MQTT_WS_ADDRESS = process.env.MQTT_WS_URL //mqtt ws 地址端口
-if(!MQTT_WS_ADDRESS){
+if (!MQTT_WS_ADDRESS) {
     MQTT_WS_ADDRESS = "mqtt://127.0.0.1:8083";
 }
 const MQTT_OPTIONS = {
     connectTimeout: 5000,                              // 连接超时时间
-    clientId: getGuid() +'_user_' + loginInfo.userId,  // clientId不能重复，这里可以随机生成
+    clientId: getGuid() + '_user_' + loginInfo.userId,  // clientId不能重复，这里可以随机生成
     username: 'test',                                  // 用户名
     password: 'test',                                  // 密码
     clean: true,                                       // 清理session
@@ -31,6 +31,7 @@ export function mqttConnect() {
     // 测试消息
     // this.mqttPublish("1234")
 }
+
 // 建立链接
 export function connectMqtt() {
     client.on('connect', function () {
@@ -38,6 +39,7 @@ export function connectMqtt() {
         mqttConnected = true
     })
 }
+
 // 重连
 export function reconnectMqtt() {
     if (!mqttConnected) {
@@ -47,6 +49,7 @@ export function reconnectMqtt() {
         })
     }
 }
+
 //接收消息
 export function messageMqtt() {
     // 我的topic
@@ -71,14 +74,17 @@ export function messageMqtt() {
         let decoder = new TextDecoder("utf-8");
         // Using decode method to get string output
         let str = decoder.decode(message);
-        let o = JSON.parse(str);
-        debugger
-        handlePrivateMessage(o)
+        let data = JSON.parse(str);
+        let groupId = data.data.groupId;
         console.log("收到消息，" + str)
+        if (groupId !== undefined && groupId) {
+            handleGroupMessage(data);
+        } else {
+            handlePrivateMessage(data);
+        }
         // client.end()
     })
 }
-
 
 
 export function mqttPublish(msg) {
@@ -105,6 +111,7 @@ export function mqttDisconnect() {
         mqttConnected = false
     }
 }
+
 export function mqttReconnected() {
     if (!mqttConnected) {
         client.on('reconnect', function () {
