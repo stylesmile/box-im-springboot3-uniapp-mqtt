@@ -1,7 +1,7 @@
 <script>
 import store from './store';
 import http from './common/request';
-import {insertPrivateMessage,handlePrivateMessage} from './common/message';
+import {insertPrivateMessage, insertGroupMessage,handleGroupMessage,handlePrivateMessage} from './common/message';
 import * as enums from './common/enums';
 import * as wsApi from './common/wssocket';
 import * as mqttApi from './common/mqtt';
@@ -32,7 +32,7 @@ export default {
       // 定时器
       this.timer = setInterval(() => {
         this.loadPrivateMessage(0);
-      },5000)
+      },10000)
 
       this.timer = setInterval(() => {
         this.loadGroupMessage(0);
@@ -57,10 +57,10 @@ export default {
           this.exit();
         } else if (cmd == 3) {
           // 私聊消息
-          this.handlePrivateMessage(msgInfo);
+          handlePrivateMessage(msgInfo);
         } else if (cmd == 4) {
           // 群聊消息
-          this.handleGroupMessage(msgInfo);
+          handleGroupMessage(msgInfo);
         }
       });
       wsApi.onClose((res) => {
@@ -110,7 +110,7 @@ export default {
           let groupId = msgInfo.groupId;
           let group = store.state.groupStore.groups.find((g) => g.id == groupId);
           if (group) {
-            this.insertGroupMessage(group, msgInfo);
+            insertGroupMessage(group, msgInfo);
           }
         })
         if (msgInfos.length === 100) {
@@ -121,42 +121,6 @@ export default {
         }
       })
       store.commit("loadingGroupMsg", true);
-    },
-
-
-    handleGroupMessage(msg) {
-      // 标记这条消息是不是自己发的
-      msg.selfSend = msg.sendId == store.state.userStore.userInfo.id;
-      let groupId = msg.groupId;
-      // 消息已读处理
-      if (msg.type == enums.MESSAGE_TYPE.READED) {
-        // 我已读对方的消息，清空已读数量
-        let chatInfo = {
-          type: 'GROUP',
-          targetId: groupId
-        }
-        store.commit("resetUnreadCount", chatInfo)
-        return;
-      }
-      this.loadGroupInfo(groupId).then((group) => {
-        // 插入群聊消息
-        this.insertGroupMessage(group, msg);
-      })
-
-    },
-    insertGroupMessage(group, msg) {
-      let chatInfo = {
-        type: 'GROUP',
-        targetId: group.id,
-        showName: group.remark,
-        headImage: group.headImageThumb
-      };
-      // 打开会话
-      store.commit("openChat", chatInfo);
-      // 插入消息
-      store.commit("insertMessage", msg);
-      // 播放提示音
-      !msg.selfSend && this.playAudioTip();
     },
 
     loadGroupInfo(id) {
@@ -219,9 +183,7 @@ export default {
       this.init()
     } else {
       // 跳转到登录页
-      uni.navigateTo({
-        url: "/pages/login/login"
-      })
+      uni.navigateTo({url: '/pages/login/login'});
     }
   }
 }
