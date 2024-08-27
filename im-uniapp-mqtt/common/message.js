@@ -41,6 +41,25 @@ export function handlePrivateMessage(msg) {
     })
 
 }
+export function handleGroupMessage(msg) {
+    // 标记这条消息是不是自己发的
+    msg.selfSend = msg.sendId == store.state.userStore.userInfo.id;
+    let groupId = msg.groupId;
+    // 消息已读处理
+    if (msg.type == enums.MESSAGE_TYPE.READED) {
+        // 我已读对方的消息，清空已读数量
+        let chatInfo = {
+            type: 'GROUP',
+            targetId: groupId
+        }
+        store.commit("resetUnreadCount", chatInfo)
+        return;
+    }
+    this.loadGroupInfo(groupId).then((group) => {
+        // 插入群聊消息
+        this.insertGroupMessage(group, msg);
+    })
+}
 
 export function insertPrivateMessage(friend, msg) {
     // webrtc 信令
@@ -61,7 +80,20 @@ export function insertPrivateMessage(friend, msg) {
     // 播放提示音
     !msg.selfSend && playAudioTip();
 }
-
+export function insertGroupMessage(group, msg) {
+    let chatInfo = {
+        type: 'GROUP',
+        targetId: group.id,
+        showName: group.remark,
+        headImage: group.headImageThumb
+    };
+    // 打开会话
+    store.commit("openChat", chatInfo);
+    // 插入消息
+    store.commit("insertMessage", msg);
+    // 播放提示音
+    !msg.selfSend && this.playAudioTip();
+}
 export function loadFriendInfo(id) {
     return new Promise((resolve, reject) => {
         let friend = store.state.friendStore.friends.find((f) => f.id == id);

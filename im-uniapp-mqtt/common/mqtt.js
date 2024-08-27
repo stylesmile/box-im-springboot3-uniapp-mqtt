@@ -72,6 +72,7 @@ export function messageMqtt() {
         // Using decode method to get string output
         let str = decoder.decode(message);
         let o = JSON.parse(str);
+        debugger
         handlePrivateMessage(o)
         console.log("收到消息，" + str)
         // client.end()
