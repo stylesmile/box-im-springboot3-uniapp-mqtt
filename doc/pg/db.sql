@@ -71,7 +71,8 @@ COMMENT ON TABLE "public"."im_friend" IS '好友';
 -- ----------------------------
 -- Records of im_friend
 -- ----------------------------
-INSERT INTO "public"."im_friend" VALUES (10000002, 1, 1, '1', NULL, NULL);
+INSERT INTO "public"."im_friend" VALUES (10000001, 1, 1, 'im', NULL, NULL);
+INSERT INTO "public"."im_friend" VALUES (10000002, 2, 2, 'im2', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for im_group
@@ -109,7 +110,7 @@ COMMENT ON TABLE "public"."im_group" IS '群';
 -- ----------------------------
 DROP TABLE IF EXISTS "public"."im_group_member";
 CREATE TABLE "public"."im_group_member" (
-                                            "id" int8 NOT NULL DEFAULT nextval('id_seq_im_group_message'::regclass),
+                                            "id" int8 NOT NULL DEFAULT nextval('id_seq_im_group_member'::regclass),
                                             "group_id" int8 NOT NULL,
                                             "user_id" int8 NOT NULL,
                                             "alias_name" varchar(255) COLLATE "pg_catalog"."default",
@@ -138,8 +139,7 @@ COMMENT ON TABLE "public"."im_group_member" IS '群成员';
 -- ----------------------------
 DROP TABLE IF EXISTS "public"."im_group_message";
 CREATE TABLE "public"."im_group_message" (
-                                             "id" int8 NOT NULL,
-                                             "group_id" int8 NOT NULL,
+                                             "id" int8 NOT NULL DEFAULT nextval('id_seq_im_group_message'::regclass),                                             "group_id" int8 NOT NULL,
                                              "send_id" int8 NOT NULL,
                                              "send_nick_name" varchar(255) COLLATE "pg_catalog"."default",
                                              "content" text COLLATE "pg_catalog"."default",
