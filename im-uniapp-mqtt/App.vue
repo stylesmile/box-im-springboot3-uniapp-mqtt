@@ -1,8 +1,7 @@
 <script>
 import store from './store';
 import http from './common/request';
-import {insertPrivateMessage, insertGroupMessage,handleGroupMessage,handlePrivateMessage} from './common/message';
-import * as enums from './common/enums';
+import {handleGroupMessage, handlePrivateMessage, insertGroupMessage, insertPrivateMessage} from './common/message';
 import * as wsApi from './common/wssocket';
 import * as mqttApi from './common/mqtt';
 
@@ -32,7 +31,7 @@ export default {
       // 定时器
       this.timer = setInterval(() => {
         this.loadPrivateMessage(0);
-      },10000)
+      }, 10000)
 
       this.timer = setInterval(() => {
         this.loadGroupMessage(0);
@@ -175,8 +174,16 @@ export default {
     // 启动时执行
     let loinInfo = uni.getStorageSync("loginInfo");
     let userId = loinInfo.userId;
+    if (userId === undefined || !userId) {
+      // 跳转到登录页
+      uni.navigateTo({url: '/pages/login/login'});
+    }
     let userInfo = this.$store.state.userStore.userInfo;
     let userName = userInfo.userName;
+    if (userName === undefined || !userName) {
+      // 跳转到登录页
+      uni.navigateTo({url: '/pages/login/login'});
+    }
     // 登录状态校验
     if (loinInfo && userId && userInfo && userName) {
       // 初始化
