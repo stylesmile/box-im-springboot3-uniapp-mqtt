@@ -103,7 +103,7 @@ public class GroupServiceImpl extends ServiceImpl<GroupMapper, Group> implements
             throw new GlobalException(ResultCode.PROGRAM_ERROR, "只有群主才有权限解除群聊");
         }
         // 逻辑删除群数据
-        group.setDeleted(true);
+        group.setDeleted(1);
         this.updateById(group);
         // 删除成员数据
         groupMemberService.removeByGroupId(groupId);
@@ -158,7 +158,7 @@ public class GroupServiceImpl extends ServiceImpl<GroupMapper, Group> implements
         if (group == null) {
             throw new GlobalException(ResultCode.PROGRAM_ERROR, "群组不存在");
         }
-        if (group.getDeleted()) {
+        if (group.getDeleted() != null && group.getDeleted() == 1) {
             throw new GlobalException(ResultCode.PROGRAM_ERROR, "群组'" + group.getName() + "'已解散");
         }
         return group;

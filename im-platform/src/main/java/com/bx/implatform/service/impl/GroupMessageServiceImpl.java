@@ -59,7 +59,7 @@ public class GroupMessageServiceImpl extends ServiceImpl<GroupMessageMapper, Gro
         if (Objects.isNull(group)) {
             throw new GlobalException(ResultCode.PROGRAM_ERROR, "群聊不存在");
         }
-        if (Boolean.TRUE.equals(group.getDeleted())) {
+        if (1 == group.getDeleted()) {
             throw new GlobalException(ResultCode.PROGRAM_ERROR, "群聊已解散");
         }
         // 是否在群聊里面

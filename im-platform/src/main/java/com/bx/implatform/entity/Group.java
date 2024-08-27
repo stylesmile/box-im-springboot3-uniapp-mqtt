@@ -63,7 +63,7 @@ public class Group extends Model<Group> {
      * 是否已删除
      */
     @TableField("deleted")
-    private Boolean deleted;
+    private Integer deleted;
 
     /**
      * 创建时间
