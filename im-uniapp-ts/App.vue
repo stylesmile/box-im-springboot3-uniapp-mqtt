@@ -2,6 +2,7 @@
 import store from './store'
 import * as enums from './common/enums'
 import wsApi from './common/wssocket'
+import {connectMqtt} from './common/mqtt'
 import { defaultWsUrl } from './common/wssocket'
 import { friendApi } from './api/friend'
 import { messageApi } from './api/message'
@@ -22,7 +23,9 @@ export default {
           // 审核
           // this.initAudit()
           // 初始化websocket
-          this.initWebSocket()
+          // this.initWebSocket()
+          // 初始化mqtt
+          this.initMqttConnect()
         })
         .catch((e) => {
           console.log(e)
@@ -66,6 +69,68 @@ export default {
           wsApi.reconnect(defaultWsUrl!, loginInfo.accessToken)
         }
       })
+    },
+    initMqttConnect() {
+      let loginInfo = uni.getStorageSync('loginInfo');
+      connectMqtt();
+      wsApi.connect(defaultWsUrl!, loginInfo.accessToken)
+      // wsApi.onConnect(() => {
+      //   // 加载离线消息
+      //   this.loadPrivateMessage(store.state.chatStore.privateMsgMaxId)
+      //   this.loadGroupMessage(store.state.chatStore.groupMsgMaxId)
+      // })
+      // wsApi.onMessage((cmd: number, msgInfo) => {
+      //   if (cmd == 2) {
+      //     // 异地登录，强制下线
+      //     uni.showModal({
+      //       content: '您已在其他地方登陆，将被强制下线',
+      //       showCancel: false
+      //     })
+      //     this.exit()
+      //   } else if (cmd == 3) {
+      //     // 私聊消息
+      //     this.handlePrivateMessage(msgInfo)
+      //   } else if (cmd == 4) {
+      //     // 群聊消息
+      //     this.handleGroupMessage(msgInfo)
+      //   }
+      // })    initWebSocket() {
+      // let loginInfo = uni.getStorageSync('loginInfo')
+      // wsApi.init()
+      // wsApi.connect(defaultWsUrl!, loginInfo.accessToken)
+      // wsApi.onConnect(() => {
+      //   // 加载离线消息
+      //   this.loadPrivateMessage(store.state.chatStore.privateMsgMaxId)
+      //   this.loadGroupMessage(store.state.chatStore.groupMsgMaxId)
+      // })
+      // wsApi.onMessage((cmd: number, msgInfo) => {
+      //   if (cmd == 2) {
+      //     // 异地登录，强制下线
+      //     uni.showModal({
+      //       content: '您已在其他地方登陆，将被强制下线',
+      //       showCancel: false
+      //     })
+      //     this.exit()
+      //   } else if (cmd == 3) {
+      //     // 私聊消息
+      //     this.handlePrivateMessage(msgInfo)
+      //   } else if (cmd == 4) {
+      //     // 群聊消息
+      //     this.handleGroupMessage(msgInfo)
+      //   }
+      // })
+      // wsApi.onClose((res: { code: number }) => {
+      //   // 3000是客户端主动关闭
+      //   if (res.code != 3000) {
+      //     // 重新连接
+      //     uni.showToast({
+      //       title: '连接已断开，尝试重新连接...',
+      //       icon: 'none'
+      //     })
+      //     let loginInfo = uni.getStorageSync('loginInfo')
+      //     wsApi.reconnect(defaultWsUrl!, loginInfo.accessToken)
+      //   }
+      // })
     },
     loadPrivateMessage(minId: number) {
       store.commit('loadingPrivateMsg', true)

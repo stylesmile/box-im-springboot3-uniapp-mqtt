@@ -5,7 +5,7 @@ interface ILoginInfoToken {
   refreshTokenExpiresIn: number
 }
 
-export const defaultHttpUrl = process.env.BASE_URL != undefined ? process.env.BASE_URL : 'http://192.168.2.24:8888/api'
+export const defaultHttpUrl = process.env.BASE_URL != undefined ? process.env.BASE_URL : 'http://127.0.0.1:8888/api'
 
 // 请求队列
 let requestList: any[] = []

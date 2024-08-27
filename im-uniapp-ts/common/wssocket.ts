@@ -9,7 +9,7 @@ export interface IWSSocket {
 	onClose: (callback: any) => void
 }
 
-export const defaultWsUrl = process.env.WS_URL || 'ws://8.148.11.20:7778/im'
+export const defaultWsUrl = process.env.WS_URL || 'ws://127.0.0.1:7778/im'
 
 let wsurl = ""
 let accessToken = ""
