@@ -211,8 +211,10 @@ export default {
     // 启动时执行
     let loinInfo = uni.getStorageSync("loginInfo");
     let userId = loinInfo.userId;
+    let userInfo = this.$store.state.userStore.userInfo;
+    let userName = userInfo.userName;
     // 登录状态校验
-    if (loinInfo && userId) {
+    if (loinInfo && userId && userInfo && userName) {
       // 初始化
       this.init()
     } else {
