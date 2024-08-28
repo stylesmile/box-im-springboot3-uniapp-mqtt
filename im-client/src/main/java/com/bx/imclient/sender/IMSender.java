@@ -91,7 +91,10 @@ public class IMSender {
     public <T> void sendGroupMessage(IMGroupMessage<T> message) {
         for (Long userId :message.getRecvIds()){
             if(userId.intValue() != message.getSender().getId()){
-                mqttClientService.publish(userId, JSON.toJSONString(message));
+                IMSendInfo<Object> sendInfo = new IMSendInfo<>();
+                sendInfo.setCmd(IMCmdType.PRIVATE_MESSAGE.code());
+                sendInfo.setData(message);
+                mqttClientService.publish(userId, JSON.toJSONString(sendInfo));
             }
         }
         // 根据群聊每个成员所连的IM-server，进行分组

@@ -74,10 +74,6 @@ public class PrivateMessageServiceImpl extends ServiceImpl<PrivateMessageMapper,
         sendMessage.setData(msgInfo);
         sendMessage.setSendResult(true);
 
-        IMSendInfo<Object> sendInfo = new IMSendInfo<>();
-        sendInfo.setCmd(IMCmdType.PRIVATE_MESSAGE.code());
-        sendInfo.setData(sendMessage.getData());
-
         // 给mqtt 发消息
 //        mqttClientService.publish(msgInfo.getRecvId(), JSON.toJSONString(msgInfo));
         imClient.sendPrivateMessage(sendMessage);
