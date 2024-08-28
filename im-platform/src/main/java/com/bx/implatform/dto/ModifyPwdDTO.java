@@ -1,10 +1,8 @@
 package com.bx.implatform.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-
 import jakarta.validation.constraints.NotEmpty;
+import lombok.Data;
 
 @Data
 @Schema(description = "修改密码DTO")

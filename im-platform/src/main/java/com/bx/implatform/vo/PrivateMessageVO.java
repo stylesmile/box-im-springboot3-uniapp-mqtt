@@ -3,7 +3,6 @@ package com.bx.implatform.vo;
 import com.bx.imcommon.serializer.DateToLongSerializer;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.Date;
@@ -24,7 +23,7 @@ public class PrivateMessageVO {
     @Schema(description = " 发送内容")
     private String content;
 
-    @Schema(description = "消息内容类型 IMCmdType")
+    @Schema(description = "消息内容类型 MessageType")
     private Integer type;
 
     @Schema(description = " 状态")

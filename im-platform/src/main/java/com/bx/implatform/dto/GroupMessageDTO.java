@@ -1,12 +1,12 @@
 package com.bx.implatform.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import org.hibernate.validator.constraints.Length;
 
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 @Data
@@ -23,8 +23,11 @@ public class GroupMessageDTO {
     private String content;
 
     @NotNull(message = "消息类型不可为空")
-    @Schema(description = "消息类型")
+    @Schema(description = "消息类型 0:文字 1:图片 2:文件 3:语音 4:视频")
     private Integer type;
+
+    @Schema(description = "是否回执消息")
+    private Boolean receipt = false;
 
     @Size(max = 20, message = "一次最多只能@20个小伙伴哦")
     @Schema(description = "被@用户列表")
