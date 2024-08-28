@@ -1,10 +1,9 @@
 import {MESSAGE_STATUS, MESSAGE_TYPE} from '@/common/enums.js';
 import userStore from './userStore';
+import {CONSTANT_BOX_TARGET_FRIEND, CONSTANT_BOX_TARGET_GROUP} from "../common/constant";
 
 let PRIVATE = "PRIVATE";
 let GROUP = "GROUP";
-let constant_box_target_friend = "friend_";
-let constant_box_target_group = "group_";
 export default {
 
     state: {
@@ -31,10 +30,18 @@ export default {
             })
         },
         openChat(state, chatInfo) {
+            let targetId = chatInfo.targetId;
+            let type = chatInfo.type;
+            if (type === PRIVATE && typeof targetId !== 'number') {
+                targetId = CONSTANT_BOX_TARGET_FRIEND + targetId;
+            }
+            if (type === GROUP && typeof targetId !== 'number') {
+                targetId = CONSTANT_BOX_TARGET_GROUP + targetId;
+            }
             let chat = null;
             for (let idx in state.chats) {
                 if (state.chats[idx].type === chatInfo.type &&
-                    state.chats[idx].targetId === chatInfo.targetId) {
+                    state.chats[idx].targetId === targetId) {
                     chat = state.chats[idx];
                     // 放置头部
                     this.commit("moveTop", idx)
@@ -43,14 +50,6 @@ export default {
             }
             // 创建会话
             if (chat == null) {
-                let targetId = chatInfo.targetId;
-                let type = chatInfo.type;
-                if (type === PRIVATE && typeof targetId !== 'number') {
-                    targetId = constant_box_target_friend + targetId;
-                }
-                if (type === GROUP && typeof targetId !== 'number') {
-                    targetId = constant_box_target_group + targetId;
-                }
                 chat = {
                     targetId: chatInfo.targetId,
                     type: chatInfo.type,
@@ -134,13 +133,14 @@ export default {
             }
         },
         insertMessage(state, msgInfo) {
+            debugger
             // 获取对方id或群id
             let type = msgInfo.groupId ? GROUP : PRIVATE;
             let targetId = msgInfo.groupId ? msgInfo.groupId : msgInfo.selfSend ? msgInfo.recvId : msgInfo.sendId;
             let chat = null;
             for (let idx in state.chats) {
                 if (state.chats[idx].type === type &&
-                    state.chats[idx].targetId === constant_box_target_group + targetId &&
+                    state.chats[idx].targetId === CONSTANT_BOX_TARGET_GROUP + targetId &&
                     GROUP === type
                 ) {
                     chat = state.chats[idx];
@@ -149,7 +149,7 @@ export default {
                 }
 
                 if (state.chats[idx].type == type &&
-                    state.chats[idx].targetId === constant_box_target_friend + targetId &&
+                    state.chats[idx].targetId === CONSTANT_BOX_TARGET_FRIEND + targetId &&
                     PRIVATE === type
                 ) {
                     chat = state.chats[idx];

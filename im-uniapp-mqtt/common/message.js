@@ -1,9 +1,7 @@
 import store from "../store";
 import * as enums from "./enums";
 import http from "./request";
-
-let constant_box_target_friend = "friend_";
-let constant_box_target_group = "group_";
+import {CONSTANT_BOX_TARGET_FRIEND, CONSTANT_BOX_TARGET_GROUP} from "./constant";
 
 export function handlePrivateMessage(msg) {
     // let msg = {
@@ -54,7 +52,7 @@ export function handleGroupMessage(msg) {
         // 我已读对方的消息，清空已读数量
         let chatInfo = {
             type: 'GROUP',
-            targetId: constant_box_target_group + groupId
+            targetId: CONSTANT_BOX_TARGET_GROUP + groupId
         }
         store.commit("resetUnreadCount", chatInfo)
         return;
@@ -72,7 +70,7 @@ export function insertPrivateMessage(friend, msg) {
 
     let chatInfo = {
         type: 'PRIVATE',
-        targetId: constant_box_target_friend + friend.id,
+        targetId: friend.id,
         showName: friend.nickName,
         headImage: friend.headImage
     };
@@ -87,7 +85,7 @@ export function insertPrivateMessage(friend, msg) {
 export function insertGroupMessage(group, msg) {
     let chatInfo = {
         type: 'GROUP',
-        targetId: constant_box_target_group + group.id,
+        targetId: group.id,
         showName: group.remark,
         headImage: group.headImageThumb
     };
@@ -101,7 +99,7 @@ export function insertGroupMessage(group, msg) {
 
 export function loadFriendInfo(friendId) {
     if (typeof friendId === "string") {
-        friendId = friendId.replace(constant_box_target_friend + "");
+        friendId = friendId.replace(CONSTANT_BOX_TARGET_FRIEND + "");
     }
     return new Promise((resolve, reject) => {
         let friend = store.state.friendStore.friends.find((f) => f.id === friendId);

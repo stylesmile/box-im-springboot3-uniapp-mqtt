@@ -32,7 +32,8 @@
 </template>
 
 <script>
-let constant_box_target_friend = "friend_";
+import {CONSTANT_BOX_TARGET_FRIEND} from "../../common/constant";
+
 export default {
   data() {
     return {
@@ -51,7 +52,7 @@ export default {
     onSendMessage() {
       let chat = {
         type: 'PRIVATE',
-        targetId: constant_box_target_friend + this.userInfo.id,
+        targetId: CONSTANT_BOX_TARGET_FRIEND + this.userInfo.id,
         showName: this.userInfo.nickName,
         headImage: this.userInfo.headImage,
       };

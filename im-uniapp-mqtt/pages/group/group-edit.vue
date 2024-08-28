@@ -27,8 +27,9 @@
 </template>
 
 <script>
-let constant_box_target_group = "group_";
-	export default {
+	import {CONSTANT_BOX_TARGET_GROUP} from "../../common/constant";
+
+  export default {
 		data() {
 			return {
 				group: {},
@@ -97,7 +98,7 @@ let constant_box_target_group = "group_";
 				})
 			},
 			loadGroupInfo(id) {
-        id = id.replace(constant_box_target_group, "");
+        id = id.replace(CONSTANT_BOX_TARGET_GROUP, "");
         this.$http({
 					url: `/group/find/${id}`,
 					method: 'GET'

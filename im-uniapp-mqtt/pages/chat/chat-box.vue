@@ -89,8 +89,8 @@
 </template>
 
 <script>
-let constant_box_target_friend = "friend_";
-var constant_box_target_group = "group_";
+
+import {CONSTANT_BOX_TARGET_FRIEND, CONSTANT_BOX_TARGET_GROUP} from "../../common/constant";
 
 export default {
   data() {
@@ -198,14 +198,14 @@ export default {
     fillTargetId(msgInfo, targetId) {
       if (this.chat.type == "GROUP") {
         let groupId = targetId;
-        if (typeof groupId !== 'number' && groupId.includes(constant_box_target_group)) {
-          groupId = groupId.replace(constant_box_target_group, "");
+        if (typeof groupId !== 'number' && groupId.includes(CONSTANT_BOX_TARGET_GROUP)) {
+          groupId = groupId.replace(CONSTANT_BOX_TARGET_GROUP, "");
         }
         msgInfo.groupId = groupId;
       } else {
         let friendId = targetId;
-        if (typeof friendId !== 'number' &&friendId.includes(constant_box_target_friend)) {
-          friendId = friendId.replace(constant_box_target_friend, "");
+        if (typeof friendId !== 'number' &&friendId.includes(CONSTANT_BOX_TARGET_FRIEND)) {
+          friendId = friendId.replace(CONSTANT_BOX_TARGET_FRIEND, "");
         }
         msgInfo.recvId = friendId;
       }
@@ -439,7 +439,7 @@ export default {
     },
     loadReaded(friendId) {
       if(typeof friendId == "string") {
-        friendId = friendId.replace(constant_box_target_friend, "");
+        friendId = friendId.replace(CONSTANT_BOX_TARGET_FRIEND, "");
       }
       this.$http({
         url: `/message/private/maxReadedId?friendId=${friendId}`,
@@ -454,11 +454,11 @@ export default {
     readedMessage() {
       if (this.chat.type == "GROUP") {
         let groupId = this.chat.targetId;
-        groupId = groupId.replace(constant_box_target_group, "")
+        groupId = groupId.replace(CONSTANT_BOX_TARGET_GROUP, "")
         var url = `/message/group/readed?groupId=${groupId}`
       } else {
         let friendId = this.chat.targetId;
-        friendId = friendId.replace(constant_box_target_friend, "")
+        friendId = friendId.replace(CONSTANT_BOX_TARGET_FRIEND, "")
         url = `/message/private/readed?friendId=${friendId}`
       }
       this.$http({
@@ -470,8 +470,8 @@ export default {
       })
     },
     loadGroup(groupId) {
-      groupId = groupId.replace(constant_box_target_group, "");
-      groupId = groupId.replace(constant_box_target_friend, "");
+      groupId = groupId.replace(CONSTANT_BOX_TARGET_GROUP, "");
+      groupId = groupId.replace(CONSTANT_BOX_TARGET_FRIEND, "");
       this.$http({
         url: `/group/find/${groupId}`,
         method: 'GET'
@@ -490,7 +490,7 @@ export default {
       });
     },
     loadFriend(friendId) {
-      friendId = friendId.replace(constant_box_target_friend, "");
+      friendId = friendId.replace(CONSTANT_BOX_TARGET_FRIEND, "");
       // 获取对方最新信息
       this.$http({
         url: `/user/find/${friendId}`,

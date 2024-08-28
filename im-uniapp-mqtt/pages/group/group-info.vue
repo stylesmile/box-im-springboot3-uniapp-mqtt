@@ -53,7 +53,8 @@
 </template>
 
 <script>
-let constant_box_target_group = "group_";
+import {CONSTANT_BOX_TARGET_GROUP} from "../../common/constant";
+
 	export default {
 		data() {
 			return {
@@ -82,7 +83,7 @@ let constant_box_target_group = "group_";
 			onSendMessage() {
 				let chat = {
 					type: 'GROUP',
-					targetId: constant_box_target_group + this.group.id,
+					targetId: CONSTANT_BOX_TARGET_GROUP + this.group.id,
 					showName: this.group.remark,
 					headImage: this.group.headImage,
 				};
@@ -154,7 +155,7 @@ let constant_box_target_group = "group_";
 			loadGroupInfo() {
         let groupId = this.groupId;
         if(typeof groupId === "string") {
-          groupId = groupId.replace(constant_box_target_group, "");
+          groupId = groupId.replace(CONSTANT_BOX_TARGET_GROUP, "");
         }
         this.$http({
 					url: `/group/find/${groupId}`,
