@@ -66,7 +66,6 @@
 				})
 			},
 			loadGroupInfo(id) {
-        debugger;
         let groupId = id;
         groupId = groupId.replace(CONSTANT_BOX_TARGET_GROUP, "");
 				this.$http({

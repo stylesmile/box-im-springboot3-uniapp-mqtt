@@ -173,6 +173,7 @@ export default {
     }
   },
   onLaunch() {
+    debugger;
     // 启动时执行
     let loinInfo = uni.getStorageSync("loginInfo");
     let userId = loinInfo.userId;
@@ -180,14 +181,8 @@ export default {
       // 跳转到登录页
       uni.navigateTo({url: '/pages/login/login'});
     }
-    let userInfo = this.$store.state.userStore.userInfo;
-    let userName = userInfo.userName;
-    if (userName === undefined || !userName) {
-      // 跳转到登录页
-      uni.navigateTo({url: '/pages/login/login'});
-    }
     // 登录状态校验
-    if (loinInfo && userId && userInfo && userName) {
+    if (loinInfo && userId) {
       // 初始化
       this.init()
     } else {
