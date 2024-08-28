@@ -1,6 +1,7 @@
-import mqtt from 'mqtt'
-import {handleGroupMessage, handlePrivateMessage} from "./message"; //引入mqtt依赖
-import {getGuid} from "./guid"; //引入mqtt依赖
+import mqtt from 'mqtt' //引入mqtt
+import {handleGroupMessage, handlePrivateMessage} from "./message"; //引入消息依赖
+import {getGuid} from "./guid";
+import {cmd_message_group, cmd_message_private} from "./constant"; //引入常量依赖
 
 var client
 let mqttConnected = false  //mqtt连接状态，这个可以不要，直接查询client.connected即可
@@ -75,12 +76,19 @@ export function messageMqtt() {
         // Using decode method to get string output
         let str = decoder.decode(message);
         let data = JSON.parse(str);
-        let groupId = data.data.groupId;
-        console.log("收到消息，" + str)
-        if (groupId !== undefined && groupId) {
-            handleGroupMessage(data);
-        } else {
-            handlePrivateMessage(data);
+        let cmd = data.cmd;
+        debugger
+        switch(cmd)
+        {
+            case cmd_message_private:
+                handlePrivateMessage(data);
+                break;
+            case cmd_message_group:
+                handleGroupMessage(data);
+                break;
+            default:
+                //与 case 1 和 case 2 不同时执行的代码
+                break
         }
         // client.end()
     })
