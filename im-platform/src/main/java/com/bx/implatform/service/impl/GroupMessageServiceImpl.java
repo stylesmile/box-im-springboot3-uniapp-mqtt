@@ -189,9 +189,15 @@ public class GroupMessageServiceImpl extends ServiceImpl<GroupMessageMapper, Gro
         int idx = 0;
         for (Long id : ids) {
             Object o = sendPos.get(idx);
-            Integer sendMaxId = Objects.isNull(o) ? -1 : (Integer) o;
+            Integer sendMaxId = -1;
+            if(o instanceof Long){
+                sendMaxId = Objects.isNull(o) ? -1 : ((Long) o).intValue();
+            }else {
+                sendMaxId = Objects.isNull(o) ? -1 : (Integer) o;
+            }
+            Integer finalSendMaxId = sendMaxId;
             vos.stream().filter(vo -> vo.getGroupId().equals(id)).forEach(vo -> {
-                if (vo.getId() <= sendMaxId) {
+                if (vo.getId() <= finalSendMaxId.intValue()) {
                     // 已读
                     vo.setStatus(MessageStatus.READED.code());
                 } else {
