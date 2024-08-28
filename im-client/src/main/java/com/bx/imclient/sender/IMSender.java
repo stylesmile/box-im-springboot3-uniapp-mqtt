@@ -92,7 +92,7 @@ public class IMSender {
         for (Long userId :message.getRecvIds()){
             if(userId.intValue() != message.getSender().getId()){
                 IMSendInfo<Object> sendInfo = new IMSendInfo<>();
-                sendInfo.setCmd(IMCmdType.PRIVATE_MESSAGE.code());
+                sendInfo.setCmd(IMCmdType.GROUP_MESSAGE.code());
                 sendInfo.setData(message);
                 mqttClientService.publish(userId, JSON.toJSONString(sendInfo));
             }

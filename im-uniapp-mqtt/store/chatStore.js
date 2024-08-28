@@ -32,10 +32,10 @@ export default {
         openChat(state, chatInfo) {
             let targetId = chatInfo.targetId;
             let type = chatInfo.type;
-            if (type === PRIVATE && typeof targetId !== 'number') {
+            if (type === PRIVATE && typeof targetId === 'number') {
                 targetId = CONSTANT_BOX_TARGET_FRIEND + targetId;
             }
-            if (type === GROUP && typeof targetId !== 'number') {
+            if (type === GROUP && typeof targetId === 'number') {
                 targetId = CONSTANT_BOX_TARGET_GROUP + targetId;
             }
             let chat = null;
