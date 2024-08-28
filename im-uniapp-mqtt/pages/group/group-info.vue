@@ -54,6 +54,7 @@
 
 <script>
 import {CONSTANT_BOX_TARGET_GROUP} from "../../common/constant";
+import store from '../../store';
 
 	export default {
 		data() {
@@ -87,7 +88,7 @@ import {CONSTANT_BOX_TARGET_GROUP} from "../../common/constant";
 					showName: this.group.remark,
 					headImage: this.group.headImage,
 				};
-				this.$store.commit("openChat", chat);
+				store.commit("openChat", chat);
 				uni.navigateTo({
 					url: "/pages/chat/chat-box?chatIdx=0"
 				})
@@ -112,8 +113,8 @@ import {CONSTANT_BOX_TARGET_GROUP} from "../../common/constant";
 										uni.switchTab({
 											url:"/pages/group/group"
 										});
-										this.$store.commit("removeGroup", this.groupId);
-										this.$store.commit("removeGroupChat", this.groupId);
+										store.commit("removeGroup", this.groupId);
+										store.commit("removeGroupChat", this.groupId);
 									},100)
 								}
 							})
@@ -142,8 +143,8 @@ import {CONSTANT_BOX_TARGET_GROUP} from "../../common/constant";
 										uni.switchTab({
 											url:"/pages/group/group"
 										});
-										this.$store.commit("removeGroup", this.groupId);
-										this.$store.commit("removeGroupChat", this.groupId);
+										store.commit("removeGroup", this.groupId);
+										store.commit("removeGroupChat", this.groupId);
 									},100)	
 								}
 							})
@@ -163,9 +164,9 @@ import {CONSTANT_BOX_TARGET_GROUP} from "../../common/constant";
 				}).then((group) => {
 					this.group = group;
 					// 更新聊天页面的群聊信息
-					this.$store.commit("updateChatFromGroup", group);
+					store.commit("updateChatFromGroup", group);
 					// 更新聊天列表的群聊信息
-					this.$store.commit("updateGroup", group);
+					store.commit("updateGroup", group);
 
 				});
 			},
@@ -185,7 +186,7 @@ import {CONSTANT_BOX_TARGET_GROUP} from "../../common/constant";
 				return member && member.aliasName;
 			},
 			isOwner() {
-				return this.group.ownerId == this.$store.state.userStore.userInfo.id;
+				return this.group.ownerId == store.state.userStore.userInfo.id;
 			}
 		},
 		onLoad(options) {

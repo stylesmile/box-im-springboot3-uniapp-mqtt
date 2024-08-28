@@ -29,6 +29,8 @@
 </template>
 
 <script>
+import store from '../../store';
+
 	export default {
 		data() {
 			return {
@@ -80,7 +82,7 @@
 					url: '/apply/list?',
 					queryParams: this.queryParams
 				}).then(res => {
-					this.$store.commit('update_friendApply',{})
+					store.commit('update_friendApply',{})
 					uni.removeStorageSync('friendApply');
 					this.queryParams = res.queryParams;
 					if (res.status=='3') {

@@ -28,6 +28,7 @@
 </template>
 
 <script>
+  import store from '../../store';
 	export default {
 		data() {
 			return {
@@ -82,7 +83,7 @@
 			},
 			initFriendItems() {
 				this.friendItems = [];
-				let friends = this.$store.state.friendStore.friends;
+				let friends = store.state.friendStore.friends;
 				friends.forEach((f => {
 					let item = {
 						id: f.id,

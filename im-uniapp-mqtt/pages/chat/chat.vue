@@ -21,7 +21,8 @@
 </template>
 
 <script>
-	export default {
+  import store from '../../store';
+  export default {
 		data() {
 			return {
 				menu: {
@@ -74,7 +75,7 @@
 						}
 						this.menu.style = style;
 						this.menu.chatIdx = chatIdx;
-						// 
+						//
 						this.$nextTick(() => {
 							this.menu.show = true;
 						});
@@ -82,10 +83,10 @@
 				})
 			},
 			removeChat(chatIdx) {
-				this.$store.commit("removeChat", chatIdx);
+				store.commit("removeChat", chatIdx);
 			},
 			moveToTop(chatIdx) {
-				this.$store.commit("moveTop", chatIdx);
+				store.commit("moveTop", chatIdx);
 			},
 			refreshUnreadBadge() {
 				if (this.unreadCount > 0) {
@@ -104,7 +105,7 @@
 		},
 		computed: {
 			chatStore() {
-				return this.$store.state.chatStore;
+				return store.state.chatStore;
 			},
 			unreadCount() {
 				let count = 0;

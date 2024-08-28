@@ -91,6 +91,7 @@
 <script>
 
 import {CONSTANT_BOX_TARGET_FRIEND, CONSTANT_BOX_TARGET_GROUP} from "../../common/constant";
+import store from '../../store';
 
 export default {
   data() {
@@ -169,10 +170,10 @@ export default {
       }).then((id) => {
         msgInfo.id = id;
         msgInfo.sendTime = new Date().getTime();
-        msgInfo.sendId = this.$store.state.userStore.userInfo.id;
+        msgInfo.sendId = store.state.userStore.userInfo.id;
         msgInfo.selfSend = true;
         msgInfo.status = this.$enums.MESSAGE_STATUS.UNSEND;
-        this.$store.commit("insertMessage", msgInfo);
+        store.commit("insertMessage", msgInfo);
         this.sendText = "";
       }).finally(() => {
         // 滚动到底部
@@ -275,7 +276,7 @@ export default {
       // 填充对方id
       this.fillTargetId(msgInfo, this.chat.targetId);
       // 插入消息
-      this.$store.commit("insertMessage", msgInfo);
+      store.commit("insertMessage", msgInfo);
       // 借助file对象保存
       file.msgInfo = msgInfo;
       // 滚到最低部
@@ -292,13 +293,13 @@ export default {
       }).then((id) => {
         msgInfo.loadStatus = 'ok';
         msgInfo.id = id;
-        this.$store.commit("insertMessage", msgInfo);
+        store.commit("insertMessage", msgInfo);
       })
     },
     onUploadImageFail(file, err) {
       let msgInfo = JSON.parse(JSON.stringify(file.msgInfo));
       msgInfo.loadStatus = 'fail';
-      this.$store.commit("insertMessage", msgInfo);
+      store.commit("insertMessage", msgInfo);
     },
     onUploadFileBefore(file) {
       let data = {
@@ -319,7 +320,7 @@ export default {
       // 填充对方id
       this.fillTargetId(msgInfo, this.chat.targetId);
       // 插入消息
-      this.$store.commit("insertMessage", msgInfo);
+      store.commit("insertMessage", msgInfo);
       // 借助file对象保存
       file.msgInfo = msgInfo;
       // 滚到最低部
@@ -341,13 +342,13 @@ export default {
       }).then((id) => {
         msgInfo.loadStatus = 'ok';
         msgInfo.id = id;
-        this.$store.commit("insertMessage", msgInfo);
+        store.commit("insertMessage", msgInfo);
       })
     },
     onUploadFileFail(file, res) {
       let msgInfo = JSON.parse(JSON.stringify(file.msgInfo));
       msgInfo.loadStatus = 'fail';
-      this.$store.commit("insertMessage", msgInfo);
+      store.commit("insertMessage", msgInfo);
     },
     onDeleteMessage(msgInfo) {
       uni.showModal({
@@ -355,7 +356,7 @@ export default {
         content: '确认删除消息?',
         success: (res) => {
           if (!res.cancel) {
-            this.$store.commit("deleteMessage", msgInfo);
+            store.commit("deleteMessage", msgInfo);
             uni.showToast({
               title: "删除成功",
               icon: "none"
@@ -379,7 +380,7 @@ export default {
               msgInfo.type = this.$enums.MESSAGE_TYPE.RECALL;
               msgInfo.content = '你撤回了一条消息';
               msgInfo.status = this.$enums.MESSAGE_STATUS.RECALL;
-              this.$store.commit("insertMessage", msgInfo);
+              store.commit("insertMessage", msgInfo);
             })
           }
         }
@@ -445,7 +446,7 @@ export default {
         url: `/message/private/maxReadedId?friendId=${friendId}`,
         method: 'get'
       }).then((id) => {
-        this.$store.commit("readedMessage", {
+        store.commit("readedMessage", {
           friendId: friendId,
           maxId: id
         });
@@ -465,7 +466,7 @@ export default {
         url: url,
         method: 'PUT'
       }).then(() => {
-        this.$store.commit("resetUnreadCount", this.chat)
+        store.commit("resetUnreadCount", this.chat)
         this.scrollToBottom();
       })
     },
@@ -477,8 +478,8 @@ export default {
         method: 'GET'
       }).then((group) => {
         this.group = group;
-        this.$store.commit("updateChatFromGroup", group);
-        this.$store.commit("updateGroup", group);
+        store.commit("updateChatFromGroup", group);
+        store.commit("updateGroup", group);
 
       });
 
@@ -497,8 +498,8 @@ export default {
         method: 'GET'
       }).then((friend) => {
         this.friend = friend;
-        this.$store.commit("updateChatFromFriend", friend);
-        this.$store.commit("updateFriend", friend);
+        store.commit("updateChatFromFriend", friend);
+        store.commit("updateFriend", friend);
       })
     },
     rpxTopx(rpx) {
@@ -510,7 +511,7 @@ export default {
   },
   computed: {
     mine() {
-      return this.$store.state.userStore.userInfo;
+      return store.state.userStore.userInfo;
     },
     title() {
       if (!this.chat) {
@@ -571,12 +572,12 @@ export default {
   },
   onLoad(options) {
     // 聊天数据
-    this.chat = this.$store.state.chatStore.chats[options.chatIdx];
+    this.chat = store.state.chatStore.chats[options.chatIdx];
     // 初始状态只显示30条消息
     let size = this.chat.messages.length;
     this.showMinIdx = size > 30 ? size - 30 : 0;
     // 激活当前会话
-    this.$store.commit("activeChat", options.chatIdx);
+    store.commit("activeChat", options.chatIdx);
     // 页面滚到底部
     this.scrollToBottom();
     // 消息已读
@@ -590,7 +591,7 @@ export default {
     }
   },
   onUnload() {
-    this.$store.commit("activeChat", -1);
+    store.commit("activeChat", -1);
   }
 }
 </script>

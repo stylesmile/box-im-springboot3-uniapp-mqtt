@@ -68,6 +68,7 @@ export function messageMqtt() {
 
     // 接收消息
     client.on('message', function (topic, message) {
+        debugger
         // message is Buffer
         // 接收消息
         let decoder = new TextDecoder("utf-8");

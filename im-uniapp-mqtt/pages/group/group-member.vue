@@ -28,6 +28,7 @@
 <script>
 
 	import {CONSTANT_BOX_TARGET_GROUP} from "../../common/constant";
+  import store from '../../store';
 
   export default {
 		data() {
@@ -84,12 +85,12 @@
 				})
 			},
 			isSelf(userId) {
-				return this.$store.state.userStore.userInfo.id == userId
+				return store.state.userStore.userInfo.id == userId
 			}
 		},
 		computed: {
 			isOwner() {
-				return this.$store.state.userStore.userInfo.id == this.group.ownerId;
+				return store.state.userStore.userInfo.id == this.group.ownerId;
 			}
 		},
 		onLoad(options) {

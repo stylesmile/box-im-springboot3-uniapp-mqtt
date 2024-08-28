@@ -133,7 +133,6 @@ export default {
             }
         },
         insertMessage(state, msgInfo) {
-            debugger
             // 获取对方id或群id
             let type = msgInfo.groupId ? GROUP : PRIVATE;
             let targetId = msgInfo.groupId ? msgInfo.groupId : msgInfo.selfSend ? msgInfo.recvId : msgInfo.sendId;

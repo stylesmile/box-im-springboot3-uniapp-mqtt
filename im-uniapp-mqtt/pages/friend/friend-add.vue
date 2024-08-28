@@ -25,6 +25,8 @@
 </template>
 
 <script>
+import store from '../../store';
+
 	export default {
 		data() {
 			return {
@@ -55,7 +57,7 @@
 						headImage: user.headImage,
 						online: user.online
 					}
-					this.$store.commit("addFriend", friend);
+					store.commit("addFriend", friend);
 					uni.showToast({
 						title: "添加成功，对方已成为您的好友",
 						icon: "none"
@@ -68,7 +70,7 @@
 				})
 			},
 			isFriend(userId) {
-				let friends = this.$store.state.friendStore.friends;
+				let friends = store.state.friendStore.friends;
 				let friend = friends.find((f) => f.id == userId);
 				return friend != undefined;
 			}

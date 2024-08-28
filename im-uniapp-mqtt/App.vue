@@ -173,7 +173,6 @@ export default {
     }
   },
   onLaunch() {
-    debugger;
     // 启动时执行
     let loinInfo = uni.getStorageSync("loginInfo");
     let userId = loinInfo.userId;

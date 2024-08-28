@@ -28,6 +28,7 @@
 
 <script>
 	import {CONSTANT_BOX_TARGET_GROUP} from "../../common/constant";
+  import store from '../../store';
 
   export default {
 		data() {
@@ -63,7 +64,7 @@
 					method: "PUT",
 					data: this.group
 				}).then((group) => {
-					this.$store.commit("updateGroup", group);
+					store.commit("updateGroup", group);
 					uni.showToast({
 						title: "修改群聊信息成功",
 						icon: 'none'
@@ -83,7 +84,7 @@
 					method: 'POST',
 					data: this.group
 				}).then((group) => {
-					this.$store.commit("addGroup", group);
+					store.commit("addGroup", group);
 					uni.showToast({
 						title: `群聊创建成功，快邀请小伙伴进群吧`,
 						icon: 'none',
@@ -105,26 +106,26 @@
 				}).then((group) => {
 					this.group = group;
 					// 更新聊天页面的群聊信息
-					this.$store.commit("updateChatFromGroup", group);
+					store.commit("updateChatFromGroup", group);
 					// 更新聊天列表的群聊信息
-					this.$store.commit("updateGroup", group);
+					store.commit("updateGroup", group);
 
 				});
 			},
 			initNewGroup() {
-				let userInfo = this.$store.state.userStore.userInfo;
+				let userInfo = store.state.userStore.userInfo;
 				this.group = {
 					name: `${userInfo.userName}创建的群聊`,
 					headImage: userInfo.headImage,
 					headImageThumb: userInfo.headImageThumb,
 					aliasName: userInfo.nickName,
-					ownerId: this.$store.state.userStore.userInfo.id
+					ownerId: store.state.userStore.userInfo.id
 				}
 			}
 		},
 		computed: {
 			isOwner() {
-				return this.$store.state.userStore.userInfo.id == this.group.ownerId
+				return store.state.userStore.userInfo.id == this.group.ownerId
 			}
 		},
 		onLoad(options) {

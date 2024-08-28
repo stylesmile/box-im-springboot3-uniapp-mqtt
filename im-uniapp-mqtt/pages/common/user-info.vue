@@ -33,6 +33,7 @@
 
 <script>
 import {CONSTANT_BOX_TARGET_FRIEND} from "../../common/constant";
+import store from '../../store';
 
 export default {
   data() {
@@ -56,7 +57,7 @@ export default {
         showName: this.userInfo.nickName,
         headImage: this.userInfo.headImage,
       };
-      this.$store.commit("openChat", chat);
+      store.commit("openChat", chat);
       uni.navigateTo({
         url: "/pages/chat/chat-box?chatIdx=0"
       })
@@ -72,7 +73,7 @@ export default {
           headImage: this.userInfo.headImageThumb,
           online: this.userInfo.online
         }
-        this.$store.commit("addFriend", friend);
+        store.commit("addFriend", friend);
         uni.showToast({
           title: '对方已成为您的好友',
           icon: 'none'
@@ -90,8 +91,8 @@ export default {
             url: `/friend/delete/${this.userInfo.id}`,
             method: 'delete'
           }).then((data) => {
-            this.$store.commit("removeFriend", this.userInfo.id);
-            this.$store.commit("removePrivateChat", this.userInfo.id);
+            store.commit("removeFriend", this.userInfo.id);
+            store.commit("removePrivateChat", this.userInfo.id);
             uni.showToast({
               title: `与 '${this.userInfo.nickName}'的好友关系已解除`,
               icon: 'none'
@@ -111,9 +112,9 @@ export default {
         data: friend
       }).then(() => {
         // 更新好友列表中的昵称和头像
-        this.$store.commit("updateFriend", friend);
+        store.commit("updateFriend", friend);
         // 更新会话中的头像和昵称
-        this.$store.commit("updateChatFromFriend", this.userInfo);
+        store.commit("updateChatFromFriend", this.userInfo);
       })
     },
     loadUserInfo(id) {
@@ -135,7 +136,7 @@ export default {
       return this.friendInfo != undefined;
     },
     friendInfo() {
-      let friends = this.$store.state.friendStore.friends;
+      let friends = store.state.friendStore.friends;
       let friend = friends.find((f) => f.id == this.userInfo.id);
       return friend;
     }
