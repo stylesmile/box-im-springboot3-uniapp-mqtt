@@ -1,0 +1,31 @@
+{
+  "hash": "64f8bd3c",
+  "configHash": "4eecd099",
+  "lockfileHash": "847e662a",
+  "browserHash": "aa1dc83e",
+  "optimized": {
+    "js-audio-recorder": {
+      "src": "../../../../../node_modules/js-audio-recorder/index.js",
+      "file": "js-audio-recorder.js",
+      "fileHash": "23c66965",
+      "needsInterop": true
+    },
+    "mqtt": {
+      "src": "../../../../../node_modules/mqtt/dist/mqtt.esm.js",
+      "file": "mqtt.js",
+      "fileHash": "0eca651f",
+      "needsInterop": false
+    },
+    "pinyin-pro": {
+      "src": "../../../../../node_modules/pinyin-pro/dist/index.mjs",
+      "file": "pinyin-pro.js",
+      "fileHash": "af1977e1",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-5MZ33HQW": {
+      "file": "chunk-5MZ33HQW.js"
+    }
+  }
+}
