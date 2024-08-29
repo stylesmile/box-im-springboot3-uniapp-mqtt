@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import http from '@/common/request';
+import {setGroupIds, setUserId} from "../common/mqtt";
 
 export default defineStore('groupStore', {
 	state: () => {
@@ -43,6 +44,8 @@ export default defineStore('groupStore', {
 					method: 'GET'
 				}).then((groups) => {
 					this.setGroups(groups);
+					const ids = groups.map(group => group.id);
+					setGroupIds(ids)
 					resolve();
 				}).catch((res) => {
 					reject(res);

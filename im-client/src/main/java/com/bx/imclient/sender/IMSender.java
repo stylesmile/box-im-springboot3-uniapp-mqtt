@@ -10,6 +10,7 @@ import com.bx.imcommon.enums.IMSendCode;
 import com.bx.imcommon.enums.IMTerminalType;
 import com.bx.imcommon.model.*;
 import com.bx.imcommon.mq.RedisMQTemplate;
+import com.bx.implatform.vo.GroupMessageVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,18 +35,14 @@ public class IMSender {
         IMSendInfo<Object> sendInfo = new IMSendInfo<>();
         sendInfo.setCmd(IMCmdType.PRIVATE_MESSAGE.code());
         sendInfo.setData(message.getData());
-        mqttClientService.publish(message.getRecvId(), JSON.toJSONString(sendInfo));
+        mqttClientService.publishPrivateMessage(message.getRecvId(), JSON.toJSONString(sendInfo));
     }
 
     public <T> void sendGroupMessage(IMGroupMessage<T> message) {
-        for (Long userId : message.getRecvIds()) {
-            if (userId.intValue() != message.getSender().getId()) {
-                IMSendInfo<Object> sendInfo = new IMSendInfo<>();
-                sendInfo.setCmd(IMCmdType.GROUP_MESSAGE.code());
-                sendInfo.setData(message.getData());
-                mqttClientService.publish(userId, JSON.toJSONString(sendInfo));
-            }
-        }
+        IMSendInfo<Object> sendInfo = new IMSendInfo<>();
+        sendInfo.setCmd(IMCmdType.GROUP_MESSAGE.code());
+        sendInfo.setData(message.getData());
+        mqttClientService.publishGroupMesssage(((GroupMessageVO)message.getData()).getGroupId(), JSON.toJSONString(sendInfo));
     }
 
     public <T> void sendSystemMessage(IMSystemMessage<T> message) {
@@ -53,11 +50,20 @@ public class IMSender {
             IMSendInfo<Object> sendInfo = new IMSendInfo<>();
             sendInfo.setCmd(IMCmdType.GROUP_MESSAGE.code());
             sendInfo.setData(message);
-            mqttClientService.publish(userId, JSON.toJSONString(sendInfo));
+            mqttClientService.publishPrivateMessage(userId, JSON.toJSONString(sendInfo));
         }
     }
 
-
+    public <T> void sendGroupMessage11(IMGroupMessage<T> message) {
+        for (Long userId : message.getRecvIds()) {
+            if (userId.intValue() != message.getSender().getId()) {
+                IMSendInfo<Object> sendInfo = new IMSendInfo<>();
+                sendInfo.setCmd(IMCmdType.GROUP_MESSAGE.code());
+                sendInfo.setData(message.getData());
+                mqttClientService.publishPrivateMessage(userId, JSON.toJSONString(sendInfo));
+            }
+        }
+    }
     public <T> void sendSystemMessage2(IMSystemMessage<T> message) {
         // 根据群聊每个成员所连的IM-server，进行分组
         Map<String, IMUserInfo> sendMap = new HashMap<>();
