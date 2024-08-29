@@ -1,37 +1,42 @@
-
 # 项目相关配置
 platform:
   # 私聊消息分表策略 ，1000为1000个用户一张表
   privateMessageTableUserNumber: 1000
   # 群聊消息分表策略 ，1000为1000个用户一张表
   groupMessageTableGroupNumber: 1000
-
-spring:
-  profiles:
-    active: dev
-
 ## 上下文路径
 server:
   servlet:
     context-path: /api
+  port: 5020
+spring:
+  profiles:
+    active: dev # 环境 dev|test|prod
+  application:
+    name: im-platform
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
 
-knife4j:
-  enable: true
-  openapi:
-    title: Knife4j官方文档
-    description: "`我是测试`,**你知道吗**
-    # aaa"
-    email: xiaoymin@foxmail.com
-    concat: 八一菜刀
-    url: https://docs.xiaominfo.com
-    version: v4.0
-    license: Apache 2.0
-    license-url: https://stackoverflow.com/
-    terms-of-service-url: https://stackoverflow.com/
-    group:
-      test1:
-        group-name: 分组名称
-        api-rule: package
-        api-rule-resources:
-          - com.bx.implatform.controller
+mybatis-plus:
+  global-config:
+    db-config:
+      id-type: AUTO # ID自增
+  configuration:
+    map-underscore-to-camel-case: true  #开启自动驼峰命名规则
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+jwt:
+  accessToken:
+    expireIn: 1800 #半个小时
+    secret: MIIBIjANBgkq
+  refreshToken:
+    expireIn: 604800 #7天
+    secret: IKDiqVmn0VFU
+
+
 

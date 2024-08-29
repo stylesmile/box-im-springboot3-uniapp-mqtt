@@ -1,10 +1,9 @@
 package com.bx.implatform.vo;
 
-import com.bx.implatform.common.config.WebrtcConfig;
+import com.bx.implatform.config.WebrtcConfig;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 /**
  * @author: blue
@@ -13,7 +12,6 @@ import lombok.NoArgsConstructor;
  */
 @Data
 @Schema(description = "系统配置VO")
-@NoArgsConstructor
 @AllArgsConstructor
 public class SystemConfigVO {
 

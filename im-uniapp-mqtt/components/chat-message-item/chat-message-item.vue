@@ -1,62 +1,84 @@
 <template>
 	<view class="chat-msg-item">
-		<view class="chat-msg-tip" v-if="msgInfo.type==$enums.MESSAGE_TYPE.RECALL">{{msgInfo.content}}</view>
+		<view class="chat-msg-tip"
+			v-if="msgInfo.type==$enums.MESSAGE_TYPE.RECALL||msgInfo.type == $enums.MESSAGE_TYPE.TIP_TEXT">
+			{{msgInfo.content}}
+		</view>
 		<view class="chat-msg-tip" v-if="msgInfo.type==$enums.MESSAGE_TYPE.TIP_TIME">
 			{{$date.toTimeText(msgInfo.sendTime)}}
 		</view>
-
-		<view class="chat-msg-normal" v-if="msgInfo.type>=0 && msgInfo.type<10"
-			:class="{'chat-msg-mine':msgInfo.selfSend}">
-			<head-image class="avatar" @longpress.prevent="$emit('longPressHead')" :id="msgInfo.sendId" :url="headImage" :name="showName" :size="80"></head-image>
-			<view class="chat-msg-content" @longpress="onShowMenu($event)">
+		<view class="chat-msg-normal" v-if="isNormal" :class="{'chat-msg-mine':msgInfo.selfSend}">
+			<head-image class="avatar" @longpress.prevent="$emit('longPressHead')" :id="msgInfo.sendId" :url="headImage"
+				:name="showName" :size="80"></head-image>
+			<view class="chat-msg-content">
 				<view v-if="msgInfo.groupId && !msgInfo.selfSend" class="chat-msg-top">
 					<text>{{showName}}</text>
 				</view>
-
 				<view class="chat-msg-bottom">
-					<rich-text class="chat-msg-text" v-if="msgInfo.type==$enums.MESSAGE_TYPE.TEXT"
-						:nodes="$emo.transform(msgInfo.content)"></rich-text>
+					<view v-if="msgInfo.type==$enums.MESSAGE_TYPE.TEXT">
+						<pop-menu :items="menuItems" @select="onSelectMenu">
+							<rich-text class="chat-msg-text" :nodes="$emo.transform(msgInfo.content)"></rich-text>
+						</pop-menu>
+					</view>
 					<view class="chat-msg-image" v-if="msgInfo.type==$enums.MESSAGE_TYPE.IMAGE">
-						<view class="img-load-box">
-							<image class="send-image" mode="heightFix" :src="JSON.parse(msgInfo.content).thumbUrl"
-								lazy-load="true" @click.stop="onShowFullImage()">
-							</image>
-							<loading v-if="loading"></loading>
-						</view>
-						<text title="发送失败" v-if="loadFail" @click="onSendFail"
-							class="send-fail iconfont icon-warning-circle-fill"></text>
-					</view>
-
-					<view class="chat-msg-file" v-if="msgInfo.type==$enums.MESSAGE_TYPE.FILE">
-						<view class="chat-file-box">
-							<view class="chat-file-info">
-								<uni-link class="chat-file-name" :text="data.name" showUnderLine="true" color="#007BFF"
-									:href="data.url"></uni-link>
-								<view class="chat-file-size">{{fileSize}}</view>
+						<pop-menu :items="menuItems" @select="onSelectMenu">
+							<view class="img-load-box">
+								<image class="send-image" mode="heightFix" :src="JSON.parse(msgInfo.content).thumbUrl"
+									lazy-load="true" @click.stop="onShowFullImage()">
+								</image>
+								<loading v-if="loading"></loading>
 							</view>
-							<view class="chat-file-icon iconfont icon-file"></view>
-							<loading v-if="loading"></loading>
-						</view>
+						</pop-menu>
 						<text title="发送失败" v-if="loadFail" @click="onSendFail"
 							class="send-fail iconfont icon-warning-circle-fill"></text>
 					</view>
-					<text class="chat-readed" v-show="msgInfo.selfSend && !msgInfo.groupId
-							&& msgInfo.status==$enums.MESSAGE_STATUS.READED">已读</text>
-					<text class="chat-unread" v-show="msgInfo.selfSend && !msgInfo.groupId 
-							&& msgInfo.status!=$enums.MESSAGE_STATUS.READED">未读</text>
-
-					<!--
-					<view class="chat-msg-voice" v-if="msgInfo.type==$enums.MESSAGE_TYPE.AUDIO" @click="onPlayVoice()">
-						<audio controls :src="JSON.parse(msgInfo.content).url"></audio>
+					<view class="chat-msg-file" v-if="msgInfo.type==$enums.MESSAGE_TYPE.FILE">
+						<pop-menu :items="menuItems" @select="onSelectMenu">
+							<view class="chat-file-box">
+								<view class="chat-file-info">
+									<uni-link class="chat-file-name" :text="data.name" showUnderLine="true"
+										color="#007BFF" :href="data.url"></uni-link>
+									<view class="chat-file-size">{{fileSize}}</view>
+								</view>
+								<view class="chat-file-icon iconfont icon-file"></view>
+								<loading v-if="loading"></loading>
+							</view>
+						</pop-menu>
+						<text title="发送失败" v-if="loadFail" @click="onSendFail"
+							class="send-fail iconfont icon-warning-circle-fill"></text>
 					</view>
-					-->
+					<pop-menu v-if="msgInfo.type==$enums.MESSAGE_TYPE.AUDIO" :items="menuItems" @select="onSelectMenu">
+						<view class="chat-msg-audio chat-msg-text" @click="onPlayAudio()">
+							<text class="iconfont icon-voice-play"></text>
+							<text class="chat-audio-text">{{JSON.parse(msgInfo.content).duration+'"'}}</text>
+							<text v-if="audioPlayState=='PAUSE'" class="iconfont icon-play"></text>
+							<text v-if="audioPlayState=='PLAYING'" class="iconfont icon-pause"></text>
+						</view>
+					</pop-menu>
+					<pop-menu v-if="isAction" :items="menuItems" @select="onSelectMenu">
+						<view class="chat-realtime chat-msg-text"  @click="$emit('call')">
+							<text v-if="msgInfo.type==$enums.MESSAGE_TYPE.ACT_RT_VOICE"
+								class="iconfont icon-chat-voice"></text>
+							<text v-if="msgInfo.type==$enums.MESSAGE_TYPE.ACT_RT_VIDEO"
+								class="iconfont icon-chat-video"></text>
+							<text>{{msgInfo.content}}</text>
+						</view>
+					</pop-menu>
+					<view class="chat-msg-status" v-if="!isAction">
+						<text class="chat-readed" v-show="msgInfo.selfSend && !msgInfo.groupId
+								&& msgInfo.status==$enums.MESSAGE_STATUS.READED">已读</text>
+						<text class="chat-unread" v-show="msgInfo.selfSend && !msgInfo.groupId 
+								&& msgInfo.status!=$enums.MESSAGE_STATUS.READED">未读</text>
+					</view>
+					<view class="chat-receipt" v-show="msgInfo.receipt" @click="onShowReadedBox">
+						<text v-if="msgInfo.receiptOk" class="tool-icon iconfont icon-ok"></text>
+						<text v-else>{{msgInfo.readedCount}}人已读</text>
+					</view>
 				</view>
-
 			</view>
-
 		</view>
-		<pop-menu v-if="menu.show" :menu-style="menu.style" :items="menuItems" @close="menu.show=false"
-			@select="onSelectMenu"></pop-menu>
+		<chat-group-readed ref="chatGroupReaded" :groupMembers="groupMembers" :msgInfo="msgInfo"></chat-group-readed>
+
 	</view>
 </template>
 
@@ -75,56 +97,54 @@
 			msgInfo: {
 				type: Object,
 				required: true
+			},
+			groupMembers: {
+				type: Array
 			}
 		},
 		data() {
 			return {
 				audioPlayState: 'STOP',
+				innerAudioContext: null,
 				menu: {
 					show: false,
 					style: ""
 				}
 			}
-
 		},
 		methods: {
-			onShowMenu(e) {
-				uni.getSystemInfo({
-					success: (res) => {
-						let touches = e.touches[0];
-						let style = "";
-						/* 因 非H5端不兼容 style 属性绑定 Object ，所以拼接字符 */
-						if (touches.clientY > (res.windowHeight / 2)) {
-							style = `bottom:${res.windowHeight-touches.clientY}px;`;
-						} else {
-							style = `top:${touches.clientY}px;`;
-						}
-						if (touches.clientX > (res.windowWidth / 2)) {
-							style += `right:${res.windowWidth-touches.clientX}px;`;
-						} else {
-							style += `left:${touches.clientX}px;`;
-						}
-						this.menu.style = style;
-						// 
-						this.$nextTick(() => {
-							this.menu.show = true;
-						});
-					}
-				})
-			},
 			onSendFail() {
 				uni.showToast({
 					title: "该文件已发送失败，目前不支持自动重新发送，建议手动重新发送",
 					icon: "none"
 				})
 			},
-			onPlayVoice() {
-				if (!this.audio) {
-					this.audio = new Audio();
+			onPlayAudio() {
+				// 初始化音频播放器
+				if (!this.innerAudioContext) {
+					this.innerAudioContext = uni.createInnerAudioContext();
+					let url = JSON.parse(this.msgInfo.content).url;
+					this.innerAudioContext.src = url;
+					console.log(url);
+					this.innerAudioContext.onEnded((e) => {
+						console.log('停止')
+						this.audioPlayState = "STOP"
+					})
+					this.innerAudioContext.onError((e) => {
+						console.log("播放音频出错");
+						console.log(e)
+					});
 				}
-				this.audio.src = JSON.parse(this.msgInfo.content).url;
-				this.audio.play();
-				this.handlePlayVoice = 'RUNNING';
+				if (this.audioPlayState == 'STOP') {
+					this.innerAudioContext.play();
+					this.audioPlayState = "PLAYING";
+				} else if (this.audioPlayState == 'PLAYING') {
+					this.innerAudioContext.pause();
+					this.audioPlayState = "PAUSE"
+				} else if (this.audioPlayState == 'PAUSE') {
+					this.innerAudioContext.play();
+					this.audioPlayState = "PLAYING"
+				}
 			},
 			onSelectMenu(item) {
 				this.$emit(item.key.toLowerCase(), this.msgInfo);
@@ -135,6 +155,9 @@
 				uni.previewImage({
 					urls: [imageUrl]
 				})
+			},
+			onShowReadedBox() {
+				this.$refs.chatGroupReaded.open();
 			}
 		},
 		computed: {
@@ -162,7 +185,8 @@
 				items.push({
 					key: 'DELETE',
 					name: '删除',
-					icon: 'trash'
+					icon: 'trash',
+					color: '#e64e4e'
 				});
 				if (this.msgInfo.selfSend && this.msgInfo.id > 0) {
 					items.push({
@@ -179,6 +203,13 @@
 					});
 				}
 				return items;
+			},
+			isAction() {
+				return this.$msgType.isAction(this.msgInfo.type);
+			},
+			isNormal() {
+				const type = this.msgInfo.type;
+				return this.$msgType.isNormal(type) || this.$msgType.isAction(type)
 			}
 		}
 
@@ -230,16 +261,16 @@
 						position: relative;
 						line-height: 60rpx;
 						margin-top: 10rpx;
-						padding: 10rpx 20rpx;
-						background-color: white;
-						border-radius: 10rpx;
+						padding: 8rpx 20rpx;
+						background-color: #eee;
+						border-radius: 20rpx;
 						color: #333;
 						font-size: 30rpx;
 						text-align: left;
 						display: block;
 						word-break: break-all;
 						white-space: pre-line;
-						box-shadow: 1px 1px 1px  #c0c0f0;
+
 
 						&:after {
 							content: "";
@@ -249,7 +280,7 @@
 							width: 6rpx;
 							height: 6rpx;
 							border-style: solid dashed dashed;
-							border-color: white transparent transparent;
+							border-color: #eee transparent transparent;
 							overflow: hidden;
 							border-width: 18rpx;
 						}
@@ -333,17 +364,55 @@
 
 					}
 
-					
-					.chat-unread {
-						font-size: 10px;
-						color: #f23c0f;
-						font-weight: 600;
+					.chat-msg-audio {
+						display: flex;
+						align-items: center;
+
+						.chat-audio-text {
+							padding-right: 8px;
+						}
+
+						.icon-voice-play {
+							font-size: 20px;
+							padding-right: 8px;
+						}
 					}
-					
-					.chat-readed {
-						font-size: 10px;
-						color: #ccc;
+
+					.chat-realtime {
+						display: flex;
+						align-items: center;
+
+						.iconfont {
+							font-size: 20px;
+							padding-right: 8px;
+						}
+					}
+
+					.chat-msg-status {
+						display: block;
+
+						.chat-readed {
+							font-size: 12px;
+							color: #888;
+							font-weight: 600;
+						}
+
+						.chat-unread {
+							font-size: 12px;
+							color: #f23c0f;
+							font-weight: 600;
+						}
+					}
+
+					.chat-receipt {
+						font-size: 13px;
+						color: darkblue;
 						font-weight: 600;
+
+						.icon-ok {
+							font-size: 20px;
+							color: #329432;
+						}
 					}
 				}
 			}
@@ -370,7 +439,6 @@
 							margin-left: 10px;
 							background-color: #587ff0;
 							color: #fff;
-							box-shadow: 1px 1px 1px #ccc;
 
 							&:after {
 								left: auto;
@@ -386,6 +454,29 @@
 						.chat-msg-file {
 							flex-direction: row-reverse;
 						}
+
+						.chat-msg-audio {
+							flex-direction: row-reverse;
+
+							.chat-audio-text {
+								padding-right: 0;
+								padding-left: 8px;
+							}
+
+							.icon-voice-play {
+								transform: rotateY(180deg);
+							}
+						}
+
+						.chat-realtime {
+							display: flex;
+							flex-direction: row-reverse;
+
+							.iconfont {
+								transform: rotateY(180deg);
+							}
+						}
+
 					}
 				}
 			}

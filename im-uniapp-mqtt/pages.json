@@ -1,9 +1,17 @@
 {
+	"easycom": {
+			"autoscan": true,
+			"custom": {
+				"^u--(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+				"^up-(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+		    "^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue"
+			}
+		},
 	"pages": [{
 		"path": "pages/login/login"
 	}, {
-		"path": "pages/register/register"
-	}, {
+		"path" : "pages/register/register"
+	},{
 		"path": "pages/chat/chat"
 	}, {
 		"path": "pages/friend/friend"
@@ -12,13 +20,13 @@
 	}, {
 		"path": "pages/mine/mine"
 	}, {
-		"path": "pages/friend/friend-search"
-	}, {
-		"path": "pages/friend/friend-apply"
-	}, {
 		"path": "pages/common/user-info"
 	}, {
 		"path": "pages/chat/chat-box"
+	},{
+		"path": "pages/chat/chat-private-video"
+	},{
+		"path": "pages/chat/chat-group-video"
 	}, {
 		"path": "pages/friend/friend-add"
 	}, {
@@ -33,7 +41,8 @@
 		"path": "pages/mine/mine-edit"
 	},{
 		"path": "pages/mine/mine-password"
-	}],
+	}
+	],
 	"globalStyle": {
 		"navigationBarTitleText": "盒子IM",
 		"navigationBarTextStyle": "black",
@@ -41,8 +50,8 @@
 		"backgroundColor": "#fdfdfd"
 	},
 	"tabBar": {
-		"color": "#999999",
-		"selectedColor": "#09C160",
+		"color": "#000000",
+		"selectedColor": "#587ff0",
 		"borderStyle": "black",
 		"backgroundColor": "#ffffff",
 		"list": [{
@@ -50,6 +59,7 @@
 				"iconPath": "static/tarbar/chat.png",
 				"selectedIconPath": "static/tarbar/chat_active.png",
 				"text": "消息"
+				
 			},
 			{
 				"pagePath": "pages/friend/friend",
@@ -61,7 +71,7 @@
 				"pagePath": "pages/group/group",
 				"iconPath": "static/tarbar/group.png",
 				"selectedIconPath": "static/tarbar/group_active.png",
-				"text": "搜索"
+				"text": "群聊"
 			},
 			{
 				"pagePath": "pages/mine/mine",

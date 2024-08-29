@@ -19,7 +19,4 @@ public class LoginVO {
     @Schema(description = "refreshToken过期时间(秒)")
     private Integer refreshTokenExpiresIn;
 
-    @Schema(description = "用户id")
-    private Long userId;
-
 }

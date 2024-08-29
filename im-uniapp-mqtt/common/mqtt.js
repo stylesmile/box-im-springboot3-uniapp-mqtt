@@ -1,20 +1,25 @@
 import mqtt from 'mqtt' //引入mqtt
-import {handleGroupMessage, handlePrivateMessage} from "./message"; //引入消息依赖
+// import {handleGroupMessage, handlePrivateMessage} from "./message"; //引入消息依赖
 import {getGuid} from "./guid";
 import {CMD_TYPE} from "./enums"; //引入常量依赖
+import userStore from '../store/userStore'
+import useUserStore from '../store/userStore.js';
 
-var client
+let client
 let mqttConnected = false  //mqtt连接状态，这个可以不要，直接查询client.connected即可
-const publishTopic = '/000001'  //发布Topic
-const loginInfo = uni.getStorageSync("loginInfo");
-const MQTT_IP_ADDRESS = 'mqtt://127.0.0.1:1883' //mqtt地址端口
+let publishTopic = '/000001'  //发布Topic
+let userId = null;
+let MQTT_IP_ADDRESS = 'mqtt://127.0.0.1:1883' //mqtt地址端口
 let MQTT_WS_ADDRESS = process.env.MQTT_WS_URL //mqtt ws 地址端口
 if (!MQTT_WS_ADDRESS) {
     MQTT_WS_ADDRESS = "mqtt://127.0.0.1:8083";
 }
-const MQTT_OPTIONS = {
+export function setUserId(id)  {
+    userId = id;
+}
+let MQTT_OPTIONS = {
     connectTimeout: 5000,                              // 连接超时时间
-    clientId: getGuid() + '_user_' + loginInfo.userId,  // clientId不能重复，这里可以随机生成
+    //clientId: getGuid() + '_user_' + userId,  // clientId不能重复，这里可以随机生成
     username: 'test',                                  // 用户名
     password: 'test',                                  // 密码
     clean: true,                                       // 清理session
@@ -32,7 +37,7 @@ export function mqttConnect() {
 
 // 建立链接
 export function connectMqtt(msg) {
-    MQTT_OPTIONS.clientId = getGuid() + '_user_' + loginInfo.userId;
+    MQTT_OPTIONS.clientId = getGuid() + '_user_' + userId;
     client = mqtt.connect(MQTT_WS_ADDRESS, MQTT_OPTIONS, function (err) {
         console.log(err)
     })
@@ -44,8 +49,7 @@ export function connectMqtt(msg) {
 
 // 重连
 export function reconnectMqtt() {
-    let loginInfo = uni.getStorageSync("loginInfo")
-    if (!loginInfo && loginInfo.userId && loginInfo.password && !mqttConnected) {
+    if ( userId && !mqttConnected) {
         connectMqtt("mqtt重连成功");
     }
 }
@@ -53,7 +57,7 @@ export function reconnectMqtt() {
 //接收消息
 export function messageMqtt() {
     // 我的topic
-    let your_topic = "/user/message/" + loginInfo.userId;
+    let your_topic = "/user/message/" + userId;
     client.on('connect', function () {
         console.log('Connected')
         // 订阅主题
@@ -68,7 +72,6 @@ export function messageMqtt() {
 
     // 接收消息
     client.on('message', function (topic, message) {
-        debugger
         // message is Buffer
         // 接收消息
         let decoder = new TextDecoder("utf-8");
@@ -79,10 +82,10 @@ export function messageMqtt() {
         console.log("收到消息 message: " + data)
         switch (cmd) {
             case CMD_TYPE.PRIVATE_MESSAGE:
-                handlePrivateMessage(data);
+                getApp().handlePrivateMessage(data.data);
                 break;
             case CMD_TYPE.GROUP_MESSAGE:
-                handleGroupMessage(data.data);
+                getApp().handleGroupMessage(data.data);
                 break;
             default:
                 //与 case 1 和 case 2 不同时执行的代码

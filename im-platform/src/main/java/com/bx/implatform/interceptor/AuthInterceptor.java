@@ -3,10 +3,10 @@ package com.bx.implatform.interceptor;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.bx.imcommon.util.JwtUtil;
-import com.bx.implatform.common.config.JwtProperties;
-import com.bx.implatform.common.enums.ResultCode;
-import com.bx.implatform.common.exception.GlobalException;
-import com.bx.implatform.common.session.UserSession;
+import com.bx.implatform.config.JwtProperties;
+import com.bx.implatform.enums.ResultCode;
+import com.bx.implatform.exception.GlobalException;
+import com.bx.implatform.session.UserSession;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
@@ -15,7 +15,6 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
-
 
 @Slf4j
 @Component
@@ -36,14 +35,15 @@ public class AuthInterceptor implements HandlerInterceptor {
             log.error("未登陆，url:{}", request.getRequestURI());
             throw new GlobalException(ResultCode.NO_LOGIN);
         }
-        //验证 token
+        String strJson = JwtUtil.getInfo(token);
+        UserSession userSession = JSON.parseObject(strJson, UserSession.class);
+        // 验证 token
         if (!JwtUtil.checkSign(token, jwtProperties.getAccessTokenSecret())) {
-            log.error("token已失效，url:{}", request.getRequestURI());
+            log.error("token已失效，用户:{}", userSession.getUserName());
+            log.error("token:{}", token);
             throw new GlobalException(ResultCode.INVALID_TOKEN);
         }
         // 存放session
-        String strJson = JwtUtil.getInfo(token);
-        UserSession userSession = JSON.parseObject(strJson, UserSession.class);
         request.setAttribute("session", userSession);
         return true;
     }

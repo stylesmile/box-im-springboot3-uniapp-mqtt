@@ -4,9 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
-/**
- * @author Administrator
- */
 @Data
 @Schema(description = "修改密码DTO")
 public class ModifyPwdDTO {

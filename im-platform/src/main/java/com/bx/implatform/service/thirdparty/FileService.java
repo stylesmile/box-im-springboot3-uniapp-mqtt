@@ -1,14 +1,15 @@
 package com.bx.implatform.service.thirdparty;
 
-import com.bx.implatform.common.contant.Constant;
-import com.bx.implatform.common.enums.FileType;
-import com.bx.implatform.common.enums.ResultCode;
-import com.bx.implatform.common.exception.GlobalException;
-import com.bx.implatform.common.session.SessionContext;
-import com.bx.implatform.common.util.FileUtil;
-import com.bx.implatform.common.util.ImageUtil;
-import com.bx.implatform.common.util.MinioUtil;
+import com.bx.implatform.contant.Constant;
+import com.bx.implatform.enums.FileType;
+import com.bx.implatform.enums.ResultCode;
+import com.bx.implatform.exception.GlobalException;
+import com.bx.implatform.session.SessionContext;
+import com.bx.implatform.util.FileUtil;
+import com.bx.implatform.util.ImageUtil;
+import com.bx.implatform.util.MinioUtil;
 import com.bx.implatform.vo.UploadImageVO;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -43,22 +44,22 @@ public class FileService {
     private String videoPath;
 
 
-//    @PostConstruct
-//    public void init() {
-//        if (!minioUtil.bucketExists(bucketName)) {
-//            // 创建bucket
-//            minioUtil.makeBucket(bucketName);
-//            // 公开bucket
-//            minioUtil.setBucketPublic(bucketName);
-//        }
-//    }
+    @PostConstruct
+    public void init() {
+        if (!minioUtil.bucketExists(bucketName)) {
+            // 创建bucket
+            minioUtil.makeBucket(bucketName);
+            // 公开bucket
+            minioUtil.setBucketPublic(bucketName);
+        }
+    }
 
 
     public String uploadFile(MultipartFile file) {
         Long userId = SessionContext.getSession().getUserId();
         // 大小校验
         if (file.getSize() > Constant.MAX_FILE_SIZE) {
-            throw new GlobalException(ResultCode.PROGRAM_ERROR, "文件大小不能超过10M");
+            throw new GlobalException(ResultCode.PROGRAM_ERROR, "文件大小不能超过20M");
         }
         // 上传
         String fileName = minioUtil.upload(bucketName, filePath, file);
@@ -75,7 +76,7 @@ public class FileService {
             Long userId = SessionContext.getSession().getUserId();
             // 大小校验
             if (file.getSize() > Constant.MAX_IMAGE_SIZE) {
-                throw new GlobalException(ResultCode.PROGRAM_ERROR, "图片大小不能超过5M");
+                throw new GlobalException(ResultCode.PROGRAM_ERROR, "图片大小不能超过20M");
             }
             // 图片格式校验
             if (!FileUtil.isImage(file.getOriginalFilename())) {
@@ -88,10 +89,8 @@ public class FileService {
                 throw new GlobalException(ResultCode.PROGRAM_ERROR, "图片上传失败");
             }
             vo.setOriginUrl(generUrl(FileType.IMAGE, fileName));
-            // 30 * 1024
-            int value = 30720;
             // 大于30K的文件需上传缩略图
-            if (file.getSize() > value) {
+            if (file.getSize() > 30 * 1024) {
                 byte[] imageByte = ImageUtil.compressForScale(file.getBytes(), 30);
                 fileName = minioUtil.upload(bucketName, imagePath, Objects.requireNonNull(file.getOriginalFilename()), imageByte, file.getContentType());
                 if (StringUtils.isEmpty(fileName)) {

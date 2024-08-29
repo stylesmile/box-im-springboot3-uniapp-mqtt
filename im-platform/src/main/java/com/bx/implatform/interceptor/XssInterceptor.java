@@ -1,8 +1,8 @@
 package com.bx.implatform.interceptor;
 
-import com.bx.implatform.common.enums.ResultCode;
-import com.bx.implatform.common.exception.GlobalException;
-import com.bx.implatform.common.util.XssUtil;
+import com.bx.implatform.enums.ResultCode;
+import com.bx.implatform.exception.GlobalException;
+import com.bx.implatform.util.XssUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.SneakyThrows;

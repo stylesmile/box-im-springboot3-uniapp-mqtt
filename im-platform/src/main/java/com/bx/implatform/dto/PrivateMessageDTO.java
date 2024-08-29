@@ -3,19 +3,10 @@ package com.bx.implatform.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.Length;
 
-/**
- * @author Administrator
- */
 @Data
-@Builder
-@AllArgsConstructor
-@NoArgsConstructor
 @Schema(description = "私聊消息DTO")
 public class PrivateMessageDTO {
 
@@ -30,7 +21,7 @@ public class PrivateMessageDTO {
     private String content;
 
     @NotNull(message = "消息类型不可为空")
-    @Schema(description = "消息类型")
+    @Schema(description = "消息类型 0:文字 1:图片 2:文件 3:语音 4:视频")
     private Integer type;
 
 }

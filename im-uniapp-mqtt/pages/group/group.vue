@@ -1,27 +1,25 @@
 <template>
-	<view v-if="$store.state.userStore.userInfo.type == 1" class="tab-page group">
+	<view class="tab-page group">
 		<view class="nav-bar">
 			<view class="nav-search">
-				<uni-search-bar @focus="onFocusSearch" cancelButton="none" placeholder="点击搜索群聊"></uni-search-bar>
+				<uni-search-bar v-model="searchText" cancelButton="none" radius="100"
+					placeholder="点击搜索群聊"></uni-search-bar>
 			</view>
 			<view class="nav-add" @click="onCreateNewGroup()">
-				<uni-icons type="personadd" size="30"></uni-icons>
+				<uni-icons type="personadd" size="35"></uni-icons>
 			</view>
 		</view>
-		<view class="group-tip" v-if="$store.state.groupStore.groups.length==0">
+		<view class="group-tip" v-if="groupStore.groups.length==0">
 			温馨提示：您现在还没有加入任何群聊，点击右上方'+'按钮可以创建群聊哦~
 		</view>
 		<view class="group-items" v-else>
 			<scroll-view class="scroll-bar" scroll-with-animation="true" scroll-y="true">
-				<view v-for="group in $store.state.groupStore.groups" :key="group.id">
-					<group-item :group="group"></group-item>
+				<view v-for="group in groupStore.groups" :key="group.id">
+					<group-item v-if="!group.quit&&group.showGroupName.includes(searchText)"
+						:group="group"></group-item>
 				</view>
 			</scroll-view>
 		</view>
-	</view>
-	<!-- wx audit -->
-	<view v-else>
-		<user-search></user-search>
 	</view>
 </template>
 
@@ -29,18 +27,20 @@
 	export default {
 		data() {
 			return {
-
+				searchText: ""
 			}
 		},
 		methods: {
-			onFocusSearch() {},
+			onFocusSearch() {
+
+			},
 			onCreateNewGroup() {
 				uni.navigateTo({
 					url: "/pages/group/group-edit"
 				})
 			}
 		}
-		
+
 	}
 </script>
 
@@ -52,7 +52,7 @@
 		flex-direction: column;
 
 		.nav-bar {
-			margin: 5rpx;
+			padding: 2rpx 10rpx;
 			display: flex;
 			align-items: center;
 			background-color: white;
@@ -62,12 +62,11 @@
 			}
 
 			.nav-add {
-				line-height: 56px;
 				cursor: pointer;
 			}
 		}
 
-		.group-tip{
+		.group-tip {
 			position: absolute;
 			top: 400rpx;
 			padding: 50rpx;

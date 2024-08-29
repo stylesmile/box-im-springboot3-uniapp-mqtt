@@ -5,9 +5,6 @@ import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 import org.hibernate.validator.constraints.Length;
 
-/**
- * @author Administrator
- */
 @Data
 @Schema(description = "用户注册DTO")
 public class RegisterDTO {

@@ -1,6 +1,6 @@
 @font-face {
   font-family: "iconfont"; /* Project id 4272106 */
-  src: url('iconfont.ttf?t=1699795609670') format('truetype');
+  src: url('iconfont.ttf?t=1719727774055') format('truetype');
 }
 
 .iconfont {
@@ -9,6 +9,38 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-receipt:before {
+  content: "\e601";
+}
+
+.icon-pause:before {
+  content: "\e669";
+}
+
+.icon-play:before {
+  content: "\e620";
+}
+
+.icon-voice-play:before {
+  content: "\e675";
+}
+
+.icon-chat-video:before {
+  content: "\e73b";
+}
+
+.icon-chat-voice:before {
+  content: "\e633";
+}
+
+.icon-video:before {
+  content: "\e685";
+}
+
+.icon-ok:before {
+  content: "\e65a";
 }
 
 .icon-at:before {

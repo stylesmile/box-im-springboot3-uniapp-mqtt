@@ -1,12 +1,12 @@
 <template>
 	<view class="page friend-add">
 		<view class="search-bar">
-			<uni-search-bar v-model="searchText" :focus="true" @confirm="onSearch()" @cancel="onCancel()"
+			<uni-search-bar v-model="searchText" radius="100" :focus="true" @confirm="onSearch()" @cancel="onCancel()"
 				placeholder="用户名/昵称"></uni-search-bar>
 		</view>
 		<view class="user-items">
 			<scroll-view class="scroll-bar" scroll-with-animation="true" scroll-y="true">
-				<view v-for="(user) in users" :key="user.id" v-show="user.id != $store.state.userStore.userInfo.id">
+				<view v-for="(user) in users" :key="user.id" v-show="user.id != userStore.userInfo.id">
 					<view class="user-item">
 						<head-image :id="user.id" :name="user.nickName" 
 							:online="user.online" :url="user.headImage"
@@ -25,8 +25,6 @@
 </template>
 
 <script>
-import store from '../../store';
-
 	export default {
 		data() {
 			return {
@@ -57,7 +55,7 @@ import store from '../../store';
 						headImage: user.headImage,
 						online: user.online
 					}
-					store.commit("addFriend", friend);
+					this.friendStore.addFriend(friend);
 					uni.showToast({
 						title: "添加成功，对方已成为您的好友",
 						icon: "none"
@@ -70,9 +68,9 @@ import store from '../../store';
 				})
 			},
 			isFriend(userId) {
-				let friends = store.state.friendStore.friends;
+				let friends = this.friendStore.friends;
 				let friend = friends.find((f) => f.id == userId);
-				return friend != undefined;
+				return !!friend;
 			}
 		}
 	}

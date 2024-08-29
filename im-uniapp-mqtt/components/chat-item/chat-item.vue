@@ -1,18 +1,25 @@
 <template>
-	<view class="chat-item" @click="showChatBox()">
+	<view class="chat-item" :class="active?'active':''">
+		<!--rich-text中的表情包会屏蔽事件，所以这里用一个遮罩层捕获点击事件 -->
+		<view class="mask" @tap="showChatBox()"></view>
 		<view class="left">
 			<head-image :url="chat.headImage" :name="chat.showName" :size="90"></head-image>
-			<view v-if="chat.unreadCount>0" class="unread-text">{{chat.unreadCount}}</view>
 		</view>
 		<view class="chat-right">
 			<view class="chat-name">
-				<view class="chat-name-text">{{chat.showName}}</view>
+				<view class="chat-tag" v-if="chat.type=='GROUP'">
+					<uni-tag disabled text="群" size="mini" type="primary"></uni-tag>
+				</view>
+				<view class="chat-name-text">
+					{{chat.showName}}
+				</view>
 				<view class="chat-time">{{$date.toTimeText(chat.lastSendTime,true)}}</view>
 			</view>
 			<view class="chat-content">
 				<view class="chat-at-text">{{atText}}</view>
-				<view class="chat-send-name" v-show="chat.sendNickName">{{chat.sendNickName+':&nbsp;'}}</view>
+				<view class="chat-send-name" v-if="isShowSendName">{{chat.sendNickName+':&nbsp;'}}</view>
 				<rich-text class="chat-content-text" :nodes="$emo.transform(chat.lastContent)"></rich-text>
+				<uni-badge v-if="chat.unreadCount>0" size="small" :max-num="99" :text="chat.unreadCount" />
 			</view>
 		</view>
 	</view>
@@ -30,9 +37,14 @@
 			},
 			index: {
 				type: Number
+			},
+			active: {
+				type: Boolean,
+				default: false
 			}
 		},
 		methods: {
+			
 			showChatBox() {
 				uni.navigateTo({
 					url: "/pages/chat/chat-box?chatIdx=" + this.index
@@ -40,6 +52,18 @@
 			}
 		},
 		computed: {
+			isShowSendName() {
+				if (!this.chat.sendNickName) {
+					return false;
+				}
+				let size = this.chat.messages.length;
+				if (size == 0) {
+					return false;
+				}
+				// 只有群聊的普通消息需要显示名称
+				let lastMsg = this.chat.messages[size - 1];
+				return this.$msgType.isNormal(lastMsg.type)
+			},
 			atText() {
 				if (this.chat.atMe) {
 					return "[有人@我]"
@@ -58,14 +82,24 @@
 		display: flex;
 		margin-bottom: 2rpx;
 		position: relative;
-		padding: 10rpx;
-		padding-left: 20rpx;
+		padding: 10rpx 20rpx;
 		align-items: center;
 		background-color: white;
 		white-space: nowrap;
 
 		&:hover {
-			background-color: #eeeeee;
+			background-color: #f5f6ff;
+		}
+
+		&.active {
+			background-color: #f5f6ff;
+		}
+
+
+		.mask {
+			position: absolute;
+			width: 100%;
+			height: 100%;
 		}
 
 		.left {
@@ -76,18 +110,7 @@
 			width: 100rpx;
 			height: 100rpx;
 
-			.unread-text {
-				position: absolute;
-				background-color: red;
-				right: -12rpx;
-				top: -12rpx;
-				color: white;
-				border-radius: 16rpx;
-				padding: 4rpx 12rpx;
-				font-size: 20rpx;
-				text-align: center;
-				white-space: nowrap;
-			}
+
 		}
 
 		.chat-right {
@@ -100,8 +123,14 @@
 
 			.chat-name {
 				display: flex;
-				line-height: 50rpx;
-				height: 50rpx;
+				line-height: 44rpx;
+				height: 44rpx;
+
+				.chat-tag {
+					display: flex;
+					align-items: center;
+					margin-right: 5rpx;
+				}
 
 				.chat-name-text {
 					flex: 1;
@@ -122,7 +151,9 @@
 
 			.chat-content {
 				display: flex;
-				line-height: 44rpx;
+				line-height: 60rpx;
+				height: 60rpx;
+
 				.chat-at-text {
 					color: #c70b0b;
 					font-size: 24rpx;
@@ -137,9 +168,9 @@
 					font-size: 28rpx;
 					white-space: nowrap;
 					overflow: hidden;
-					line-height: 50rpx;
 					text-overflow: ellipsis;
 				}
+
 			}
 		}
 	}

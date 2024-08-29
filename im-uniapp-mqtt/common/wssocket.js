@@ -6,6 +6,7 @@ let connectCallBack = null;
 let isConnect = false; //连接标识 避免重复连接
 let rec = null;
 let isInit = false;
+let lastConnectTime = new Date(); // 最后一次连接时间
 
 let init = () => {
 	// 防止重复初始化
@@ -46,61 +47,63 @@ let init = () => {
 
 	uni.onSocketClose((res) => {
 		console.log('WebSocket连接关闭')
-		isConnect = false; //断开后修改标识
+		isConnect = false;
 		closeCallBack && closeCallBack(res);
 	})
 
 	uni.onSocketError((e) => {
 		console.log(e)
-		isConnect = false; //连接断开修改标识
-		uni.showModal({
-			content: '连接失败，可能是websocket服务不可用，请稍后再试',
-			showCancel: false,
-		})
+		isConnect = false;
+		// APP 应用切出超过一定时间(约1分钟)会触发报错，此处回调给应用进行重连
+		closeCallBack && closeCallBack({code: 1006});
 	})
 };
 
 let connect = (url, token) => {
-	// wsurl = url;
-	// accessToken = token;
-	// if (isConnect) {
-	// 	return;
-	// }
-	// uni.connectSocket({
-	// 	url: wsurl,
-	// 	success: (res) => {
-	// 		console.log("websocket连接成功");
-	// 	},
-	// 	fail: (e) => {
-	// 		console.log(e);
-	// 		console.log("websocket连接失败，10s后重连");
-	// 		setTimeout(() => {
-	// 			connect();
-	// 		}, 10000)
-	// 	}
-	// });
+	wsurl = url;
+	accessToken = token;
+	if (isConnect) {
+		return;
+	}
+	lastConnectTime = new Date();
+	uni.connectSocket({
+		url: wsurl,
+		success: (res) => {
+			console.log("websocket连接成功");
+		},
+		fail: (e) => {
+			console.log(e);
+			console.log("websocket连接失败，10s后重连");
+			setTimeout(() => {
+				connect();
+			}, 10000)
+		}
+	});
 }
 
 //定义重连函数
 let reconnect = (wsurl, accessToken) => {
 	console.log("尝试重新连接");
-	// if (isConnect) {
-	// 	//如果已经连上就不在重连了
-	// 	return;
-	// }
-	// rec && clearTimeout(rec);
-	// rec = setTimeout(function() { // 延迟15秒重连  避免过多次过频繁请求重连
-	// 	connect(wsurl, accessToken);
-	// }, 15000);
+	if (isConnect) {
+		//如果已经连上就不在重连了
+		return;
+	}
+	// 延迟10秒重连  避免过多次过频繁请求重连
+	let timeDiff = new Date().getTime() - lastConnectTime.getTime()
+	let delay = timeDiff < 10000 ? 10000 - timeDiff : 0;
+	rec && clearTimeout(rec);
+	rec = setTimeout(function() {
+		connect(wsurl, accessToken);
+	}, delay);
 };
 
 //设置关闭连接
-let close = () => {
+let close = (code) => {
 	if (!isConnect) {
 		return;
 	}
 	uni.closeSocket({
-		code: 3000,
+		code: code,
 		complete: (res) => {
 			console.log("关闭websocket连接");
 			isConnect = false;

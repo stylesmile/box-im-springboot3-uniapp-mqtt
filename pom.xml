@@ -7,48 +7,43 @@
     <artifactId>box-im</artifactId>
     <groupId>com.bx</groupId>
     <packaging>pom</packaging>
-    <version>2.0.0</version>
+    <version>3.0.0</version>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.1</version>
+    </parent>
 
     <modules>
         <module>im-platform</module>
+        <module>im-mqtt-server</module>
         <module>im-common</module>
         <module>im-client</module>
-<!--        <module>im-api-example</module>-->
-        <module>im-mqtt-server</module>
     </modules>
 
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
-        <maven.compiler.compilerVersion>17</maven.compiler.compilerVersion>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>17</java.version>
-        <mybatisplus-spring-boot-starter.version>3.5.5</mybatisplus-spring-boot-starter.version>
-        <fastjson.version>1.2.40</fastjson.version>
-        <velocity.version>1.7</velocity.version>
-        <ehcache.version>3.3.1</ehcache.version>
-        <swagger.version>2.7.0</swagger.version>
-        <hutool.version>5.8.16</hutool.version>
+        <mybatisplus.version>3.5.7</mybatisplus.version>
+        <fastjson.version>1.2.83</fastjson.version>
+        <knife4j.version>4.5.0</knife4j.version>
+        <hutool.version>5.8.28</hutool.version>
         <druid.version>1.1.22</druid.version>
-        <alipay.version>3.7.110.ALL</alipay.version>
-        <zxing.version>3.4.3</zxing.version>
+        <minio.version>8.5.1</minio.version>
+        <redisson.version>3.21.3</redisson.version>
         <commons-lang3.version>3.8.1</commons-lang3.version>
-        <lombok.version>1.18.30</lombok.version>
-        <mysql.version>5.1.46</mysql.version>
+        <lombok.version>1.18.32</lombok.version>
+        <mybatis.spring.version>3.0.3</mybatis.spring.version>
     </properties>
 
 
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <!-- Import dependency management from Spring Boot -->
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-dependencies</artifactId>
-<!--                <version>2.7.17</version>-->
-                <version>3.2.2</version>
-                <type>pom</type>
-                <scope>import</scope>
+                <groupId>net.dreamlu</groupId>
+                <artifactId>mica-mqtt-client-spring-boot-starter</artifactId>
+                <version>2.3.4</version>
             </dependency>
             <dependency>
                 <groupId>org.projectlombok</groupId>
@@ -58,7 +53,7 @@
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-boot-starter</artifactId>
-                <version>${mybatisplus-spring-boot-starter.version}</version>
+                <version>${mybatisplus.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.commons</groupId>
@@ -76,61 +71,10 @@
                 <version>${druid.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.apache.velocity</groupId>
-                <artifactId>velocity</artifactId>
-                <version>${velocity.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.springfox</groupId>
-                <artifactId>springfox-swagger2</artifactId>
-                <version>${swagger.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.springfox</groupId>
-                <artifactId>springfox-swagger-ui</artifactId>
-                <version>${swagger.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool.version}</version>
             </dependency>
-            <dependency>
-                <groupId>mysql</groupId>
-                <artifactId>mysql-connector-java</artifactId>
-                <version>${mysql.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.poi</groupId>
-                <artifactId>poi-ooxml</artifactId>
-                <version>4.1.2</version>
-            </dependency>
-            <dependency>
-                <groupId>commons-io</groupId>
-                <artifactId>commons-io</artifactId>
-                <version>2.6</version>
-            </dependency>
-            <dependency>
-                <groupId>dom4j</groupId>
-                <artifactId>dom4j</artifactId>
-                <version>1.6.1</version>
-            </dependency>
-            <dependency>
-                <groupId>org.codehaus.jackson</groupId>
-                <artifactId>jackson-mapper-asl</artifactId>
-                <version>1.9.13</version>
-            </dependency>
-            <dependency>
-                <groupId>javax.interceptor</groupId>
-                <artifactId>javax.interceptor-api</artifactId>
-                <version>1.2</version>
-            </dependency>
-            <dependency>
-                <groupId>org.springframework.security</groupId>
-                <artifactId>spring-security-jwt</artifactId>
-                <version>1.0.10.RELEASE</version>
-            </dependency>
-
         </dependencies>
 
     </dependencyManagement>
@@ -140,15 +84,12 @@
         <repository>
             <id>aliyun-maven</id>
             <name>aliyun maven</name>
-            <url>http://maven.aliyun.com/repository/public/</url>
+            <url>http://maven.aliyun.com/nexus/content/groups/public/</url>
             <snapshots>
                 <enabled>false</enabled>
             </snapshots>
         </repository>
-        <!-- maven 官方仓库-->
-        <repository>
-            <id>maven1</id>
-            <url>https://repo1.maven.org/maven2/</url>
-        </repository>
     </repositories>
+
+
 </project>

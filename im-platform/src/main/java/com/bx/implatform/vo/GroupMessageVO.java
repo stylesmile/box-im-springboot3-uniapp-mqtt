@@ -29,6 +29,15 @@ public class GroupMessageVO {
     @Schema(description = "消息内容类型 具体枚举值由应用层定义")
     private Integer type;
 
+    @Schema(description = "是否回执消息")
+    private Boolean receipt;
+
+    @Schema(description = "回执消息是否完成")
+    private Boolean receiptOk;
+
+    @Schema(description = "已读消息数量")
+    private Integer readedCount = 0;
+
     @Schema(description = "@用户列表")
     private List<Long> atUserIds;
 

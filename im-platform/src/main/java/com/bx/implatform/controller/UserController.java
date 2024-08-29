@@ -1,12 +1,12 @@
 package com.bx.implatform.controller;
 
-import com.bx.implatform.common.result.Result;
-import com.bx.implatform.common.result.ResultUtils;
-import com.bx.implatform.common.session.SessionContext;
-import com.bx.implatform.common.session.UserSession;
-import com.bx.implatform.common.util.BeanUtils;
 import com.bx.implatform.entity.User;
-import com.bx.implatform.service.IUserService;
+import com.bx.implatform.result.Result;
+import com.bx.implatform.result.ResultUtils;
+import com.bx.implatform.service.UserService;
+import com.bx.implatform.session.SessionContext;
+import com.bx.implatform.session.UserSession;
+import com.bx.implatform.util.BeanUtils;
 import com.bx.implatform.vo.OnlineTerminalVO;
 import com.bx.implatform.vo.UserVO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,13 +18,13 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Tag(name = "用户")
+@Tag(name = "用户相关")
 @RestController
 @RequestMapping("/user")
 @RequiredArgsConstructor
 public class UserController {
 
-    private final IUserService userService;
+    private final UserService userService;
 
     @GetMapping("/terminal/online")
     @Operation(summary = "判断用户哪个终端在线", description = "返回在线的用户id的终端集合")
@@ -58,7 +58,7 @@ public class UserController {
 
     @GetMapping("/findByName")
     @Operation(summary = "查找用户", description = "根据用户名或昵称查找用户")
-    public Result<List<UserVO>> findByName(@RequestParam("name") String name) {
+    public Result<List<UserVO>> findByName(@RequestParam String name) {
         return ResultUtils.success(userService.findUserByName(name));
     }
 }

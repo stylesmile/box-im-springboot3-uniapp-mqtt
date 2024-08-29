@@ -1,13 +1,13 @@
 <template>
-	<view v-if="$store.state.userStore.userInfo.type == 1" class="page group-info">
-		<view class="group-members">
+	<view v-if="userStore.userInfo.type == 1" class="page group-info">
+		<view v-if="!group.quit"  class="group-members">
 			<view class="member-items">
 				<view v-for="(member,idx) in  groupMembers" :key="idx">
 					<view class="member-item" v-if="idx<9">
-						<head-image :id="member.userId" :name="member.aliasName" :url="member.headImage" 
+						<head-image :id="member.userId" :name="member.showNickName" :url="member.headImage" 
 						:size="100" :online="member.online" ></head-image>
 						<view class="member-name">
-							<text>{{member.aliasName}}</text>
+							<text>{{member.showNickName}}</text>
 						</view>
 					</view>
 				</view>
@@ -29,22 +29,22 @@
 				</template>
 			</uni-section>
 
-			<uni-section title="群聊备注:" titleFontSize="14px">
+			<uni-section title="群名备注:" titleFontSize="14px">
 				<template v-slot:right>
-					<text class="detail-text"> {{group.remark}}</text>
+					<text class="detail-text"> {{group.remarkGroupName}}</text>
 				</template>
 			</uni-section>
 			<uni-section title="我在本群的昵称:" titleFontSize="14px">
 				<template v-slot:right>
-					<text class="detail-text"> {{group.aliasName}}</text>
+					<text class="detail-text"> {{group.showNickName}}</text>
 				</template>
 			</uni-section>
 			<uni-section title="群公告:" titleFontSize="14px">
 				<uni-notice-bar :text="group.notice" />
 			</uni-section>
-			<view class="group-edit" @click="onEditGroup()">修改群聊资料 > </view>
+			<view v-if="!group.quit"  class="group-edit" @click="onEditGroup()">修改群聊资料 > </view>
 		</view>
-		<view class="btn-group">
+		<view v-if="!group.quit"  class="btn-group">
 			<button class="btn" type="primary" @click="onSendMessage()">发消息</button>
 			<button class="btn" v-show="!isOwner" type="warn" @click="onQuitGroup()">退出群聊</button>
 			<button class="btn" v-show="isOwner" type="warn" @click="onDissolveGroup()">解散群聊</button>
@@ -53,9 +53,6 @@
 </template>
 
 <script>
-import {CONSTANT_BOX_TARGET_GROUP} from "../../common/constant";
-import store from '../../store';
-
 	export default {
 		data() {
 			return {
@@ -84,13 +81,14 @@ import store from '../../store';
 			onSendMessage() {
 				let chat = {
 					type: 'GROUP',
-					targetId: CONSTANT_BOX_TARGET_GROUP + this.group.id,
-					showName: this.group.remark,
+					targetId: this.group.id,
+					showName: this.group.showGroupName,
 					headImage: this.group.headImage,
 				};
-				store.commit("openChat", chat);
+				this.chatStore.openChat(chat);
+				let chatIdx = this.chatStore.findChatIdx(chat);
 				uni.navigateTo({
-					url: "/pages/chat/chat-box?chatIdx=0"
+					url: "/pages/chat/chat-box?chatIdx=" + chatIdx
 				})
 			},
 			onQuitGroup() {
@@ -113,8 +111,8 @@ import store from '../../store';
 										uni.switchTab({
 											url:"/pages/group/group"
 										});
-										store.commit("removeGroup", this.groupId);
-										store.commit("removeGroupChat", this.groupId);
+										this.groupStore.removeGroup(this.groupId);
+										this.chatStore.removeGroupChat(this.groupId);
 									},100)
 								}
 							})
@@ -123,7 +121,6 @@ import store from '../../store';
 				});
 			},
 			onDissolveGroup() {
-				console.log(this.group.name)
 				uni.showModal({
 					title: '确认解散?',
 					content: `确认要解散群聊'${this.group.name}'吗?`,
@@ -143,8 +140,8 @@ import store from '../../store';
 										uni.switchTab({
 											url:"/pages/group/group"
 										});
-										store.commit("removeGroup", this.groupId);
-										store.commit("removeGroupChat", this.groupId);
+										this.groupStore.removeGroup(this.groupId);
+										this.chatStore.removeGroupChat(this.groupId);
 									},100)	
 								}
 							})
@@ -154,19 +151,15 @@ import store from '../../store';
 
 			},
 			loadGroupInfo() {
-        let groupId = this.groupId;
-        if(typeof groupId === "string") {
-          groupId = groupId.replace(CONSTANT_BOX_TARGET_GROUP, "");
-        }
-        this.$http({
-					url: `/group/find/${groupId}`,
+				this.$http({
+					url: `/group/find/${this.groupId}`,
 					method: 'GET'
 				}).then((group) => {
 					this.group = group;
 					// 更新聊天页面的群聊信息
-					store.commit("updateChatFromGroup", group);
+					this.chatStore.updateChatFromGroup(group);
 					// 更新聊天列表的群聊信息
-					store.commit("updateGroup", group);
+					this.groupStore.updateGroup(group);
 
 				});
 			},
@@ -183,10 +176,10 @@ import store from '../../store';
 		computed: {
 			ownerName() {
 				let member = this.groupMembers.find((m) => m.userId == this.group.ownerId);
-				return member && member.aliasName;
+				return member && member.showNickName;
 			},
 			isOwner() {
-				return this.group.ownerId == store.state.userStore.userInfo.id;
+				return this.group.ownerId == this.userStore.userInfo.id;
 			}
 		},
 		onLoad(options) {

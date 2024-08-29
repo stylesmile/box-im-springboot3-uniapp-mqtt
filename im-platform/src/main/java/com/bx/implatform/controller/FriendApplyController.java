@@ -1,9 +1,9 @@
 package com.bx.implatform.controller;
 
-import com.bx.implatform.common.result.Result;
-import com.bx.implatform.common.result.ResultUtils;
 import com.bx.implatform.dto.friend.AddFriendApplyDTO;
 import com.bx.implatform.dto.friend.AddFriendDTO;
+import com.bx.implatform.result.Result;
+import com.bx.implatform.result.ResultUtils;
 import com.bx.implatform.service.IFriendApplyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

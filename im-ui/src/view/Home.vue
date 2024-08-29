@@ -165,6 +165,7 @@
 				})
 			},
 			handlePrivateMessage(msg) {
+        debugger;
 				// 标记这条消息是不是自己发的
 				msg.selfSend = msg.sendId == this.$store.state.userStore.userInfo.id;
 				// 好友id
@@ -190,6 +191,7 @@
 				})
 			},
 			insertPrivateMessage(friend, msg) {
+        debugger;
 				// webrtc 信令
 				if (msg.type >= this.$enums.MESSAGE_TYPE.RTC_CALL &&
 					msg.type <= this.$enums.MESSAGE_TYPE.RTC_CANDIDATE) {

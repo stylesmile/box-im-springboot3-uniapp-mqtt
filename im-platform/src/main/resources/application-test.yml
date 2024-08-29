@@ -1,49 +1,20 @@
-#这是配置服务的端口
-server:
-  port: 8888
-#配置项目的数据源
 spring:
-  application:
-    name: im-platform
-  mvc:
-    pathmatch:
-      matching-strategy: ant_path_matcher
   datasource:
-    #    driver-class-name: com.mysql.jdbc.Driver
-    #    url: jdbc:mysql://localhost:3306/springboot3-im?useSSL=false&useUnicode=true&characterEncoding=utf-8&allowPublicKeyRetrieval=true
-    #    username: root
-    #    password: 12345678
-    driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5431/springboot3-im?useSSL=false&useUnicode=true&characterEncoding=utf-8&allowPublicKeyRetrieval=true
-    username: postgres
-    password: db12345678
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/im_platform?useSSL=false&useUnicode=true&characterEncoding=utf-8&allowPublicKeyRetrieval=true
+    username: root
+    password: naQRLdDPbGv2j7PX_
   data:
     redis:
-      host: 127.0.0.1
-      port: 6371
-      database: 4
-      password: 123456
+      host: localhost
+      port: 6379
+      password: PmEpfRjpBnTN6CgW
 
-  servlet:
-    multipart:
-      max-file-size: 50MB
-      max-request-size: 50MB
-
-mybatis-plus:
-  configuration:
-    # 是否开启自动驼峰命名规则（camel case）映射，即从经典数据库列名 A_COLUMN（下划线命名） 到经典 Java 属性名 aColumn（驼峰命名） 的类似映射
-    map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
-    # mapper
-  mapper-locations:
-    # *.xml的具体路径
-    - classpath*:mapper/*.xml
 minio:
-  #  endpoint: http://8.148.11.20:9001 #内网地址
-  endpoint: http://8.148.11.20:9000 #内网地址
-  public: http://8.148.11.20:9000  #外网访问地址
-  accessKey: minioadmin
-  secretKey: minioadmin
+  endpoint: http://127.0.0.1:9001 #内网地址
+  public: https://www.boxim.online/file  #外网访问地址
+  accessKey: admin
+  secretKey: 3fBSt6AkgFuD77D6
   bucketName: box-im
   imagePath: image
   filePath: file
@@ -51,48 +22,10 @@ minio:
 
 webrtc:
   max-channel: 9 # 多人通话最大通道数量，最大不能超过16,建议值:4,9,16
-  iceServers:
-    - urls: stun:stun.l.google.com:19302
-
-jwt:
-  accessToken:
-    expireIn: 1800 #半个小时
-    secret: MIIBIjANBgkq
-  refreshToken:
-    expireIn: 604800 #7天
-    secret: IKDiqVmn0VFU
-
-# mqtt-client 配置
-mqtt:
-  client:
-    enabled: true               # 是否开启客户端，默认：true
-    ip: 127.0.0.1               # 连接的服务端 ip ，默认：127.0.0.1
-    port: 1883                  # 端口：默认：1883
-    name: Mica-Mqtt-Client      # 名称，默认：Mica-Mqtt-Client
-    clientId: ${random.uuid}         # 客户端Id（非常重要，一般为设备 sn，不可重复）
-    user-name: mica             # 认证的用户名
-    password: 123456            # 认证的密码
-    timeout: 5                  # 超时时间，单位：秒，默认：5秒
-    reconnect: true             # 是否重连，默认：true
-    re-interval: 5000           # 重连时间，默认 5000 毫秒
-    version: mqtt_5             # mqtt 协议版本，可选 MQTT_3_1、mqtt_3_1_1、mqtt_5，默认：mqtt_3_1_1
-    read-buffer-size: 8KB       # 接收数据的 buffer size，默认：8k
-    max-bytes-in-message: 10MB  # 消息解析最大 bytes 长度，默认：10M
-    buffer-allocator: heap      # 堆内存和堆外内存，默认：堆内存
-    keep-alive-secs: 60         # keep-alive 时间，单位：秒
-    clean-session: true         # mqtt clean session，默认：true
-    will-message:
-      topic: /test/offline
-      message: down
-    ssl:
-      enabled: false            # 是否开启 ssl 认证，2.1.0 开始支持双向认证
-      keystore-path:            # 可选参数：ssl 双向认证 keystore 目录，支持 classpath:/ 路径。
-      keystore-pass:            # 可选参数：ssl 双向认证 keystore 密码
-      truststore-path:          # 可选参数：ssl 双向认证 truststore 目录，支持 classpath:/ 路径。
-      truststore-pass:          # 可选参数：ssl 双向认证 truststore 密码
-
-logging:
-  level:
-    com.baomidou: debug # MyBatis Plus 包下的日志级别
-    # 也可以指定具体的 Mapper 接口所在的包名，例如：
-    # your.package.name.mapper: debu
+  iceServers:   #coturn配置
+    - urls: stun:www.boxim.online:3478
+      username: admin
+      credential: UrHHKNvE7nFvBTMV
+    - urls: turn:www.boxim.online:3478
+      username: admin
+      credential: UrHHKNvE7nFvBTMV
