@@ -82,6 +82,12 @@
 				});
 
 				this.$store.dispatch("load").then(() => {
+          // debugger;
+          // mqtt初始化
+          // mqtt初始化
+          // this.$mqttApi.mqttConnect();
+          // this.pullPrivateOfflineMessage(this.$store.state.chatStore.privateMsgMaxId);
+          // this.pullGroupOfflineMessage(this.$store.state.chatStore.groupMsgMaxId);
 					// ws初始化
 					this.$wsApi.connect(process.env.VUE_APP_WS_URL, sessionStorage.getItem("accessToken"));
 					this.$wsApi.onConnect(() => {
