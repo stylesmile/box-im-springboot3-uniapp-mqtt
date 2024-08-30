@@ -4,6 +4,7 @@
 [![star](https://gitee.com/stylesmile/box-im-springboot3)](https://gitee.com/bluexsx/box-im) 
 [![star](https://img.shields.io/github/stars/bluexsx/box-im.svg?style=flat&logo=GitHub)](https://github.com/stylesmile/box-im-springboot3) 
 <a href="#加入交流群"><img src="https://img.shields.io/badge/QQ交流群-green.svg?style=plasticr"></a>
+全网第一个后端基于springboot3 mqtt，前端基于uniapp的 开源聊天软件。一个仿微信的聊天软件，支持私聊、群聊、离线消息、发送图片、文件、语音、emoji表情、视频聊天等功能。
 
 1. springboot-IM是一个仿微信实现的网页版聊天软件，目前完全开源。
 2. 支持私聊、群聊、离线消息、发送语音、图片、文件、emoji表情等功能
