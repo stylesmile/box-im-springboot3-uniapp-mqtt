@@ -54,9 +54,13 @@
 							icon: 'none'
 						})
 					}
-					// 加载离线消息
-					this.pullPrivateOfflineMessage(this.chatStore.privateMsgMaxId);
-					this.pullGroupOfflineMessage(this.chatStore.groupMsgMaxId);
+          // 加载离线消息
+          let time = setInterval(()=>{
+            this.pullPrivateOfflineMessage(this.chatStore.privateMsgMaxId);
+          },10000) ;
+          let time2 = setInterval(()=>{
+            this.pullGroupOfflineMessage(this.chatStore.groupMsgMaxId);
+          },20000)
 				});
 				wsApi.onMessage((cmd, msgInfo) => {
 					if (cmd == 2) {
