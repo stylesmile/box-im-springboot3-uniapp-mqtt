@@ -1,4 +1,5 @@
 import http from '../api/httpRequest.js'
+import {setGroupIds, setUserId} from "@/api/wsmqtt";
 
 export default {
 
@@ -47,6 +48,8 @@ export default {
 					method: 'GET'
 				}).then((groups) => {
 					context.commit("setGroups", groups);
+					setGroupIds(groups)
+
 					resolve();
 				}).catch((res) => {
 					reject(res);

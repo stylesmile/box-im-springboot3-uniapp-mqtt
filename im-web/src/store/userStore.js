@@ -1,5 +1,6 @@
 import http from '../api/httpRequest.js'
 import {RTC_STATE} from "../api/enums.js"
+import {setUserId} from "@/api/wsmqtt";
 export default {
 	
 	state: {
@@ -40,6 +41,7 @@ export default {
 					method: 'GET'
 				}).then((userInfo) => {
 					context.commit("setUserInfo",userInfo);
+					setUserId(userInfo.id)
 					resolve();
 				}).catch((res)=>{
 					reject(res);

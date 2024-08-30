@@ -5,8 +5,8 @@ import ElementUI from 'element-ui';
 import 'element-ui/lib/theme-chalk/index.css';
 import './assets/iconfont/iconfont.css';
 import httpRequest from './api/httpRequest';
-import * as socketApi from './api/wssocket';
-import connectMqtt from './api/mqtt';
+// import * as socketApi from './api/wssocket';
+import * as mqttApi from './api/wsmqtt.js';
 import * as messageType from './api/messageType';
 import emotion from './api/emotion.js';
 import element from './api/element.js';
@@ -17,8 +17,8 @@ import './utils/directive/dialogDrag';
 
 Vue.use(ElementUI);
 // 挂载全局
-Vue.prototype.$wsApi = socketApi;
-// Vue.prototype.$mqttApi = mqttApi;
+// Vue.prototype.$wsApi = socketApi;
+Vue.prototype.$mqttApi = mqttApi;
 Vue.prototype.$msgType = messageType;
 Vue.prototype.$date = date;
 Vue.prototype.$http = httpRequest // http请求方法

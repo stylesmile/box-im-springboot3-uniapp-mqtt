@@ -53,6 +53,8 @@
 	import RtcPrivateVideo from '../components/rtc/RtcPrivateVideo.vue';
 	import RtcPrivateAcceptor from '../components/rtc/RtcPrivateAcceptor.vue';
 	import RtcGroupVideo from '../components/rtc/RtcGroupVideo.vue';
+  import {connectMqtt, initMqtt} from "@/api/wsmqtt";
+  // import {initMqtt} from "../api/mqttApi";
 
 	export default {
 		components: {
@@ -72,6 +74,7 @@
 		},
 		methods: {
 			init() {
+        debugger;
 				this.$eventBus.$on('openPrivateVideo', (rctInfo) => {
 					// 进入单人视频通话
 					this.$refs.rtcPrivateVideo.open(rctInfo);
@@ -80,6 +83,10 @@
 					// 进入多人视频通话
 					this.$refs.rtcGroupVideo.open(rctInfo);
 				});
+        debugger;
+        // initMqtt()
+        // this.$mqttApi.initMqtt();
+        // this.$mqttApi.initMqttMessage();
 
 				this.$store.dispatch("load").then(() => {
           // debugger;
@@ -88,45 +95,71 @@
           // this.$mqttApi.mqttConnect();
           // this.pullPrivateOfflineMessage(this.$store.state.chatStore.privateMsgMaxId);
           // this.pullGroupOfflineMessage(this.$store.state.chatStore.groupMsgMaxId);
-					// ws初始化
-					this.$wsApi.connect(process.env.VUE_APP_WS_URL, sessionStorage.getItem("accessToken"));
-					this.$wsApi.onConnect(() => {
-						// 加载离线消息
-						this.pullPrivateOfflineMessage(this.$store.state.chatStore.privateMsgMaxId);
-						this.pullGroupOfflineMessage(this.$store.state.chatStore.groupMsgMaxId);
-					});
-					this.$wsApi.onMessage((cmd, msgInfo) => {
-						if (cmd == 2) {
-							// 关闭ws
-							this.$wsApi.close(3000)
-							// 异地登录，强制下线
-							this.$alert("您已在其他地方登陆，将被强制下线", "强制下线通知", {
-								confirmButtonText: '确定',
-								callback: action => {
-									location.href = "/";
-								}
-							});
+          debugger;
+          this.$mqttApi.initMqtt();
+          // initMqtt()
+          this.$mqttApi.onMessage((cmd, msgInfo) => {
+          	if (cmd == 2) {
+          		// 关闭ws
+          		// this.$wsApi.close(3000)
+          		// 异地登录，强制下线
+          		this.$alert("您已在其他地方登陆，将被强制下线", "强制下线通知", {
+          			confirmButtonText: '确定',
+          			callback: action => {
+          				location.href = "/";
+          			}
+          		});
+          	} else if (cmd == 3) {
+          		// 插入私聊消息
+          		this.handlePrivateMessage(msgInfo);
+          	} else if (cmd == 4) {
+          		// 插入群聊消息
+          		this.handleGroupMessage(msgInfo);
+          	} else if (cmd == 5){
+          		// 处理系统消息
+          		this.handleSystemMessage(msgInfo);
+          	}
+          });
 
-						} else if (cmd == 3) {
-							// 插入私聊消息
-							this.handlePrivateMessage(msgInfo);
-						} else if (cmd == 4) {
-							// 插入群聊消息
-							this.handleGroupMessage(msgInfo);
-						} else if (cmd == 5){
-							// 处理系统消息
-							this.handleSystemMessage(msgInfo);
-						}
-					});
-					this.$wsApi.onClose((e) => {
-						console.log(e);
-						if (e.code != 3000) {
-							// 断线重连
-							this.$message.error("连接断开，正在尝试重新连接...");
-							this.$wsApi.reconnect(process.env.VUE_APP_WS_URL, sessionStorage.getItem(
-								"accessToken"));
-						}
-					});
+					// ws初始化
+					// this.$wsApi.connect(process.env.VUE_APP_WS_URL, sessionStorage.getItem("accessToken"));
+					// this.$wsApi.onConnect(() => {
+					// 	// 加载离线消息
+					// 	this.pullPrivateOfflineMessage(this.$store.state.chatStore.privateMsgMaxId);
+					// 	this.pullGroupOfflineMessage(this.$store.state.chatStore.groupMsgMaxId);
+					// });
+					// this.$wsApi.onMessage((cmd, msgInfo) => {
+					// 	if (cmd == 2) {
+					// 		// 关闭ws
+					// 		this.$wsApi.close(3000)
+					// 		// 异地登录，强制下线
+					// 		this.$alert("您已在其他地方登陆，将被强制下线", "强制下线通知", {
+					// 			confirmButtonText: '确定',
+					// 			callback: action => {
+					// 				location.href = "/";
+					// 			}
+					// 		});
+          //
+					// 	} else if (cmd == 3) {
+					// 		// 插入私聊消息
+					// 		this.handlePrivateMessage(msgInfo);
+					// 	} else if (cmd == 4) {
+					// 		// 插入群聊消息
+					// 		this.handleGroupMessage(msgInfo);
+					// 	} else if (cmd == 5){
+					// 		// 处理系统消息
+					// 		this.handleSystemMessage(msgInfo);
+					// 	}
+					// });
+					// this.$wsApi.onClose((e) => {
+					// 	console.log(e);
+					// 	if (e.code != 3000) {
+					// 		// 断线重连
+					// 		this.$message.error("连接断开，正在尝试重新连接...");
+					// 		this.$wsApi.reconnect(process.env.VUE_APP_WS_URL, sessionStorage.getItem(
+					// 			"accessToken"));
+					// 	}
+					// });
 				}).catch((e) => {
 					console.log("初始化失败", e);
 				})
@@ -276,6 +309,7 @@
 				}
 			},
 			onExit() {
+        debugger;
 				this.$wsApi.close(3000);
 				sessionStorage.removeItem("accessToken");
 				location.href = "/";
@@ -359,6 +393,8 @@
 			}
 		},
 		mounted() {
+      console.log("home mounted")
+      debugger;
 			this.init();
 		},
 		unmounted() {
