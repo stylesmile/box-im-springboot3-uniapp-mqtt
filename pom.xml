@@ -89,6 +89,16 @@
                 <enabled>false</enabled>
             </snapshots>
         </repository>
+        <repository>
+            <id>tenxcloud</id>
+            <name>tenxcloud maven</name>
+            <url>https://mirrors.cloud.tencent.com/nexus/repository/maven-public/</url>
+        </repository>
+        <!-- maven 官方仓库-->
+        <repository>
+            <id>maven1</id>
+            <url>https://repo1.maven.org/maven2/</url>
+        </repository>
     </repositories>
 
 
