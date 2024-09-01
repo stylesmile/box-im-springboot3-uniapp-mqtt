@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import http from '../common/request'
-import {setUserId} from "../common/mqtt";
+import {setUserId} from "../common/wsmqtt.js";
 
 export default defineStore('userStore', {
 	state: () => {
