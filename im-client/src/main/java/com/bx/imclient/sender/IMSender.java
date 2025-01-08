@@ -1,7 +1,6 @@
 package com.bx.imclient.sender;
 
 import cn.hutool.core.collection.CollUtil;
-import com.alibaba.fastjson.JSON;
 import com.bx.imclient.listener.MessageListenerMulticaster;
 import com.bx.imcommon.contant.IMRedisKey;
 import com.bx.imcommon.enums.IMCmdType;
@@ -10,7 +9,6 @@ import com.bx.imcommon.enums.IMSendCode;
 import com.bx.imcommon.enums.IMTerminalType;
 import com.bx.imcommon.model.*;
 import com.bx.imcommon.mq.RedisMQTemplate;
-import com.bx.implatform.vo.GroupMessageVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,48 +27,15 @@ public class IMSender {
     private String appName;
 
     private final MessageListenerMulticaster listenerMulticaster;
-    private final MqttClientService mqttClientService;
 
-    public <T> void sendPrivateMessage(IMPrivateMessage<T> message) {
-        IMSendInfo<Object> sendInfo = new IMSendInfo<>();
-        sendInfo.setCmd(IMCmdType.PRIVATE_MESSAGE.code());
-        sendInfo.setData(message.getData());
-        mqttClientService.publishPrivateMessage(message.getRecvId(), JSON.toJSONString(sendInfo));
-    }
 
-    public <T> void sendGroupMessage(IMGroupMessage<T> message) {
-        IMSendInfo<Object> sendInfo = new IMSendInfo<>();
-        sendInfo.setCmd(IMCmdType.GROUP_MESSAGE.code());
-        sendInfo.setData(message.getData());
-        mqttClientService.publishGroupMesssage(((GroupMessageVO)message.getData()).getGroupId(), JSON.toJSONString(sendInfo));
-    }
-
-    public <T> void sendSystemMessage(IMSystemMessage<T> message) {
-        for (Long userId : message.getRecvIds()) {
-            IMSendInfo<Object> sendInfo = new IMSendInfo<>();
-            sendInfo.setCmd(IMCmdType.GROUP_MESSAGE.code());
-            sendInfo.setData(message);
-            mqttClientService.publishPrivateMessage(userId, JSON.toJSONString(sendInfo));
-        }
-    }
-
-    public <T> void sendGroupMessage11(IMGroupMessage<T> message) {
-        for (Long userId : message.getRecvIds()) {
-            if (userId.intValue() != message.getSender().getId()) {
-                IMSendInfo<Object> sendInfo = new IMSendInfo<>();
-                sendInfo.setCmd(IMCmdType.GROUP_MESSAGE.code());
-                sendInfo.setData(message.getData());
-                mqttClientService.publishPrivateMessage(userId, JSON.toJSONString(sendInfo));
-            }
-        }
-    }
-    public <T> void sendSystemMessage2(IMSystemMessage<T> message) {
+    public<T> void sendSystemMessage(IMSystemMessage<T> message){
         // 根据群聊每个成员所连的IM-server，进行分组
         Map<String, IMUserInfo> sendMap = new HashMap<>();
         for (Integer terminal : message.getRecvTerminals()) {
             message.getRecvIds().forEach(id -> {
                 String key = String.join(":", IMRedisKey.IM_USER_SERVER_ID, id.toString(), terminal.toString());
-                sendMap.put(key, new IMUserInfo(id, terminal));
+                sendMap.put(key,new IMUserInfo(id, terminal));
             });
         }
         // 批量拉取
@@ -79,8 +44,8 @@ public class IMSender {
         Map<Integer, List<IMUserInfo>> serverMap = new HashMap<>();
         List<IMUserInfo> offLineUsers = new LinkedList<>();
         int idx = 0;
-        for (Map.Entry<String, IMUserInfo> entry : sendMap.entrySet()) {
-            Integer serverId = (Integer) serverIds.get(idx++);
+        for (Map.Entry<String,IMUserInfo> entry : sendMap.entrySet()) {
+            Integer serverId = (Integer)serverIds.get(idx++);
             if (!Objects.isNull(serverId)) {
                 List<IMUserInfo> list = serverMap.computeIfAbsent(serverId, o -> new LinkedList<>());
                 list.add(entry.getValue());
@@ -102,7 +67,7 @@ public class IMSender {
             redisMQTemplate.opsForList().rightPush(key, recvInfo);
         }
         // 对离线用户回复消息状态
-        if (message.getSendResult() && !offLineUsers.isEmpty()) {
+        if(message.getSendResult() && !offLineUsers.isEmpty()){
             List<IMSendResult> results = new LinkedList<>();
             for (IMUserInfo offLineUser : offLineUsers) {
                 IMSendResult result = new IMSendResult();
@@ -116,13 +81,13 @@ public class IMSender {
     }
 
 
-    public <T> void sendPrivateMessage1(IMPrivateMessage<T> message) {
+    public<T> void sendPrivateMessage(IMPrivateMessage<T> message) {
         List<IMSendResult> results = new LinkedList<>();
-        if (!Objects.isNull(message.getRecvId())) {
+        if(!Objects.isNull(message.getRecvId())){
             for (Integer terminal : message.getRecvTerminals()) {
                 // 获取对方连接的channelId
                 String key = String.join(":", IMRedisKey.IM_USER_SERVER_ID, message.getRecvId().toString(), terminal.toString());
-                Integer serverId = (Integer) redisMQTemplate.opsForValue().get(key);
+                Integer serverId = (Integer)redisMQTemplate.opsForValue().get(key);
                 // 如果对方在线，将数据存储至redis，等待拉取推送
                 if (serverId != null) {
                     String sendKey = String.join(":", IMRedisKey.IM_MESSAGE_PRIVATE_QUEUE, serverId.toString());
@@ -146,14 +111,14 @@ public class IMSender {
         }
 
         // 推送给自己的其他终端
-        if (message.getSendToSelf()) {
+        if(message.getSendToSelf()){
             for (Integer terminal : IMTerminalType.codes()) {
                 if (message.getSender().getTerminal().equals(terminal)) {
                     continue;
                 }
                 // 获取终端连接的channelId
                 String key = String.join(":", IMRedisKey.IM_USER_SERVER_ID, message.getSender().getId().toString(), terminal.toString());
-                Integer serverId = (Integer) redisMQTemplate.opsForValue().get(key);
+                Integer serverId = (Integer)redisMQTemplate.opsForValue().get(key);
                 // 如果终端在线，将数据存储至redis，等待拉取推送
                 if (serverId != null) {
                     String sendKey = String.join(":", IMRedisKey.IM_MESSAGE_PRIVATE_QUEUE, serverId.toString());
@@ -169,19 +134,19 @@ public class IMSender {
             }
         }
         // 对离线用户回复消息状态
-        if (message.getSendResult() && !results.isEmpty()) {
+        if(message.getSendResult() && !results.isEmpty()){
             listenerMulticaster.multicast(IMListenerType.PRIVATE_MESSAGE, results);
         }
 
     }
 
-    public <T> void sendGroupMessage2(IMGroupMessage<T> message) {
+    public<T> void sendGroupMessage(IMGroupMessage<T> message) {
         // 根据群聊每个成员所连的IM-server，进行分组
         Map<String, IMUserInfo> sendMap = new HashMap<>();
         for (Integer terminal : message.getRecvTerminals()) {
             message.getRecvIds().forEach(id -> {
                 String key = String.join(":", IMRedisKey.IM_USER_SERVER_ID, id.toString(), terminal.toString());
-                sendMap.put(key, new IMUserInfo(id, terminal));
+                sendMap.put(key,new IMUserInfo(id, terminal));
             });
         }
         // 批量拉取
@@ -190,8 +155,8 @@ public class IMSender {
         Map<Integer, List<IMUserInfo>> serverMap = new HashMap<>();
         List<IMUserInfo> offLineUsers = new LinkedList<>();
         int idx = 0;
-        for (Map.Entry<String, IMUserInfo> entry : sendMap.entrySet()) {
-            Integer serverId = (Integer) serverIds.get(idx++);
+        for (Map.Entry<String,IMUserInfo> entry : sendMap.entrySet()) {
+            Integer serverId = (Integer)serverIds.get(idx++);
             if (!Objects.isNull(serverId)) {
                 List<IMUserInfo> list = serverMap.computeIfAbsent(serverId, o -> new LinkedList<>());
                 list.add(entry.getValue());
@@ -222,7 +187,7 @@ public class IMSender {
                 }
                 // 获取终端连接的channelId
                 String key = String.join(":", IMRedisKey.IM_USER_SERVER_ID, message.getSender().getId().toString(), terminal.toString());
-                Integer serverId = (Integer) redisMQTemplate.opsForValue().get(key);
+                Integer serverId = (Integer)redisMQTemplate.opsForValue().get(key);
                 // 如果终端在线，将数据存储至redis，等待拉取推送
                 if (!Objects.isNull(serverId)) {
                     IMRecvInfo recvInfo = new IMRecvInfo();
@@ -238,7 +203,7 @@ public class IMSender {
             }
         }
         // 对离线用户回复消息状态
-        if (message.getSendResult() && !offLineUsers.isEmpty()) {
+        if(message.getSendResult() && !offLineUsers.isEmpty()){
             List<IMSendResult> results = new LinkedList<>();
             for (IMUserInfo offLineUser : offLineUsers) {
                 IMSendResult result = new IMSendResult();
@@ -253,25 +218,25 @@ public class IMSender {
 
     }
 
-    public Map<Long, List<IMTerminalType>> getOnlineTerminal(List<Long> userIds) {
-        if (CollUtil.isEmpty(userIds)) {
+    public Map<Long,List<IMTerminalType>> getOnlineTerminal(List<Long> userIds){
+        if(CollUtil.isEmpty(userIds)){
             return Collections.emptyMap();
         }
         // 把所有用户的key都存起来
-        Map<String, IMUserInfo> userMap = new HashMap<>();
-        for (Long id : userIds) {
+        Map<String,IMUserInfo> userMap = new HashMap<>();
+        for(Long id:userIds){
             for (Integer terminal : IMTerminalType.codes()) {
                 String key = String.join(":", IMRedisKey.IM_USER_SERVER_ID, id.toString(), terminal.toString());
-                userMap.put(key, new IMUserInfo(id, terminal));
+                userMap.put(key,new IMUserInfo(id,terminal));
             }
         }
         // 批量拉取
         List<Object> serverIds = redisMQTemplate.opsForValue().multiGet(userMap.keySet());
         int idx = 0;
-        Map<Long, List<IMTerminalType>> onlineMap = new HashMap<>();
-        for (Map.Entry<String, IMUserInfo> entry : userMap.entrySet()) {
+        Map<Long,List<IMTerminalType>> onlineMap = new HashMap<>();
+        for (Map.Entry<String,IMUserInfo> entry : userMap.entrySet()) {
             // serverid有值表示用户在线
-            if (serverIds.get(idx++) != null) {
+            if(serverIds.get(idx++) != null){
                 IMUserInfo userInfo = entry.getValue();
                 List<IMTerminalType> terminals = onlineMap.computeIfAbsent(userInfo.getId(), o -> new LinkedList<>());
                 terminals.add(IMTerminalType.fromCode(userInfo.getTerminal()));
@@ -286,7 +251,7 @@ public class IMSender {
         return !Objects.requireNonNull(redisMQTemplate.keys(key)).isEmpty();
     }
 
-    public List<Long> getOnlineUser(List<Long> userIds) {
+    public List<Long> getOnlineUser(List<Long> userIds){
         return new LinkedList<>(getOnlineTerminal(userIds).keySet());
     }
 }

@@ -3,18 +3,12 @@ package com.bx.implatform.vo;
 import com.bx.imcommon.serializer.DateToLongSerializer;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
 @Data
 @Schema(description = "私聊消息VO")
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 public class PrivateMessageVO {
 
     @Schema(description = " 消息id")

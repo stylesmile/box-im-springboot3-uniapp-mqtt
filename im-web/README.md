@@ -1,10 +1,5 @@
 # web
-## node 版本
-```
-16
-nvm install 16
-nvm use 16
-```
+
 ## Project setup
 ```
 npm install

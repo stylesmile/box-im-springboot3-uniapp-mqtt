@@ -2,11 +2,11 @@ import Vue from 'vue'
 import App from './App'
 import router from './router'
 import ElementUI from 'element-ui';
-import 'element-ui/lib/theme-chalk/index.css';
+import './assets/style/im.scss';
 import './assets/iconfont/iconfont.css';
+
 import httpRequest from './api/httpRequest';
-// import * as socketApi from './api/wssocket';
-import * as mqttApi from './api/wsmqtt.js';
+import * as socketApi from './api/wssocket';
 import * as messageType from './api/messageType';
 import emotion from './api/emotion.js';
 import element from './api/element.js';
@@ -17,9 +17,8 @@ import './utils/directive/dialogDrag';
 
 Vue.use(ElementUI);
 // 挂载全局
-// Vue.prototype.$wsApi = socketApi;
-Vue.prototype.$mqttApi = mqttApi;
-Vue.prototype.$msgType = messageType;
+Vue.prototype.$wsApi = socketApi;
+Vue.prototype.$msgType = messageType
 Vue.prototype.$date = date;
 Vue.prototype.$http = httpRequest // http请求方法
 Vue.prototype.$emo = emotion; // emo表情
@@ -33,5 +32,6 @@ new Vue({
   // 配置路由
   router,
   store,
-  render: h=>h(App)
+  render: h => h(App)
 })
+

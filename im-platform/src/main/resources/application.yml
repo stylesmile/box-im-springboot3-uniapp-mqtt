@@ -1,14 +1,5 @@
-# 项目相关配置
-platform:
-  # 私聊消息分表策略 ，1000为1000个用户一张表
-  privateMessageTableUserNumber: 1000
-  # 群聊消息分表策略 ，1000为1000个用户一张表
-  groupMessageTableGroupNumber: 1000
-## 上下文路径
 server:
-  servlet:
-    context-path: /api
-  port: 5020
+  port: 8888
 spring:
   profiles:
     active: dev # 环境 dev|test|prod

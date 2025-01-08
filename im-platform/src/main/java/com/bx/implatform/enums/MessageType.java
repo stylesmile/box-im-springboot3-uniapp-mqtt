@@ -27,7 +27,6 @@ public enum MessageType {
     RECEIPT(12, "消息已读回执"),
     TIP_TIME(20,"时间提示"),
     TIP_TEXT(21,"文字提示"),
-
     LOADING(30,"加载中标记"),
     ACT_RT_VOICE(40,"语音通话"),
     ACT_RT_VIDEO(41,"视频通话"),
@@ -54,25 +53,6 @@ public enum MessageType {
     RTC_GROUP_ANSWER(209,"推送answer信息"),
     RTC_GROUP_CANDIDATE(210,"同步candidate"),
     RTC_GROUP_DEVICE(211,"设备操作"),
-
-    /**
-     * 加好友申请
-     */
-    ADD_FRIEND_APPLY(901, "加好友申请"),
-
-    /**
-     * 加群申请
-     */
-    ADD_GROUP_APPLY(902, "加群申请"),
-    /**
-     * 加好友申请回复
-     */
-    ADD_FRIEND_APPLY_REPLY(903, "加好友申请回复"),
-    /**
-     * 加群申请
-     */
-    ADD_GROUP_APPLY_REPLY(904, "加群申请回复"),
-
     ;
 
     private final Integer code;
