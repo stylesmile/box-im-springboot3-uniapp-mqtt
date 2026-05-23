@@ -1,9 +1,9 @@
 // 兼容版录音模块 - UniAppX App端
-import UNI_APP from './env.js';
+import UNI_APP from './env.uts';
 
-let start = () => {
+function start(): Promise<void> {
     return new Promise((resolve, reject) => {
-        const recorderManager = uni.getRecorderManager();
+        const recorderManager: any = uni.getRecorderManager();
         
         recorderManager.start({
             duration: 60000,
@@ -18,55 +18,55 @@ let start = () => {
             resolve();
         });
         
-        recorderManager.onError((err) => {
+        recorderManager.onError((err: any) => {
             console.error('录音错误', err);
             reject(err);
         });
     });
-};
+}
 
-let pause = () => {
-    const recorderManager = uni.getRecorderManager();
+function pause(): void {
+    const recorderManager: any = uni.getRecorderManager();
     recorderManager.pause();
-};
+}
 
-let close = () => {
-    const recorderManager = uni.getRecorderManager();
+function close(): void {
+    const recorderManager: any = uni.getRecorderManager();
     recorderManager.stop();
-};
+}
 
-let upload = () => {
+function upload(): Promise<any> {
     return new Promise((resolve, reject) => {
-        const recorderManager = uni.getRecorderManager();
+        const recorderManager: any = uni.getRecorderManager();
         
-        recorderManager.onStop((res) => {
-            const tempFilePath = res.tempFilePath;
-            const duration = Math.floor(res.duration / 1000);
+        recorderManager.onStop((res: any) => {
+            const tempFilePath: string = res.tempFilePath;
+            const duration: number = Math.floor(res.duration / 1000);
             
             uni.uploadFile({
                 url: UNI_APP.BASE_URL + '/file/upload',
                 header: {
-                    accessToken: uni.getStorageSync("loginInfo")?.accessToken || ''
+                    accessToken: (uni.getStorageSync("loginInfo") as any)?.accessToken || ''
                 },
                 filePath: tempFilePath,
                 name: 'file',
-                success: (res) => {
+                success: (res: any) => {
                     try {
-                        let r = JSON.parse(res.data);
+                        let r: any = JSON.parse(res.data);
                         if (r.code != 200) {
                             reject(r.message);
                         } else {
-                            const data = {
+                            const data: any = {
                                 duration: duration,
                                 url: r.data
                             };
                             resolve(data);
                         }
-                    } catch (e) {
+                    } catch (e: any) {
                         reject(e);
                     }
                 },
-                fail: (e) => {
+                fail: (e: any) => {
                     reject(e);
                 }
             });
@@ -74,7 +74,7 @@ let upload = () => {
         
         recorderManager.stop();
     });
-};
+}
 
 export {
     start,

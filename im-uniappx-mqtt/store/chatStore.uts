@@ -1,0 +1,58 @@
+// 简单的聊天状态管理
+type Message = {
+    id?: number
+    chatType?: string
+    targetId?: number
+    content?: string
+    sendTime?: number
+    // 可根据实际消息结构添加更多字段
+}
+
+type ChatInfo = {
+    id?: number
+    chatType?: string
+    targetId?: number
+    // 可根据实际需求添加更多字段
+}
+
+export var messages: Array<Message> = []
+export var privateMsgMaxId: number = 0
+export var groupMsgMaxId: number = 0
+export var loadingPrivateMsg: boolean = false
+export var loadingGroupMsg: boolean = false
+
+export function setLoadingPrivateMsg(status: boolean): void {
+    loadingPrivateMsg = status
+}
+
+export function setLoadingGroupMsg(status: boolean): void {
+    loadingGroupMsg = status
+}
+
+export function insertMessage(msg: Message): void {
+    messages.push(msg)
+}
+
+export function resetUnreadCount(info: ChatInfo): void {
+    console.log('resetUnreadCount', info)
+}
+
+export function readedMessage(info: ChatInfo): void {
+    console.log('readedMessage', info)
+}
+
+export function updateMessage(info: ChatInfo): void {
+    console.log('updateMessage', info)
+}
+
+export function openChat(info: ChatInfo): void {
+    console.log('openChat', info)
+}
+
+export function loadChat(): Promise<void> {
+    return Promise.resolve()
+}
+
+export function clear(): void {
+    messages = []
+}

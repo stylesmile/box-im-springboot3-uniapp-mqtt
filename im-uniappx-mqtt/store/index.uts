@@ -1,5 +1,5 @@
-import http from '../common/request.js'
-import { mqttConnect, mqttDisconnect, setGroupIds, setUserId } from '../common/mqtt.js'
+import http from '../common/request'
+import { mqttConnect, mqttDisconnect, setGroupIds, setUserId } from '../common/mqtt.uts'
 
 type GlobalData = {
 	launchOptions: OnLaunchOptions | null
@@ -42,7 +42,7 @@ function conversationKey(chatType: string, targetId: any): string {
 }
 
 function trimMessageContent(content: any): string {
-	const text = String(content || "")
+	const text = String(content !== undefined && content !== null ? content : "")
 	if (text == "") {
 		return ""
 	}
@@ -66,9 +66,9 @@ function upsertConversation(item: any): void {
 	const idx = findConversationIndex(item.type, item.targetId)
 	if (idx >= 0) {
 		const oldItem = state.conversations[idx]
-		item.unreadCount = oldItem.unreadCount || 0
-		item.lastMessage = oldItem.lastMessage || ""
-		item.lastMessageTime = oldItem.lastMessageTime || 0
+		item.unreadCount = oldItem.unreadCount !== undefined && oldItem.unreadCount !== null ? oldItem.unreadCount : 0
+		item.lastMessage = oldItem.lastMessage !== undefined && oldItem.lastMessage !== null ? oldItem.lastMessage : ""
+		item.lastMessageTime = oldItem.lastMessageTime !== undefined && oldItem.lastMessageTime !== null ? oldItem.lastMessageTime : 0
 		state.conversations[idx] = item
 	} else {
 		state.conversations.push(item)
@@ -78,13 +78,13 @@ function upsertConversation(item: any): void {
 
 function sortConversations(): void {
 	state.conversations.sort((a: any, b: any): number => {
-		return Number(b.lastMessageTime || 0) - Number(a.lastMessageTime || 0)
+		return Number(b.lastMessageTime !== undefined && b.lastMessageTime !== null ? b.lastMessageTime : 0) - Number(a.lastMessageTime !== undefined && a.lastMessageTime !== null ? a.lastMessageTime : 0)
 	})
 	refreshUnreadBadge()
 }
 
 export function isExpired(loginInfo: any): boolean {
-	if (!loginInfo || !loginInfo.expireTime) {
+	if (loginInfo === undefined || loginInfo === null || loginInfo.expireTime === undefined || loginInfo.expireTime === null) {
 		return true
 	}
 	return Number(loginInfo.expireTime) < new Date().getTime()
@@ -110,7 +110,7 @@ export function resetConversationUnread(chatType: string, targetId: any): void {
 export function refreshUnreadBadge(): void {
 	let unread = 0
 	for (let i = 0; i < state.conversations.length; i++) {
-		unread += Number(state.conversations[i].unreadCount || 0)
+		unread += Number(state.conversations[i].unreadCount !== undefined && state.conversations[i].unreadCount !== null ? state.conversations[i].unreadCount : 0)
 	}
 	if (unread > 0) {
 		uni.setTabBarBadge({
@@ -135,32 +135,32 @@ function rebuildConversations(): void {
 	for (let i = 0; i < state.friendList.length; i++) {
 		const friend = state.friendList[i]
 		const key = conversationKey("PRIVATE", friend.id)
-		const cache = cacheMap[key] || {}
+		const cache = cacheMap[key] !== undefined && cacheMap[key] !== null ? cacheMap[key] : {}
 		nextList.push({
 			key: key,
 			type: "PRIVATE",
 			targetId: friend.id,
-			showName: friend.nickName || friend.userName,
-			avatar: friend.headImage || friend.headImageThumb || "",
-			lastMessage: cache.lastMessage || "",
-			lastMessageTime: cache.lastMessageTime || 0,
-			unreadCount: cache.unreadCount || 0
+			showName: friend.nickName !== undefined && friend.nickName !== null ? friend.nickName : friend.userName,
+			avatar: friend.headImage !== undefined && friend.headImage !== null ? friend.headImage : (friend.headImageThumb !== undefined && friend.headImageThumb !== null ? friend.headImageThumb : ""),
+			lastMessage: cache.lastMessage !== undefined && cache.lastMessage !== null ? cache.lastMessage : ""
+			lastMessageTime: cache.lastMessageTime !== undefined && cache.lastMessageTime !== null ? cache.lastMessageTime : 0,
+			unreadCount: cache.unreadCount !== undefined && cache.unreadCount !== null ? cache.unreadCount : 0
 		})
 	}
 
 	for (let i = 0; i < state.groupList.length; i++) {
 		const group = state.groupList[i]
 		const key = conversationKey("GROUP", group.id)
-		const cache = cacheMap[key] || {}
+		const cache = cacheMap[key] !== undefined && cacheMap[key] !== null ? cacheMap[key] : {}
 		nextList.push({
 			key: key,
 			type: "GROUP",
 			targetId: group.id,
-			showName: group.showGroupName || group.name,
-			avatar: group.headImage || group.headImageThumb || "",
-			lastMessage: cache.lastMessage || "",
-			lastMessageTime: cache.lastMessageTime || 0,
-			unreadCount: cache.unreadCount || 0
+			showName: group.showGroupName !== undefined && group.showGroupName !== null ? group.showGroupName : group.name,
+			avatar: group.headImage !== undefined && group.headImage !== null ? group.headImage : (group.headImageThumb !== undefined && group.headImageThumb !== null ? group.headImageThumb : ""),
+			lastMessage: cache.lastMessage !== undefined && cache.lastMessage !== null ? cache.lastMessage : "",
+			lastMessageTime: cache.lastMessageTime !== undefined && cache.lastMessageTime !== null ? cache.lastMessageTime : 0,
+			unreadCount: cache.unreadCount !== undefined && cache.unreadCount !== null ? cache.unreadCount : 0
 		})
 	}
 	state.conversations = nextList
@@ -265,7 +265,7 @@ export function updateConversationPreview(chatType: string, targetId: any, conte
 	const idx = findConversationIndex(chatType, targetId)
 	if (idx >= 0) {
 		state.conversations[idx].lastMessage = trimMessageContent(content)
-		state.conversations[idx].lastMessageTime = Number(sendTime || new Date().getTime())
+		state.conversations[idx].lastMessageTime = Number(sendTime !== undefined && sendTime !== null ? sendTime : new Date().getTime())
 		sortConversations()
 	}
 }
@@ -282,7 +282,7 @@ export function handleIncomingPrivateMessage(message: any): void {
 	if (state.activeChatKey != conversationKey("PRIVATE", targetId)) {
 		const idx = findConversationIndex("PRIVATE", targetId)
 		if (idx >= 0) {
-			state.conversations[idx].unreadCount = Number(state.conversations[idx].unreadCount || 0) + 1
+			state.conversations[idx].unreadCount = Number(state.conversations[idx].unreadCount !== undefined && state.conversations[idx].unreadCount !== null ? state.conversations[idx].unreadCount : 0) + 1
 			refreshUnreadBadge()
 		}
 	}
@@ -293,7 +293,7 @@ export function handleIncomingGroupMessage(message: any): void {
 	if (state.activeChatKey != conversationKey("GROUP", message.groupId)) {
 		const idx = findConversationIndex("GROUP", message.groupId)
 		if (idx >= 0) {
-			state.conversations[idx].unreadCount = Number(state.conversations[idx].unreadCount || 0) + 1
+			state.conversations[idx].unreadCount = Number(state.conversations[idx].unreadCount !== undefined && state.conversations[idx].unreadCount !== null ? state.conversations[idx].unreadCount : 0) + 1
 			refreshUnreadBadge()
 		}
 	}

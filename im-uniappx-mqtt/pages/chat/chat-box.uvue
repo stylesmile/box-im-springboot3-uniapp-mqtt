@@ -1,7 +1,7 @@
-﻿<script setup lang="uts">
-import http from '../../common/request.js'
-import { MESSAGE_TYPE } from '../../common/enums.js'
-import { isRtcGroup, isRtcPrivate } from '../../common/messageType.js'
+<script setup lang="uts">
+import http from '../../common/request'
+import { MESSAGE_TYPE } from '../../common/enums.uts'
+import { isRtcGroup, isRtcPrivate } from '../../common/messageType.uts'
 import { initAppSession, setActiveChat, clearActiveChat, resetConversationUnread, recordSentMessage } from '../../store/index.uts'
 
 var chatType: string = "PRIVATE"

@@ -1,5 +1,5 @@
 <script setup lang="uts">
-import http from '../../common/request.js'
+import http from '../../common/request'
 import { syncSessionData } from '../../store/index.uts'
 
 var groupId: string = ""

@@ -1,0 +1,32 @@
+// 简单的好友状态管理
+type Friend = {
+    id?: number
+    userName?: string
+    nickName?: string
+    headImage?: string
+    signature?: string
+    // 可根据实际需求添加更多字段
+}
+
+export var friends: Array<Friend> = []
+
+export function findFriend(id: number): Friend | undefined {
+    for (let i = 0; i < friends.length; i++) {
+        if (friends[i].id === id) {
+            return friends[i]
+        }
+    }
+    return undefined
+}
+
+export function addFriend(friend: Friend): void {
+    friends.push(friend)
+}
+
+export function loadFriend(): Promise<void> {
+    return Promise.resolve()
+}
+
+export function clear(): void {
+    friends = []
+}

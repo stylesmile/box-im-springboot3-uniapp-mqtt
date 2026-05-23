@@ -1,5 +1,5 @@
 <script setup lang="uts">
-import http from '../../common/request.js'
+import http from '../../common/request'
 import { exitAppSession } from '../../store/index.uts'
 
 var userInfo: any = {
@@ -58,7 +58,7 @@ function logout(): void {
 }
 
 function getAvatarLetter(): string {
-	const name = userInfo.nickName || userInfo.userName || "IM"
+	const name = (userInfo.nickName !== undefined && userInfo.nickName !== null ? userInfo.nickName : (userInfo.userName !== undefined && userInfo.userName !== null ? userInfo.userName : "IM"))
 	return name.substring(0, 1).toUpperCase()
 }
 </script>
@@ -72,8 +72,8 @@ function getAvatarLetter(): string {
 					<text class="avatar-letter">{{ getAvatarLetter() }}</text>
 				</view>
 			</view>
-			<text class="nickname">{{ userInfo.nickName || userInfo.userName || "未登录" }}</text>
-			<text class="account">@{{ userInfo.userName || "--" }}</text>
+			<text class="nickname">{{ (userInfo.nickName !== undefined && userInfo.nickName !== null ? userInfo.nickName : (userInfo.userName !== undefined && userInfo.userName !== null ? userInfo.userName : "未登录")) }}</text>
+			<text class="account">@{{ (userInfo.userName !== undefined && userInfo.userName !== null ? userInfo.userName : "--") }}</text>
 			<text class="signature" v-if="userInfo.signature">{{ userInfo.signature }}</text>
 			<text class="signature hint" v-else>这个人很懒，什么都没写</text>
 			<view class="edit-profile-btn" @click="editProfile">

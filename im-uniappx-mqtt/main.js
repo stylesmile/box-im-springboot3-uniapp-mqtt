@@ -1,7 +1,7 @@
 import App from './App'
 import request from './common/request';
 import emotion from './common/emotion.js';
-import * as  enums from './common/enums.js';
+import * as  enums from './common/enums.uts';
 import * as date from './common/date';
 import * as socketApi from './common/wssocket';
 import * as messageType from './common/messageType';

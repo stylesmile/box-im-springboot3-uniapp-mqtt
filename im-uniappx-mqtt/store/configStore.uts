@@ -1,0 +1,14 @@
+// 简单的配置状态管理
+type Config = {
+    [key: string]: any
+}
+
+export var config: Config = {}
+
+export function loadConfig(): Promise<void> {
+    return Promise.resolve()
+}
+
+export function clear(): void {
+    config = {}
+}

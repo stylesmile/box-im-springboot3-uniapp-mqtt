@@ -1,0 +1,458 @@
+import { CMD_TYPE } from "./enums.uts"
+import UNI_APP from "./env.uts"
+
+var socketTask: any = null
+var mqttConnected: boolean = false
+var userId: any = null
+var groupIds: Array<any> = []
+var subscribedTopics: Array<string> = []
+var pingTimer: any = null
+var reconnectTimer: any = null
+var packetId: number = 1
+var offlineQueue: Array<any> = []
+
+function asString(value: any): string {
+	return value != null ? String(value) : ""
+}
+
+function hasText(value: any): boolean {
+	return value != null && String(value) != ""
+}
+
+function hasUserId(): boolean {
+	return userId != null && String(userId) != ""
+}
+
+type RemainingLengthInfo = {
+	length: number
+	bytes: number
+}
+
+type DecodedStringInfo = {
+	value: string
+	bytes: number
+}
+
+function utf8Encode(text: any): Uint8Array {
+	if (typeof TextEncoder !== 'undefined') {
+		return new TextEncoder().encode(asString(text))
+	}
+	const str: string = asString(text)
+	const res: number[] = []
+	for (let i = 0; i < str.length; i++) {
+		let code: number = str.charCodeAt(i)
+		if (code < 0x80) {
+			res.push(code)
+		} else if (code < 0x800) {
+			res.push(0xc0 | (code >> 6))
+			res.push(0x80 | (code & 0x3f))
+		} else if (code < 0xd800 || code >= 0xe000) {
+			res.push(0xe0 | (code >> 12))
+			res.push(0x80 | ((code >> 6) & 0x3f))
+			res.push(0x80 | (code & 0x3f))
+		} else {
+			i += 1
+			const code2: number = str.charCodeAt(i)
+			const u: number = (((code & 0x3ff) << 10) | (code2 & 0x3ff)) + 0x10000
+			res.push(0xf0 | (u >> 18))
+			res.push(0x80 | ((u >> 12) & 0x3f))
+			res.push(0x80 | ((u >> 6) & 0x3f))
+			res.push(0x80 | (u & 0x3f))
+		}
+	}
+	return new Uint8Array(res)
+}
+
+function utf8Decode(bytes: any): string {
+	if (typeof TextDecoder !== 'undefined') {
+		return new TextDecoder().decode(bytes)
+	}
+	let out: string = ''
+	let i: number = 0
+	while (i < bytes.length) {
+		const c: number = bytes[i++]
+		if (c < 0x80) {
+			out += String.fromCharCode(c)
+			continue
+		}
+		if (c < 0xe0) {
+			const c2: number = bytes[i++]
+			out += String.fromCharCode(((c & 0x1f) << 6) | (c2 & 0x3f))
+			continue
+		}
+		if (c < 0xf0) {
+			const c2: number = bytes[i++]
+			const c3: number = bytes[i++]
+			out += String.fromCharCode(((c & 0x0f) << 12) | ((c2 & 0x3f) << 6) | (c3 & 0x3f))
+			continue
+		}
+		const c2: number = bytes[i++]
+		const c3: number = bytes[i++]
+		const c4: number = bytes[i++]
+		let u: number = ((c & 0x07) << 18) | ((c2 & 0x3f) << 12) | ((c3 & 0x3f) << 6) | (c4 & 0x3f)
+		u -= 0x10000
+		out += String.fromCharCode(0xd800 + (u >> 10))
+		out += String.fromCharCode(0xdc00 + (u & 0x3ff))
+	}
+	return out
+}
+
+function nextPacketId(): number {
+	packetId += 1
+	if (packetId > 0xffff) {
+		packetId = 1
+	}
+	return packetId
+}
+
+function encodeString(str: any): Uint8Array {
+	const text: string = asString(str)
+	const bytes: Uint8Array = utf8Encode(text)
+	const res: Uint8Array = new Uint8Array(2 + bytes.length)
+	res[0] = (bytes.length >> 8) & 0xff
+	res[1] = bytes.length & 0xff
+	res.set(bytes, 2)
+	return res
+}
+
+function encodeRemainingLength(len: number): Uint8Array {
+	const parts: number[] = []
+	let x: number = len
+	do {
+		let digit: number = x % 128
+		x = Math.floor(x / 128)
+		if (x > 0) digit = digit | 0x80
+		parts.push(digit)
+	} while (x > 0)
+	return new Uint8Array(parts)
+}
+
+function concatBytes(arrays: any[]): Uint8Array {
+	let total: number = 0
+	for (let i = 0; i < arrays.length; i++) {
+		total += arrays[i].length
+	}
+	const res: Uint8Array = new Uint8Array(total)
+	let offset: number = 0
+	for (let i = 0; i < arrays.length; i++) {
+		res.set(arrays[i], offset)
+		offset += arrays[i].length
+	}
+	return res
+}
+
+function buildConnectPacket(config: any): Uint8Array {
+	const userPart: string = hasUserId() ? String(userId) : "guest"
+	const clientIdStr: string = hasText(config.clientId) ? String(config.clientId) : `boxim_${Date.now()}_${userPart}`
+	const username: string = hasText(config.username) ? String(config.username) : ""
+	const password: string = hasText(config.password) ? String(config.password) : ""
+	const keepAlive: number = config.keepAlive != null ? Number(config.keepAlive) : 60
+
+	const protocolName: Uint8Array = encodeString("MQTT")
+	const protocolLevel: Uint8Array = new Uint8Array([4])
+
+	let connectFlags: number = 0
+	connectFlags |= 0x02
+	if (username != "") connectFlags |= 0x80
+	if (password != "") connectFlags |= 0x40
+
+	const keepAliveBytes: Uint8Array = new Uint8Array([((keepAlive >> 8) & 0xff), (keepAlive & 0xff)])
+	const vh: Uint8Array = concatBytes([protocolName, protocolLevel, new Uint8Array([connectFlags]), keepAliveBytes])
+
+	const payloadParts: Uint8Array[] = [encodeString(clientIdStr)]
+	if (username != "") payloadParts.push(encodeString(username))
+	if (password != "") payloadParts.push(encodeString(password))
+	const payload: Uint8Array = concatBytes(payloadParts)
+
+	const rl: Uint8Array = encodeRemainingLength(vh.length + payload.length)
+	const fixed: Uint8Array = new Uint8Array([0x10])
+	return concatBytes([fixed, rl, vh, payload])
+}
+
+function buildSubscribePacket(topics: any[]): Uint8Array {
+	const id: number = nextPacketId()
+	const vh: Uint8Array = new Uint8Array([((id >> 8) & 0xff), (id & 0xff)])
+	const payloadParts: Uint8Array[] = []
+	for (let i = 0; i < topics.length; i++) {
+		const t: string = topics[i]
+		payloadParts.push(encodeString(t))
+		payloadParts.push(new Uint8Array([0x00]))
+	}
+	const payload: Uint8Array = concatBytes(payloadParts)
+	const rl: Uint8Array = encodeRemainingLength(vh.length + payload.length)
+	return concatBytes([new Uint8Array([0x82]), rl, vh, payload])
+}
+
+function buildPingReqPacket(): Uint8Array {
+	return new Uint8Array([0xc0, 0x00])
+}
+
+function buildPublishPacket(topic: string, message: any): Uint8Array {
+	const topicBytes: Uint8Array = encodeString(topic)
+	const payload: Uint8Array = typeof message === 'object' ? new TextEncoder().encode(JSON.stringify(message)) : new TextEncoder().encode(String(message))
+	const vh: Uint8Array = topicBytes
+	const rl: Uint8Array = encodeRemainingLength(vh.length + payload.length)
+	return concatBytes([new Uint8Array([0x30]), rl, vh, payload])
+}
+
+function parseRemainingLength(view: any, offset: number): RemainingLengthInfo {
+	let multiplier: number = 1
+	let value: number = 0
+	let pos: number = offset
+	while (true) {
+		const digit: number = view[pos]
+		value += (digit & 127) * multiplier
+		multiplier *= 128
+		pos += 1
+		if ((digit & 128) == 0) break
+	}
+	return { length: value, bytes: pos - offset }
+}
+
+function decodeString(view: any, offset: number): DecodedStringInfo {
+	const len: number = (view[offset] << 8) + view[offset + 1]
+	const start: number = offset + 2
+	const end: number = start + len
+	const text: string = utf8Decode(view.slice(start, end))
+	return { value: text, bytes: 2 + len }
+}
+
+function handlePublishPacket(view: any, start: number): void {
+	let offset: number = start
+	const topicInfo: DecodedStringInfo = decodeString(view, offset)
+	const topic: string = topicInfo.value
+	offset += topicInfo.bytes
+
+	const payloadBytes: any = view.slice(offset)
+	const payloadText: string = utf8Decode(payloadBytes)
+	let data: any = null
+	try {
+		data = JSON.parse(payloadText)
+	} catch (e) {
+		data = payloadText
+	}
+
+	let cmd: any = null
+	let body: any = null
+	if (typeof data === 'object' && data != null) {
+		cmd = data.cmd
+		body = data.data
+	}
+	if (cmd == CMD_TYPE.PRIVATE_MESSAGE) {
+		uni.$emit('MQTT_PRIVATE_MESSAGE', body)
+		return
+	}
+	if (cmd == CMD_TYPE.GROUP_MESSAGE) {
+		uni.$emit('MQTT_GROUP_MESSAGE', body)
+		return
+	}
+	uni.$emit('MQTT_MESSAGE', { topic: topic, data: data })
+}
+
+function clearTimers(): void {
+	if (pingTimer != null) {
+		clearInterval(pingTimer)
+		pingTimer = null
+	}
+	if (reconnectTimer != null) {
+		clearInterval(reconnectTimer)
+		reconnectTimer = null
+	}
+}
+
+function safeSend(bytes: any): void {
+	if (socketTask == null) return
+	socketTask.send({
+		data: bytes.buffer
+	})
+}
+
+function unique(list: any[]): any[] {
+	const keys: string[] = []
+	const res: any[] = []
+	for (let i = 0; i < list.length; i++) {
+		const key: string = String(list[i])
+		if (keys.indexOf(key) >= 0) continue
+		keys.push(key)
+		res.push(list[i])
+	}
+	return res
+}
+
+function buildTopics(): string[] {
+	const topics: string[] = []
+	if (hasUserId()) {
+		topics.push(`/user/message/${userId}`)
+	}
+	for (let i = 0; i < groupIds.length; i++) {
+		topics.push(`/group/message/${groupIds[i]}`)
+	}
+	return unique(topics)
+}
+
+function connectSocket(): void {
+	if (socketTask != null) {
+		try {
+			socketTask.close()
+		} catch (e) {}
+		socketTask = null
+	}
+	socketTask = uni.connectSocket({
+		url: UNI_APP.WS_URL,
+		header: {
+			'content-type': 'application/json'
+		},
+		protocols: ['mqtt']
+	})
+
+	socketTask.onOpen(() => {
+		const clientId: string = `boxim_${Date.now()}_${hasUserId() ? String(userId) : 'guest'}`
+		const username: string = UNI_APP.MQTT_USERNAME != "" ? UNI_APP.MQTT_USERNAME : "mica"
+		const password: string = UNI_APP.MQTT_PASSWORD != "" ? UNI_APP.MQTT_PASSWORD : "123456"
+		const packet: Uint8Array = buildConnectPacket({
+			clientId: clientId,
+			username: username,
+			password: password,
+			keepAlive: 60
+		})
+		safeSend(packet)
+	})
+
+	function handleIncoming(raw: any): void {
+		try {
+			let data: any = raw
+			if (typeof data === 'string') {
+				data = utf8Encode(data).buffer
+			}
+			const view: Uint8Array = new Uint8Array(data)
+			if (view.length < 2) return
+			const type: number = view[0] >> 4
+			const rlInfo: RemainingLengthInfo = parseRemainingLength(view, 1)
+			const bodyStart: number = 1 + rlInfo.bytes
+			const bodyEnd: number = bodyStart + rlInfo.length
+			const body: Uint8Array = view.slice(bodyStart, bodyEnd)
+
+			if (type == 2) {
+				mqttConnected = true
+				subscribeAll()
+				startPing()
+				flushOfflineQueue()
+				return
+			}
+			if (type == 3) {
+				handlePublishPacket(body, 0)
+				return
+			}
+		} catch (e) {}
+	}
+
+	socketTask.onMessage((res: any) => {
+		const raw: any = res.data
+		if (raw != null && typeof raw === 'object') {
+			if (raw instanceof ArrayBuffer) {
+				handleIncoming(raw)
+				return
+			}
+			if (raw.arrayBuffer != null) {
+				raw.arrayBuffer().then((buf: any) => {
+					handleIncoming(buf)
+				}).catch(() => {})
+				return
+			}
+		}
+		handleIncoming(raw)
+	})
+
+	socketTask.onClose(() => {
+		mqttConnected = false
+		clearTimers()
+	})
+	socketTask.onError(() => {
+		mqttConnected = false
+		clearTimers()
+	})
+}
+
+function startPing(): void {
+	if (pingTimer != null) {
+		clearInterval(pingTimer)
+	}
+	pingTimer = setInterval(() => {
+		if (!mqttConnected) return
+		safeSend(buildPingReqPacket())
+	}, 25000)
+}
+
+function reconnectLoop(): void {
+	if (reconnectTimer != null) {
+		clearInterval(reconnectTimer)
+	}
+	reconnectTimer = setInterval(() => {
+		if (mqttConnected) return
+		if (!hasUserId()) return
+		connectSocket()
+	}, 5000)
+}
+
+function subscribeAll(): void {
+	const topics: string[] = buildTopics()
+	if (topics.length == 0) return
+	subscribedTopics = topics
+	const packet: Uint8Array = buildSubscribePacket(topics)
+	safeSend(packet)
+}
+
+function flushOfflineQueue(): void {
+	if (!mqttConnected) return
+	if (offlineQueue.length == 0) return
+	const queue: any[] = offlineQueue
+	offlineQueue = []
+	for (let i = 0; i < queue.length; i++) {
+		safeSend(queue[i])
+	}
+}
+
+export function setUserId(id: any): void {
+	userId = id
+	if (mqttConnected) {
+		subscribeAll()
+	}
+}
+
+export function setGroupIds(ids: any[]): void {
+	groupIds = Array.isArray(ids) ? ids : []
+	if (mqttConnected) {
+		subscribeAll()
+	}
+}
+
+export function mqttConnect(): void {
+	if (mqttConnected) return
+	connectSocket()
+	reconnectLoop()
+}
+
+export function mqttPublish(msg: any): void {
+	const topic: string = `/000001`
+	const packet: Uint8Array = buildPublishPacket(topic, msg)
+	if (!mqttConnected) {
+		offlineQueue.push(packet)
+		return
+	}
+	safeSend(packet)
+}
+
+export function mqttDisconnect(): void {
+	clearTimers()
+	if (socketTask != null) {
+		try {
+			socketTask.close()
+		} catch (e) {}
+		socketTask = null
+	}
+	mqttConnected = false
+	subscribedTopics = []
+	offlineQueue = []
+}
+
+export function mqttReconnected(): void {}

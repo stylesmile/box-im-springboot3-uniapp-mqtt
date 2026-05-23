@@ -1,24 +1,24 @@
-let wsurl = "";
-let accessToken = "";
-let messageCallBack = null;
-let closeCallBack = null;
-let connectCallBack = null;
-let isConnect = false; //连接标识 避免重复连接
-let rec = null;
-let isInit = false;
-let lastConnectTime = new Date(); // 最后一次连接时间
+var wsurl: string = "";
+var accessToken: string = "";
+var messageCallBack: any = null;
+var closeCallBack: any = null;
+var connectCallBack: any = null;
+var isConnect: boolean = false; //连接标识 避免重复连接
+var rec: any = null;
+var isInit: boolean = false;
+var lastConnectTime: Date = new Date(); // 最后一次连接时间
 
-let init = () => {
+function init(): void {
 	// 防止重复初始化
 	if (isInit) {
 		return;
 	}
 	isInit = true;
-	uni.onSocketOpen((res) => {
+	uni.onSocketOpen((res: any) => {
 		console.log("WebSocket连接已打开");
 		isConnect = true;
 		// 发送登录命令
-		let loginInfo = {
+		let loginInfo: any = {
 			cmd: 0,
 			data: {
 				accessToken: accessToken
@@ -29,8 +29,8 @@ let init = () => {
 		});
 	})
 
-	uni.onSocketMessage((res) => {
-		let sendInfo = JSON.parse(res.data)
+	uni.onSocketMessage((res: any) => {
+		let sendInfo: any = JSON.parse(res.data)
 		if (sendInfo.cmd == 0) {
 			heartCheck.start()
 			connectCallBack && connectCallBack();
@@ -45,21 +45,21 @@ let init = () => {
 		}
 	})
 
-	uni.onSocketClose((res) => {
+	uni.onSocketClose((res: any) => {
 		console.log('WebSocket连接关闭')
 		isConnect = false;
 		closeCallBack && closeCallBack(res);
 	})
 
-	uni.onSocketError((e) => {
+	uni.onSocketError((e: any) => {
 		console.log(e)
 		isConnect = false;
 		// APP 应用切出超过一定时间(约1分钟)会触发报错，此处回调给应用进行重连
 		closeCallBack && closeCallBack({code: 1006});
 	})
-};
+}
 
-let connect = (url, token) => {
+function connect(url: string, token: string): void {
 	wsurl = url;
 	accessToken = token;
 	if (isConnect) {
@@ -68,47 +68,47 @@ let connect = (url, token) => {
 	lastConnectTime = new Date();
 	uni.connectSocket({
 		url: wsurl,
-		success: (res) => {
+		success: (res: any) => {
 			console.log("websocket连接成功");
 		},
-		fail: (e) => {
+		fail: (e: any) => {
 			console.log(e);
 			console.log("websocket连接失败，10s后重连");
 			setTimeout(() => {
-				connect();
+				connect(wsurl, accessToken);
 			}, 10000)
 		}
 	});
 }
 
 //定义重连函数
-let reconnect = (wsurl, accessToken) => {
+function reconnect(wsurl: string, accessToken: string): void {
 	console.log("尝试重新连接");
 	if (isConnect) {
 		//如果已经连上就不在重连了
 		return;
 	}
 	// 延迟10秒重连  避免过多次过频繁请求重连
-	let timeDiff = new Date().getTime() - lastConnectTime.getTime()
-	let delay = timeDiff < 10000 ? 10000 - timeDiff : 0;
+	let timeDiff: number = new Date().getTime() - lastConnectTime.getTime()
+	let delay: number = timeDiff < 10000 ? 10000 - timeDiff : 0;
 	rec && clearTimeout(rec);
 	rec = setTimeout(function() {
 		connect(wsurl, accessToken);
 	}, delay);
-};
+}
 
 //设置关闭连接
-let close = (code) => {
+function close(code: number): void {
 	if (!isConnect) {
 		return;
 	}
 	uni.closeSocket({
 		code: code,
-		complete: (res) => {
+		complete: (res: any) => {
 			console.log("关闭websocket连接");
 			isConnect = false;
 		},
-		fail: (e) => {
+		fail: (e: any) => {
 			console.log("关闭websocket连接失败", e);
 		}
 	});
@@ -122,13 +122,13 @@ var heartCheck = {
 	start: function() {
 		if (isConnect) {
 			console.log('发送WebSocket心跳')
-			let heartBeat = {
+			let heartBeat: any = {
 				cmd: 1,
 				data: {}
 			};
 			uni.sendSocketMessage({
 				data: JSON.stringify(heartBeat),
-				fail(res) {
+				fail(res: any) {
 					console.log(res);
 				}
 			})
@@ -144,23 +144,23 @@ var heartCheck = {
 }
 
 // 实际调用的方法
-function sendMessage(agentData) {
+function sendMessage(agentData: string): void {
 	uni.sendSocketMessage({
 		data: agentData
 	})
 }
 
-let onConnect = (callback) => {
+function onConnect(callback: any): void {
 	connectCallBack = callback;
 }
 
 
-function onMessage(callback) {
+function onMessage(callback: any): void {
 	messageCallBack = callback;
 }
 
 
-function onClose(callback) {
+function onClose(callback: any): void {
 	closeCallBack = callback;
 }
 

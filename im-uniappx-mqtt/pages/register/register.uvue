@@ -1,5 +1,5 @@
-﻿<script setup lang="uts">
-import http from '../../common/request.js'
+<script setup lang="uts">
+import http from '../../common/request'
 import { initAppSession } from '../../store/index.uts'
 
 var userName: string = ""

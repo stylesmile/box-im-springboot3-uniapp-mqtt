@@ -1,5 +1,5 @@
 <script setup lang="uts">
-import http from '../../common/request.js'
+import http from '../../common/request'
 
 var searchText: string = ""
 var friendList: Array<any> = []

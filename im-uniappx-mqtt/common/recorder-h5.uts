@@ -1,14 +1,14 @@
 // 兼容版录音模块 - UniAppX
 // 注意：此版本为简化兼容版本，不依赖 js-audio-recorder
-import UNI_APP from './env.js';
+import UNI_APP from './env.uts';
 
-let rc = null;
-let audioContext = null;
+var rc: any = null;
+var audioContext: any = null;
 
-let start = () => {
+function start(): Promise<void> {
     return new Promise((resolve, reject) => {
         // 使用 uni-app 内置录音 API
-        const recorderManager = uni.getRecorderManager();
+        const recorderManager: any = uni.getRecorderManager();
         rc = recorderManager;
         
         recorderManager.start({
@@ -24,58 +24,58 @@ let start = () => {
             resolve();
         });
         
-        recorderManager.onError((err) => {
+        recorderManager.onError((err: any) => {
             console.error('录音错误', err);
             reject(err);
         });
     });
-};
+}
 
-let pause = () => {
+function pause(): void {
     if (rc) {
         rc.pause();
     }
-};
+}
 
-let close = () => {
+function close(): void {
     if (rc) {
         rc.stop();
         rc = null;
     }
-};
+}
 
-let upload = () => {
+function upload(): Promise<any> {
     return new Promise((resolve, reject) => {
-        rc.onStop((res) => {
-            const tempFilePath = res.tempFilePath;
-            const duration = Math.floor(res.duration / 1000);
+        rc.onStop((res: any) => {
+            const tempFilePath: string = res.tempFilePath;
+            const duration: number = Math.floor(res.duration / 1000);
             
             // 上传文件
             uni.uploadFile({
                 url: UNI_APP.BASE_URL + '/file/upload',
                 header: {
-                    accessToken: uni.getStorageSync("loginInfo")?.accessToken || ''
+                    accessToken: (uni.getStorageSync("loginInfo") as any)?.accessToken || ''
                 },
                 filePath: tempFilePath,
                 name: 'file',
-                success: (res) => {
+                success: (res: any) => {
                     try {
-                        let r = JSON.parse(res.data);
+                        let r: any = JSON.parse(res.data);
                         if (r.code != 200) {
                             console.log(res);
                             reject(r.message);
                         } else {
-                            const data = {
+                            const data: any = {
                                 duration: duration,
                                 url: r.data
                             };
                             resolve(data);
                         }
-                    } catch (e) {
+                    } catch (e: any) {
                         reject(e);
                     }
                 },
-                fail: (e) => {
+                fail: (e: any) => {
                     reject(e);
                 }
             });
@@ -83,7 +83,7 @@ let upload = () => {
         
         rc.stop();
     });
-};
+}
 
 export {
     start,

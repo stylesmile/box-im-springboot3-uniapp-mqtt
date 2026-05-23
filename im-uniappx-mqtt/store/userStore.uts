@@ -1,0 +1,22 @@
+// 简单的用户状态管理
+type UserInfo = {
+    id?: number
+    userName?: string
+    nickName?: string
+    headImage?: string
+    signature?: string
+}
+
+export var userInfo: UserInfo | null = null
+
+export function loadUser(): Promise<void> {
+    return Promise.resolve()
+}
+
+export function setUserInfo(info: UserInfo | null): void {
+    userInfo = info
+}
+
+export function clear(): void {
+    userInfo = null
+}
