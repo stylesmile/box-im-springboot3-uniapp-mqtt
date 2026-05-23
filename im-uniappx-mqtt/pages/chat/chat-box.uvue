@@ -72,7 +72,8 @@ function onPrivateMqttMessage(message: any): void {
 }
 
 function onGroupMqttMessage(message: any): void {
-	if (chatType != "GROUP" || String(message.groupId || "") != targetId) {
+	const groupId = message.groupId != null ? String(message.groupId) : ""
+	if (chatType != "GROUP" || groupId != targetId) {
 		return
 	}
 	if (message.type == MESSAGE_TYPE.LOADING || message.type == MESSAGE_TYPE.READED || message.type == MESSAGE_TYPE.RECEIPT) {
@@ -86,8 +87,8 @@ function onGroupMqttMessage(message: any): void {
 }
 
 function isPrivateChatMessage(message: any): boolean {
-	const sendId = String(message.sendId || "")
-	const recvId = String(message.recvId || "")
+	const sendId = message.sendId != null ? String(message.sendId) : ""
+	const recvId = message.recvId != null ? String(message.recvId) : ""
 	return sendId == targetId || recvId == targetId
 }
 
@@ -96,8 +97,13 @@ function loadSelfInfo(): void {
 		url: '/user/self',
 		method: 'GET'
 	}).then((data: any) => {
-		selfInfo = data || selfInfo
-		selfUserId = data ? data.id : 0
+		if (data == null) {
+			return
+		}
+		selfInfo.id = data.id != null ? data.id : 0
+		selfInfo.userName = data.userName != null ? String(data.userName) : ""
+		selfInfo.nickName = data.nickName != null ? String(data.nickName) : ""
+		selfUserId = data.id != null ? data.id : 0
 	}).catch(() => {})
 }
 
@@ -115,7 +121,14 @@ function loadFriendInfo(): void {
 		url: '/user/find/' + targetId,
 		method: 'GET'
 	}).then((data: any) => {
-		targetInfo = data || targetInfo
+		if (data == null) {
+			return
+		}
+		targetInfo.id = data.id != null ? data.id : 0
+		targetInfo.userName = data.userName != null ? String(data.userName) : ""
+		targetInfo.nickName = data.nickName != null ? String(data.nickName) : ""
+		targetInfo.name = data.name != null ? String(data.name) : ""
+		targetInfo.showGroupName = data.showGroupName != null ? String(data.showGroupName) : ""
 		refreshTitle()
 	}).catch(() => {})
 }
@@ -125,7 +138,14 @@ function loadGroupInfo(): void {
 		url: '/group/find/' + targetId,
 		method: 'GET'
 	}).then((data: any) => {
-		targetInfo = data || targetInfo
+		if (data == null) {
+			return
+		}
+		targetInfo.id = data.id != null ? data.id : 0
+		targetInfo.userName = data.userName != null ? String(data.userName) : ""
+		targetInfo.nickName = data.nickName != null ? String(data.nickName) : ""
+		targetInfo.name = data.name != null ? String(data.name) : ""
+		targetInfo.showGroupName = data.showGroupName != null ? String(data.showGroupName) : ""
 		refreshTitle()
 	}).catch(() => {})
 }
@@ -148,10 +168,23 @@ function loadGroupMembers(): void {
 
 function refreshTitle(): void {
 	if (chatType == "GROUP") {
-		const groupName = targetInfo.showGroupName || targetInfo.name || pageTitle || "群聊"
+		let groupName = "群聊"
+		if (targetInfo.showGroupName != null && targetInfo.showGroupName != "") {
+			groupName = String(targetInfo.showGroupName)
+		} else if (targetInfo.name != null && targetInfo.name != "") {
+			groupName = String(targetInfo.name)
+		} else if (pageTitle != "") {
+			groupName = pageTitle
+		}
 		pageTitle = groupMembers.length > 0 ? groupName + "(" + String(groupMembers.length) + ")" : groupName
 	} else {
-		pageTitle = targetInfo.nickName || targetInfo.userName || pageTitle || "聊天"
+		if (targetInfo.nickName != null && targetInfo.nickName != "") {
+			pageTitle = String(targetInfo.nickName)
+		} else if (targetInfo.userName != null && targetInfo.userName != "") {
+			pageTitle = String(targetInfo.userName)
+		} else if (pageTitle == "") {
+			pageTitle = "聊天"
+		}
 	}
 	uni.setNavigationBarTitle({
 		title: pageTitle
@@ -182,7 +215,9 @@ function loadMessages(): void {
 
 function sortMessages(list: Array<any>): Array<any> {
 	list.sort((a: any, b: any): number => {
-		return Number(a.sendTime || 0) - Number(b.sendTime || 0)
+		const aTime = a.sendTime != null ? Number(a.sendTime) : 0
+		const bTime = b.sendTime != null ? Number(b.sendTime) : 0
+		return aTime - bTime
 	})
 	return list
 }
@@ -225,11 +260,13 @@ function appendMessage(message: any): void {
 }
 
 function isSelfMessage(message: any): boolean {
-	return String(message.sendId || "") == String(selfUserId || "") || !!message.selfSend
+	const sendId = message.sendId != null ? String(message.sendId) : ""
+	const currentUserId = selfUserId != null ? String(selfUserId) : ""
+	return sendId == currentUserId || !!message.selfSend
 }
 
 function parseMessageContent(message: any): any {
-	const content = String(message.content || "")
+	const content = message.content != null ? String(message.content) : ""
 	if (content == "") {
 		return null
 	}
@@ -245,7 +282,7 @@ function parseMessageContent(message: any): any {
 
 function formatMessage(message: any): string {
 	if (message.type == MESSAGE_TYPE.RECALL) {
-		return String(message.content || "消息已撤回")
+		return message.content != null && String(message.content) != "" ? String(message.content) : "消息已撤回"
 	}
 	if (message.type == MESSAGE_TYPE.IMAGE) {
 		return "[图片]"
@@ -266,7 +303,7 @@ function formatMessage(message: any): string {
 	if (isRtcPrivate(message.type) || isRtcGroup(message.type)) {
 		return "[音视频通话消息]"
 	}
-	return String(message.content || "")
+	return message.content != null ? String(message.content) : ""
 }
 
 function messageSender(message: any): string {
@@ -276,13 +313,39 @@ function messageSender(message: any): string {
 	if (chatType == "GROUP") {
 		for (let i = 0; i < groupMembers.length; i++) {
 			const item = groupMembers[i]
-			if (String(item.userId || "") == String(message.sendId || "")) {
-				return String(item.showNickName || item.nickName || item.userName || "群成员")
+			const itemUserId = item.userId != null ? String(item.userId) : ""
+			const sendId = message.sendId != null ? String(message.sendId) : ""
+			if (itemUserId == sendId) {
+				if (item.showNickName != null && item.showNickName != "") {
+					return String(item.showNickName)
+				}
+				if (item.nickName != null && item.nickName != "") {
+					return String(item.nickName)
+				}
+				if (item.userName != null && item.userName != "") {
+					return String(item.userName)
+				}
+				return "群成员"
 			}
 		}
-		return String(message.sendNickName || message.showNickName || "群成员")
+		if (message.sendNickName != null && message.sendNickName != "") {
+			return String(message.sendNickName)
+		}
+		if (message.showNickName != null && message.showNickName != "") {
+			return String(message.showNickName)
+		}
+		return "群成员"
 	}
-	return String(targetInfo.nickName || targetInfo.userName || message.sendNickName || "瀵规柟")
+	if (targetInfo.nickName != null && targetInfo.nickName != "") {
+		return String(targetInfo.nickName)
+	}
+	if (targetInfo.userName != null && targetInfo.userName != "") {
+		return String(targetInfo.userName)
+	}
+	if (message.sendNickName != null && message.sendNickName != "") {
+		return String(message.sendNickName)
+	}
+	return "对方"
 }
 
 function sendMessage(): void {
@@ -504,5 +567,3 @@ function showMore(): void {
 	font-weight: 600;
 }
 </style>
-
-

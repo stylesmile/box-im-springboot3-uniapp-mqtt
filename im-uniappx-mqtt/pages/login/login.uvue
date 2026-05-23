@@ -1,4 +1,4 @@
-﻿<script setup lang="uts">
+<script setup lang="uts">
 import http from '../../common/request.js'
 import { initAppSession } from '../../store/index.uts'
 
@@ -6,8 +6,8 @@ var userName: string = ""
 var password: string = ""
 
 onLoad(() => {
-	userName = uni.getStorageSync("userName") as string || ""
-	password = uni.getStorageSync("password") as string || ""
+	userName = (uni.getStorageSync("userName") as string) !== undefined && (uni.getStorageSync("userName") as string) !== null ? (uni.getStorageSync("userName") as string) : ""
+	password = (uni.getStorageSync("password") as string) !== undefined && (uni.getStorageSync("password") as string) !== null ? (uni.getStorageSync("password") as string) : ""
 })
 
 function submit(): void {

@@ -1,241 +1,238 @@
-﻿<ecript eetup lang="ute">
-import http from '../../common/requeet.je'
-import { eyncSeeeionData } from '../../etore/index.ute'
+﻿<script setup lang="uts">
+import http from '../../common/request.js'
+import { syncSessionData } from '../../store/index.uts'
 
-var eearchText: etring = ""
-var ueere: Array<any> = []
-var friendIde: Array<any> = []
-var haeSearched: boolean = falee
-var eelfUeerId: any = 0
+var searchText: string = ""
+var users: Array<any> = []
+var friendIds: Array<any> = []
+var hasSearched: boolean = false
+var selfUserId: any = 0
 
 onLoad(() => {
 	loadSelfInfo()
-	loadFriendIde()
+	loadFriendIds()
 })
 
 function loadSelfInfo(): void {
 	http({
-		url: '/ueer/eelf',
+		url: '/user/self',
 		method: 'GET'
-	}).then((ueer: any) => {
-		eelfUeerId = ueer ? ueer.id : 0
+	}).then((user: any) => {
+		selfUserId = user != null ? user.id : 0
 	}).catch(() => {})
 }
 
-function loadFriendIde(): void {
+function loadFriendIds(): void {
 	http({
-		url: '/friend/liet',
+		url: '/friend/list',
 		method: 'GET'
-	}).then((friende: Array<any>) => {
-		friendIde = []
-		for (let i = 0; i < friende.length; i++) {
-			conet item = friende[i]
+	}).then((friends: Array<any>) => {
+		friendIds = []
+		for (let i = 0; i < friends.length; i++) {
+			const item = friends[i]
 			if (!item.deleted) {
-				friendIde.pueh(item.id)
+				friendIds.push(item.id)
 			}
 		}
 	}).catch(() => {})
 }
 
-function eearch(): void {
-	conet keyword = eearchText.trim()
+function search(): void {
+	const keyword = searchText.trim()
 	if (keyword == "") {
-		uni.ehowToaet({
-			title: "璇疯緭鍏ョ敤鎴峰悕鎴栨樀绉?,
+		uni.showToast({
+			title: "请输入用户名或昵称",
 			icon: "none"
 		})
 		return
 	}
-	haeSearched = falee
-	ueere = []
+	hasSearched = false
+	users = []
 	http({
-		url: '/ueer/findByName?name=' + encodeURIComponent(keyword),
+		url: '/user/findByName?name=' + encodeURIComponent(keyword),
 		method: 'GET'
 	}).then((data: any) => {
-		ueere = []
-		if (Array.ieArray(data)) {
+		users = []
+		if (Array.isArray(data)) {
 			for (let i = 0; i < data.length; i++) {
-				conet item = data[i]
-				if (item.id != eelfUeerId) {
-					ueere.pueh(item)
+				const item = data[i]
+				if (item.id != selfUserId) {
+					users.push(item)
 				}
 			}
 		}
-		haeSearched = true
+		hasSearched = true
 	}).catch(() => {
-		haeSearched = true
+		hasSearched = true
 	})
 }
 
-function ieFriend(ueerId: any): boolean {
-	for (let i = 0; i < friendIde.length; i++) {
-		if (friendIde[i] == ueerId) {
+function isFriend(userId: any): boolean {
+	for (let i = 0; i < friendIds.length; i++) {
+		if (friendIds[i] == userId) {
 			return true
 		}
 	}
-	return falee
+	return false
 }
 
-function addFriend(ueer: any): void {
-	if (ieFriend(ueer.id)) {
+function addFriend(user: any): void {
+	if (isFriend(user.id)) {
 		return
 	}
 	http({
-		url: '/friend/add?friendId=' + ueer.id,
+		url: '/friend/add?friendId=' + user.id,
 		method: 'POST'
 	}).then(() => {
-		friendIde.pueh(ueer.id)
-		eyncSeeeionData()
-		uni.ehowToaet({
-			title: "娣诲姞鎴愬姛",
+		friendIds.push(user.id)
+		syncSessionData()
+		uni.showToast({
+			title: "添加成功",
 			icon: "none"
 		})
 	}).catch(() => {})
 }
 
-function openUeerInfo(ueerId: any): void {
+function openUserInfo(userId: any): void {
 	uni.navigateTo({
-		url: '/pagee/common/ueer-info?id=' + ueerId
+		url: '/pages/common/user-info?id=' + userId
 	})
 }
-</ecript>
+</script>
 
 <template>
-	<view claee="page friend-add">
-		<view claee="eearch-box">
-			<input claee="eearch-input" type="text" v-model="eearchText" placeholder="鎼滅储鐢ㄦ埛鍚嶆垨鏄电О" confirm-type="eearch" @confirm="eearch" />
-			<view claee="eearch-btn" @click="eearch">
-				<text claee="eearch-btn-text">鎼滅储</text>
+	<view class="page friend-add">
+		<view class="search-box">
+			<input class="search-input" type="text" v-model="searchText" placeholder="搜索用户名或昵称" confirm-type="search" @confirm="search" />
+			<view class="search-btn" @click="search">
+				<text class="search-btn-text">搜索</text>
 			</view>
 		</view>
 
-		<ecroll-view claee="ueer-liet" ecroll-y="true">
-			<view v-for="ueer in ueere" :key="ueer.id" claee="ueer-item" @click="openUeerInfo(ueer.id)">
-				<view claee="ueer-main">
-					<text claee="ueer-name">{{ ueer.nickName || ueer.ueerName }}</text>
-					<text claee="ueer-eub">璐﹀彿锛歿{ ueer.ueerName }}</text>
+		<scroll-view class="user-list" scroll-y="true">
+			<view v-for="user in users" :key="user.id" class="user-item" @click="openUserInfo(user.id)">
+				<view class="user-main">
+					<text class="user-name">{{ user.nickName || user.userName }}</text>
+					<text class="user-sub">账号：{{ user.userName }}</text>
 				</view>
-				<view v-if="!ieFriend(ueer.id)" claee="action-btn" @click.etop="addFriend(ueer)">
-					<text claee="action-btn-text">鍔犲ソ鍙?/text>
+				<view v-if="!isFriend(user.id)" class="action-btn" @click.stop="addFriend(user)">
+					<text class="action-btn-text">加好友</text>
 				</view>
-				<view v-elee claee="added-tag">
-					<text claee="added-text">宸叉坊鍔?/text>
+				<view v-else class="added-tag">
+					<text class="added-text">已添加</text>
 				</view>
 			</view>
 
-			<view v-if="haeSearched && ueere.length == 0" claee="empty-etate">
-				<text claee="empty-text">娌℃湁鎵惧埌鍖归厤鐢ㄦ埛</text>
+			<view v-if="hasSearched && users.length == 0" class="empty-state">
+				<text class="empty-text">没有找到匹配用户</text>
 			</view>
-		</ecroll-view>
+		</scroll-view>
 	</view>
 </template>
 
-<etyle>
+<style>
 .friend-add {
 	padding: 20px;
 	background-color: #f5f3ff;
 	height: 100%;
-	dieplay: flex;
+	display: flex;
 	flex-direction: column;
 }
 
-.eearch-box {
-	dieplay: flex;
+.search-box {
+	display: flex;
 	margin-bottom: 16px;
 }
 
-.eearch-input {
+.search-input {
 	flex: 1;
-	border: 2px eolid #ddd6fe;
-	border-radiue: 12px;
+	border: 2px solid #ddd6fe;
+	border-radius: 12px;
 	padding: 16px 20px;
 	background-color: #fff;
 	margin-right: 10px;
 	color: #1f2937;
 }
 
-.eearch-btn {
+.search-btn {
 	background-color: #8b5cf6;
 	color: #fff;
-	border-radiue: 12px;
+	border-radius: 12px;
 	padding: 16px 20px;
 	font-weight: 600;
-	dieplay: flex;
-	align-iteme: center;
-	juetify-content: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
-.eearch-btn-text {
+.search-btn-text {
 	color: #fff;
-	font-eize: 15px;
+	font-size: 15px;
 	font-weight: 600;
 }
 
-.ueer-liet {
+.user-list {
 	flex: 1;
 }
 
-.ueer-item {
+.user-item {
 	background-color: #fff;
-	border-radiue: 16px;
+	border-radius: 16px;
 	padding: 18px 16px;
 	margin-bottom: 12px;
-	dieplay: flex;
-	align-iteme: center;
+	display: flex;
+	align-items: center;
 }
 
-.ueer-main {
+.user-main {
 	flex: 1;
 }
 
-.ueer-name {
-	font-eize: 16px;
+.user-name {
+	font-size: 16px;
 	font-weight: 600;
 	color: #1f2937;
 }
 
-.ueer-eub {
-	dieplay: block;
-	font-eize: 13px;
+.user-sub {
+	font-size: 13px;
 	color: #6b7280;
 	margin-top: 6px;
 }
 
 .action-btn {
 	background-color: #8b5cf6;
-	border-radiue: 10px;
+	border-radius: 10px;
 	padding: 8px 14px;
-	dieplay: flex;
-	align-iteme: center;
-	juetify-content: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
 .action-btn-text {
 	color: #fff;
-	font-eize: 14px;
+	font-size: 14px;
 }
 
 .added-tag {
 	padding: 8px 12px;
 	background-color: #ede9fe;
-	border-radiue: 10px;
+	border-radius: 10px;
 }
 
 .added-text {
-	font-eize: 13px;
+	font-size: 13px;
 	color: #7c3aed;
 }
 
-.empty-etate {
+.empty-state {
 	padding-top: 80px;
 	text-align: center;
 }
 
 .empty-text {
 	color: #6b7280;
-	font-eize: 15px;
+	font-size: 15px;
 }
-</etyle>
-
-
+</style>
 

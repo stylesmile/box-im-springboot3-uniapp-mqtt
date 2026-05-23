@@ -61,7 +61,7 @@ function toggleFriend(friend: any): void {
 }
 
 function showFriend(friend: any): boolean {
-	if (!searchText) {
+	if (searchText == '' || searchText.length == 0) {
 		return true
 	}
 	return (friend.nickName && friend.nickName.indexOf(searchText) >= 0) || (friend.userName && friend.userName.indexOf(searchText) >= 0)
@@ -108,8 +108,8 @@ function invite(): void {
 		<scroll-view class="list-box" scroll-y="true">
 			<view v-for="friend in friendList" :key="friend.id" v-show="showFriend(friend)" class="friend-item" @click="toggleFriend(friend)">
 				<view class="friend-main">
-					<text class="friend-name">{{ friend.nickName || friend.userName }}</text>
-					<text class="friend-sub">账号：{{ friend.userName || friend.id }}</text>
+					<text class="friend-name">{{ friend.nickName !== undefined && friend.nickName !== null ? friend.nickName : (friend.userName !== undefined && friend.userName !== null ? friend.userName : '') }}</text>
+					<text class="friend-sub">账号：{{ friend.userName !== undefined && friend.userName !== null ? friend.userName : (friend.id !== undefined && friend.id !== null ? friend.id : '') }}</text>
 				</view>
 				<text v-if="isInGroup(friend.id)" class="friend-tag disabled-tag">已在群内</text>
 				<text v-else class="friend-tag" :class="friend.checked ? 'checked-tag' : 'normal-tag'">{{ friend.checked ? '已选择' : '选择' }}</text>

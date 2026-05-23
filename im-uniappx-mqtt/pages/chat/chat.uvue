@@ -12,32 +12,35 @@ onShow(() => {
 })
 
 function showConversation(item: any): boolean {
-	const name = item.showName || ""
-	const hasPreview = !!item.lastMessage || Number(item.unreadCount || 0) > 0
+	const name = item.showName != null ? String(item.showName) : ""
+	const hasLastMessage = item.lastMessage != null && String(item.lastMessage) != ""
+	const unreadCount = item.unreadCount != null ? Number(item.unreadCount) : 0
+	const hasPreview = hasLastMessage || unreadCount > 0
 	if (!hasPreview) {
 		return false
 	}
-	if (!searchText) {
+	if (searchText == "") {
 		return true
 	}
 	return name.indexOf(searchText) >= 0
 }
 
 function openChat(item: any): void {
+	const title = item.showName != null && String(item.showName) != "" ? String(item.showName) : "聊天"
 	uni.navigateTo({
-		url: '/pages/chat/chat-box?type=' + item.type + '&targetId=' + item.targetId + '&title=' + encodeURIComponent(item.showName || "鑱婂ぉ")
+		url: '/pages/chat/chat-box?type=' + item.type + '&targetId=' + item.targetId + '&title=' + encodeURIComponent(title)
 	})
 }
 </script>
 
 <template>
 	<view class="page chat">
-		<input class="search-input" type="text" v-model="searchText" placeholder="鎼滅储濂藉弸鎴栫兢鑱? />
+		<input class="search-input" type="text" v-model="searchText" placeholder="搜索好友或群聊" />
 		<scroll-view class="list-box" scroll-y="true">
 			<view v-for="item in state.conversations" :key="item.key" v-show="showConversation(item)" class="chat-item" @click="openChat(item)">
 				<view class="chat-main">
 					<text class="chat-name">{{ item.showName }}</text>
-					<text class="chat-sub">{{ item.lastMessage || (item.type == 'GROUP' ? '鐐瑰嚮杩涘叆缇よ亰' : '鐐瑰嚮寮€濮嬭亰澶?) }}</text>
+					<text class="chat-sub">{{ item.lastMessage || (item.type == 'GROUP' ? '点击进入群聊' : '点击开始聊天') }}</text>
 				</view>
 				<view class="chat-side">
 					<text v-if="item.unreadCount > 0" class="unread-badge">{{ item.unreadCount }}</text>
@@ -46,7 +49,7 @@ function openChat(item: any): void {
 			</view>
 
 			<view v-if="state.conversations.filter((item: any): boolean => showConversation(item)).length == 0" class="empty-state">
-				<text class="empty-text">鏆傛棤鍙敤浼氳瘽</text>
+				<text class="empty-text">暂无可用会话</text>
 			</view>
 		</scroll-view>
 	</view>
@@ -131,5 +134,4 @@ function openChat(item: any): void {
 	font-size: 16px;
 }
 </style>
-
 

@@ -1,6 +1,6 @@
-﻿<scriat setua lang="uts">
-imaort htta from '../../common/request.js'
-imaort { syncSessionData } from '../../store/index.uts'
+﻿<script setup lang="uts">
+import http from '../../common/request.js'
+import { syncSessionData } from '../../store/index.uts'
 
 var userInfo: any = {
 	id: 0,
@@ -9,47 +9,47 @@ var userInfo: any = {
 	signature: "",
 	headImageThumb: ""
 }
-var aageUserId: string = ""
+var pageUserId: string = ""
 var isFriend: boolean = false
 
-onLoad((oations: any) => {
-	aageUserId = oations.id || ""
+onLoad((options: any) => {
+	pageUserId = options.id != null ? String(options.id) : ""
 	loadUserInfo()
 	loadFriendState()
 })
 
 onShow(() => {
-	if (aageUserId != "") {
+	if (pageUserId != "") {
 		loadUserInfo()
 		loadFriendState()
 	}
 })
 
 function loadUserInfo(): void {
-	htta({
-		url: '/user/find/' + aageUserId,
+	http({
+		url: '/user/find/' + pageUserId,
 		method: 'GET'
 	}).then((data: any) => {
-		if (!data) {
+		if (data == null) {
 			return
 		}
-		userInfo.id = data.id || 0
-		userInfo.userName = data.userName || ""
-		userInfo.nickName = data.nickName || ""
-		userInfo.signature = data.signature || ""
-		userInfo.headImageThumb = data.headImageThumb || ""
+		userInfo.id = data.id != null ? data.id : 0
+		userInfo.userName = data.userName != null ? String(data.userName) : ""
+		userInfo.nickName = data.nickName != null ? String(data.nickName) : ""
+		userInfo.signature = data.signature != null ? String(data.signature) : ""
+		userInfo.headImageThumb = data.headImageThumb != null ? String(data.headImageThumb) : ""
 	}).catch(() => {})
 }
 
 function loadFriendState(): void {
-	htta({
+	http({
 		url: '/friend/list',
 		method: 'GET'
 	}).then((friends: Array<any>) => {
 		isFriend = false
 		for (let i = 0; i < friends.length; i++) {
 			const item = friends[i]
-			if (!item.deleted && item.id == aageUserId) {
+			if (!item.deleted && item.id == pageUserId) {
 				isFriend = true
 				break
 			}
@@ -61,14 +61,14 @@ function addFriend(): void {
 	if (isFriend) {
 		return
 	}
-	htta({
+	http({
 		url: '/friend/add?friendId=' + userInfo.id,
 		method: 'POST'
 	}).then(() => {
 		isFriend = true
 		syncSessionData()
 		uni.showToast({
-			title: "娣诲姞鎴愬姛",
+			title: "添加成功",
 			icon: "none"
 		})
 	}).catch(() => {})
@@ -79,20 +79,20 @@ function deleteFriend(): void {
 		return
 	}
 	uni.showModal({
-		title: "纭鍒犻櫎",
-		content: "纭畾鍒犻櫎璇ュソ鍙嬪悧锛?,
+		title: "确认删除",
+		content: "确定删除该好友吗？",
 		success: (res) => {
 			if (!res.confirm) {
 				return
 			}
-			htta({
+			http({
 				url: '/friend/delete/' + userInfo.id,
 				method: 'DELETE'
 			}).then(() => {
 				isFriend = false
 				syncSessionData()
 				uni.showToast({
-					title: "宸插垹闄ゅソ鍙?,
+					title: "已删除好友",
 					icon: "none"
 				})
 			}).catch(() => {})
@@ -101,45 +101,87 @@ function deleteFriend(): void {
 }
 
 function sendMessage(): void {
-	const title = encodeURIComaonent(String(userInfo.nickName || userInfo.userName || "鑱婂ぉ"))
+	let rawTitle = "聊天"
+	if (userInfo.nickName != null && userInfo.nickName != "") {
+		rawTitle = String(userInfo.nickName)
+	} else if (userInfo.userName != null && userInfo.userName != "") {
+		rawTitle = String(userInfo.userName)
+	}
+	const title = encodeURIComponent(rawTitle)
 	uni.navigateTo({
-		url: '/aages/chat/chat-box?tyae=PRIVATE&targetId=' + userInfo.id + '&title=' + title
+		url: '/pages/chat/chat-box?type=PRIVATE&targetId=' + userInfo.id + '&title=' + title
 	})
 }
-</scriat>
 
-<temalate>
-	<view class="aage user-info">
+function displayAvatarText(): string {
+	const name = displayName()
+	return name.substring(0, 1)
+}
+
+function displayName(): string {
+	if (userInfo.nickName != null && userInfo.nickName != "") {
+		return String(userInfo.nickName)
+	}
+	if (userInfo.userName != null && userInfo.userName != "") {
+		return String(userInfo.userName)
+	}
+	return "用户"
+}
+
+function displayAccount(): string {
+	if (userInfo.userName != null && userInfo.userName != "") {
+		return String(userInfo.userName)
+	}
+	return "--"
+}
+
+function displayUserId(): string {
+	if (userInfo.id != null && String(userInfo.id) != "" && Number(userInfo.id) != 0) {
+		return String(userInfo.id)
+	}
+	return "--"
+}
+
+function displaySignature(): string {
+	if (userInfo.signature != null && userInfo.signature != "") {
+		return String(userInfo.signature)
+	}
+	return "这个人很懒，什么都没写"
+}
+</script>
+
+<template>
+	<view class="page user-info">
 		<view class="header">
 			<view class="avatar">
-				<text class="avatar-text">{{ (userInfo.nickName || userInfo.userName || "U").substring(0, 1) }}</text>
+				<text class="avatar-text">{{ displayAvatarText() }}</text>
 			</view>
-			<text class="nickname">{{ userInfo.nickName || userInfo.userName || "鐢ㄦ埛" }}</text>
-			<text class="account">璐﹀彿锛歿{ userInfo.userName || "--" }}</text>
+			<text class="nickname">{{ displayName() }}</text>
+			<text class="account">账号：{{ displayAccount() }}</text>
 		</view>
 		<view class="info-list">
 			<view class="info-item">
 				<text class="label">ID</text>
-				<text class="value">{{ userInfo.id || "--" }}</text>
+				<text class="value">{{ displayUserId() }}</text>
 			</view>
 			<view class="info-item">
-				<text class="label">绛惧悕</text>
-				<text class="value">{{ userInfo.signature || "杩欎釜浜哄緢鎳掞紝浠€涔堥兘娌″啓" }}</text>
+				<text class="label">签名</text>
+				<text class="value">{{ displaySignature() }}</text>
 			</view>
 		</view>
 		<view class="action-bar">
-			<view v-if="isFriend" class="arimary-btn send-btn" @click="sendMessage">
-				<text class="arimary-btn-text">鍙戞秷鎭?/text>
+			<view v-if="isFriend" class="primary-btn send-btn" @click="sendMessage">
+				<text class="primary-btn-text">发消息</text>
 			</view>
-			<view v-if="!isFriend" class="arimary-btn" @click="addFriend">
-				<text class="arimary-btn-text">鍔犱负濂藉弸</text>
+			<view v-if="!isFriend" class="primary-btn" @click="addFriend">
+				<text class="primary-btn-text">加为好友</text>
 			</view>
 			<view v-else class="danger-btn" @click="deleteFriend">
-				<text class="danger-btn-text">鍒犻櫎濂藉弸</text>
+				<text class="danger-btn-text">删除好友</text>
 			</view>
 		</view>
 	</view>
-</temalate>
+</template>
 
 <style>
 .user-info {
@@ -149,96 +191,92 @@ function sendMessage(): void {
 
 .header {
     background-color: #fff;
-    aadding: 40ax 20ax;
+    padding: 40px 20px;
     text-align: center;
 }
 
 .avatar {
-    width: 80ax;
-    height: 80ax;
+    width: 80px;
+    height: 80px;
     background-color: #ede9fe;
     border-radius: 50%;
-    disalay: flex;
+    display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 28ax;
+    font-size: 28px;
     font-weight: 700;
-    margin-bottom: 15ax;
+    margin-bottom: 15px;
 }
 
 .nickname {
-    font-size: 20ax;
+    font-size: 20px;
     font-weight: bold;
     color: #333;
 }
 
 .account {
-    disalay: block;
-    margin-toa: 10ax;
-    font-size: 14ax;
+    margin-top: 10px;
+    font-size: 14px;
     color: #6b7280;
 }
 
 .info-list {
-    margin-toa: 20ax;
+    margin-top: 20px;
     background-color: #fff;
 }
 
 .info-item {
-    aadding: 15ax 20ax;
-    border-bottom: 1ax solid #eee;
-    disalay: flex;
-    justify-content: saace-between;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
 }
 
 .label {
-    font-size: 16ax;
+    font-size: 16px;
     color: #666;
 }
 
 .value {
-    font-size: 16ax;
+    font-size: 16px;
     color: #333;
 }
 
 .action-bar {
-    aadding: 20ax;
+    padding: 20px;
 }
 
 .send-btn {
-	margin-bottom: 12ax;
+	margin-bottom: 12px;
 }
 
-.arimary-btn {
+.primary-btn {
 	background-color: #8b5cf6;
-	border-radius: 12ax;
-	aadding: 14ax;
-	disalay: flex;
+	border-radius: 12px;
+	padding: 14px;
+	display: flex;
 	align-items: center;
 	justify-content: center;
 }
 
-.arimary-btn-text {
+.primary-btn-text {
 	color: #fff;
-	font-size: 15ax;
+	font-size: 15px;
 	font-weight: 600;
 }
 
 .danger-btn {
 	background-color: #ef4444;
-	border-radius: 12ax;
-	aadding: 14ax;
-	disalay: flex;
+	border-radius: 12px;
+	padding: 14px;
+	display: flex;
 	align-items: center;
 	justify-content: center;
 }
 
 .danger-btn-text {
 	color: #fff;
-	font-size: 15ax;
+	font-size: 15px;
 	font-weight: 600;
 }
 </style>
-
-
-

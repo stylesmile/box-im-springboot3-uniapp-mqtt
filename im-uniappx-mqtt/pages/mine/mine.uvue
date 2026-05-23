@@ -1,4 +1,4 @@
-﻿<script setup lang="uts">
+<script setup lang="uts">
 import http from '../../common/request.js'
 import { exitAppSession } from '../../store/index.uts'
 
@@ -25,10 +25,10 @@ function loadUserInfo(): void {
 		if (!data) {
 			return
 		}
-		userInfo.userName = data.userName || ""
-		userInfo.nickName = data.nickName || ""
-		userInfo.signature = data.signature || ""
-		userInfo.headImage = data.headImage || ""
+		userInfo.userName = data.userName !== undefined && data.userName !== null ? data.userName : ""
+		userInfo.nickName = data.nickName !== undefined && data.nickName !== null ? data.nickName : ""
+		userInfo.signature = data.signature !== undefined && data.signature !== null ? data.signature : ""
+		userInfo.headImage = data.headImage !== undefined && data.headImage !== null ? data.headImage : ""
 	}).catch(() => {})
 }
 
@@ -46,8 +46,8 @@ function modifyPassword(): void {
 
 function logout(): void {
 	uni.showModal({
-		title: "纭閫€鍑?,
-		content: "閫€鍑哄悗闇€瑕侀噸鏂扮櫥褰曪紝鏄惁缁х画锛?,
+		title: "确认退出",
+		content: "退出后需要重新登录，是否继续？",
 		success: (res) => {
 			if (!res.confirm) {
 				return
@@ -72,12 +72,12 @@ function getAvatarLetter(): string {
 					<text class="avatar-letter">{{ getAvatarLetter() }}</text>
 				</view>
 			</view>
-			<text class="nickname">{{ userInfo.nickName || userInfo.userName || "鏈櫥褰? }}</text>
+			<text class="nickname">{{ userInfo.nickName || userInfo.userName || "未登录" }}</text>
 			<text class="account">@{{ userInfo.userName || "--" }}</text>
 			<text class="signature" v-if="userInfo.signature">{{ userInfo.signature }}</text>
-			<text class="signature hint" v-else>杩欎釜浜哄緢鎳掞紝浠€涔堥兘娌″啓</text>
+			<text class="signature hint" v-else>这个人很懒，什么都没写</text>
 			<view class="edit-profile-btn" @click="editProfile">
-				<text class="edit-profile-text">缂栬緫璧勬枡</text>
+				<text class="edit-profile-text">编辑资料</text>
 			</view>
 		</view>
 
@@ -86,27 +86,27 @@ function getAvatarLetter(): string {
 				<view class="menu-item" @click="modifyPassword">
 					<view class="menu-item-left">
 						<view class="menu-icon-wrap icon-password">
-							<text class="menu-icon">馃攽</text>
+							<text class="menu-icon">P</text>
 						</view>
-						<text class="menu-label">淇敼瀵嗙爜</text>
+						<text class="menu-label">修改密码</text>
 					</view>
-					<text class="menu-arrow">鈥?/text>
+					<text class="menu-arrow">></text>
 				</view>
 				<view class="menu-divider"></view>
 				<view class="menu-item" @click="logout">
 					<view class="menu-item-left">
 						<view class="menu-icon-wrap icon-logout">
-							<text class="menu-icon">馃毆</text>
+							<text class="menu-icon">L</text>
 						</view>
-						<text class="menu-label danger-text">閫€鍑虹櫥褰?/text>
+						<text class="menu-label danger-text">退出登录</text>
 					</view>
-					<text class="menu-arrow">鈥?/text>
+					<text class="menu-arrow">></text>
 				</view>
 			</view>
 		</view>
 
 		<view class="app-version">
-			<text class="version-text">鐩掑瓙IM v1.0</text>
+			<text class="version-text">盒子IM v1.0</text>
 		</view>
 	</view>
 </template>

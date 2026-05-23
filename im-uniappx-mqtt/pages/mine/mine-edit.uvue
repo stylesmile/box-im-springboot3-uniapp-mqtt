@@ -1,4 +1,4 @@
-﻿<script setup lang="uts">
+<script setup lang="uts">
 import http from '../../common/request.js'
 import { syncSessionData } from '../../store/index.uts'
 
@@ -20,14 +20,22 @@ function loadUserInfo(): void {
 		url: '/user/self',
 		method: 'GET'
 	}).then((data: any) => {
-		userInfo = data
+		if (data == null) {
+			return
+		}
+		userInfo.id = data.id !== undefined && data.id !== null ? data.id : 0
+		userInfo.userName = data.userName !== undefined && data.userName !== null ? data.userName : ""
+		userInfo.nickName = data.nickName !== undefined && data.nickName !== null ? data.nickName : ""
+		userInfo.signature = data.signature !== undefined && data.signature !== null ? data.signature : ""
+		userInfo.headImage = data.headImage !== undefined && data.headImage !== null ? data.headImage : ""
+		userInfo.headImageThumb = data.headImageThumb !== undefined && data.headImageThumb !== null ? data.headImageThumb : ""
 	}).catch(() => {})
 }
 
 function save(): void {
-	if (!userInfo.nickName || userInfo.nickName.trim() == "") {
+	if (userInfo.nickName == null || userInfo.nickName.trim() == "") {
 		uni.showToast({
-			title: "璇疯緭鍏ユ樀绉?,
+			title: "请输入昵称",
 			icon: "none"
 		})
 		return
@@ -39,7 +47,7 @@ function save(): void {
 	}).then(() => {
 		syncSessionData()
 		uni.showToast({
-			title: "淇濆瓨鎴愬姛",
+			title: "保存成功",
 			icon: "success"
 		})
 		setTimeout(() => {
@@ -55,24 +63,24 @@ function save(): void {
             <view class="avatar">
                 <text class="avatar-text">{{ (userInfo.nickName || userInfo.userName || "IM").substring(0, 1) }}</text>
             </view>
-            <text class="avatar-tip">uni-app x 鐗堟湰鏆傛湭鎺ュ叆澶村儚涓婁紶</text>
+            <text class="avatar-tip">uni-app x 版本暂未接入头像上传</text>
         </view>
         <view class="form">
             <view class="form-item">
-                <text class="label">璐﹀彿</text>
+                <text class="label">账号</text>
                 <input class="input" type="text" :value="userInfo.userName" disabled />
             </view>
             <view class="form-item">
-                <text class="label">鏄电О</text>
-                <input class="input" type="text" v-model="userInfo.nickName" placeholder="璇疯緭鍏ユ樀绉? />
+                <text class="label">昵称</text>
+                <input class="input" type="text" v-model="userInfo.nickName" placeholder="请输入昵称" />
             </view>
             <view class="form-item">
-                <text class="label">涓€х鍚?/text>
-                <input class="input" type="text" v-model="userInfo.signature" placeholder="璇疯緭鍏ョ鍚? />
+                <text class="label">个性签名</text>
+                <input class="input" type="text" v-model="userInfo.signature" placeholder="请输入签名" />
             </view>
         </view>
         <view class="save-btn" @click="save">
-			<text class="save-btn-text">淇濆瓨</text>
+			<text class="save-btn-text">保存</text>
 		</view>
     </view>
 </template>

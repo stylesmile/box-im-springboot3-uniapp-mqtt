@@ -40,7 +40,7 @@ function openUserInfo(friendId: any): void {
 }
 
 function showFriend(friend: any): boolean {
-	if (!searchText) {
+	if (searchText == '' || searchText.length == 0) {
 		return true
 	}
 	return (friend.nickName && friend.nickName.indexOf(searchText) >= 0) || (friend.userName && friend.userName.indexOf(searchText) >= 0)
@@ -50,9 +50,9 @@ function showFriend(friend: any): boolean {
 <template>
 	<view class="page friend">
 		<view class="toolbar">
-			<input class="search-input" type="text" v-model="searchText" placeholder="鎼滅储濂藉弸鏄电О鎴栬处鍙? />
+			<input class="search-input" type="text" v-model="searchText" placeholder="搜索好友昵称或账号" />
 			<view class="add-btn" @click="addFriend">
-				<text class="add-text">+ 娣诲姞濂藉弸</text>
+				<text class="add-text">+ 添加好友</text>
 			</view>
 		</view>
 
@@ -60,13 +60,13 @@ function showFriend(friend: any): boolean {
 			<view v-for="friend in friendList" :key="friend.id" v-show="showFriend(friend)" class="friend-item" @click="openUserInfo(friend.id)">
 				<view class="friend-main">
 					<text class="friend-name">{{ friend.nickName || friend.userName }}</text>
-					<text class="friend-sub">璐﹀彿锛歿{ friend.userName || friend.id }}</text>
+					<text class="friend-sub">账号：{{ friend.userName || friend.id }}</text>
 				</view>
-				<text class="friend-status" :class="friend.online ? 'online' : 'offline'">{{ friend.online ? '鍦ㄧ嚎' : '绂荤嚎' }}</text>
+				<text class="friend-status" :class="friend.online ? 'online' : 'offline'">{{ friend.online ? '在线' : '离线' }}</text>
 			</view>
 
 			<view v-if="friendList.length == 0" class="empty-state">
-				<text class="empty-text">鏆傛棤濂藉弸锛屽揩鍘绘坊鍔犲惂</text>
+				<text class="empty-text">暂无好友，快去添加吧</text>
 			</view>
 		</scroll-view>
 	</view>

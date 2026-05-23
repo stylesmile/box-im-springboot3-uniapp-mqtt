@@ -53,7 +53,7 @@ function canKick(member: any): boolean {
 }
 
 function showMember(member: any): boolean {
-	if (!searchText) {
+	if (searchText == '' || searchText.length == 0) {
 		return true
 	}
 	return member.showNickName && member.showNickName.indexOf(searchText) >= 0

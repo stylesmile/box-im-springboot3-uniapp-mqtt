@@ -1,4 +1,4 @@
-﻿<script setup lang="uts">
+<script setup lang="uts">
 import http from '../../common/request.js'
 
 var searchText: string = ""
@@ -40,7 +40,7 @@ function openGroup(groupId: any): void {
 }
 
 function showGroup(group: any): boolean {
-	if (!searchText) {
+	if (searchText == '' || searchText.length == 0) {
 		return true
 	}
 	return group.name && group.name.indexOf(searchText) >= 0
@@ -50,23 +50,23 @@ function showGroup(group: any): boolean {
 <template>
 	<view class="page group">
 		<view class="toolbar">
-			<input class="search-input" type="text" v-model="searchText" placeholder="鎼滅储缇よ亰鍚嶇О" />
+			<input class="search-input" type="text" v-model="searchText" placeholder="搜索群聊名称" />
 			<view class="create-btn" @click="createGroup">
-				<text class="create-text">+ 寤虹兢</text>
+				<text class="create-text">+ 创建</text>
 			</view>
 		</view>
 
 		<scroll-view class="list-box" scroll-y="true">
 			<view v-for="group in groupList" :key="group.id" v-show="showGroup(group)" class="group-item" @click="openGroup(group.id)">
 				<view class="group-main">
-					<text class="group-name">{{ group.showGroupName || group.name }}</text>
-					<text class="group-sub">缇D锛歿{ group.id }}</text>
+					<text class="group-name">{{ group.showGroupName !== undefined && group.showGroupName !== null ? group.showGroupName : (group.name !== undefined && group.name !== null ? group.name : '') }}</text>
+					<text class="group-sub">群ID：{{ group.id }}</text>
 				</view>
 				<text class="group-arrow">></text>
 			</view>
 
 			<view v-if="groupList.length == 0" class="empty-state">
-				<text class="empty-text">鏆傛棤缇よ亰锛岀偣鍑诲彸涓婅鍒涘缓</text>
+				<text class="empty-text">暂无群聊，点击右上角创建</text>
 			</view>
 		</scroll-view>
 	</view>
@@ -156,5 +156,3 @@ function showGroup(group: any): boolean {
 	font-size: 16px;
 }
 </style>
-
-

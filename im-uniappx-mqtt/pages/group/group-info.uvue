@@ -1,4 +1,4 @@
-﻿<script setup lang="uts">
+<script setup lang="uts">
 import http from '../../common/request.js'
 import { syncSessionData } from '../../store/index.uts'
 
@@ -43,11 +43,11 @@ function loadGroupInfo(): void {
 		if (data == null) {
 			return
 		}
-		group.id = data.id || 0
-		group.name = data.name || ""
-		group.notice = data.notice || ""
-		group.ownerId = data.ownerId || 0
-		group.showGroupName = data.showGroupName || ""
+		group.id = data.id !== undefined && data.id !== null ? data.id : 0
+		group.name = data.name !== undefined && data.name !== null ? data.name : ""
+		group.notice = data.notice !== undefined && data.notice !== null ? data.notice : ""
+		group.ownerId = data.ownerId !== undefined && data.ownerId !== null ? data.ownerId : 0
+		group.showGroupName = data.showGroupName !== undefined && data.showGroupName !== null ? data.showGroupName : ""
 	}).catch(() => {})
 }
 
@@ -89,7 +89,7 @@ function editGroup(): void {
 }
 
 function sendMessage(): void {
-	const title = encodeURIComponent(String(group.showGroupName || group.name || "群聊"))
+	const title = encodeURIComponent(String(group.showGroupName !== undefined && group.showGroupName !== null ? group.showGroupName : (group.name !== undefined && group.name !== null ? group.name : "群聊")))
 	uni.navigateTo({
 		url: '/pages/chat/chat-box?type=GROUP&targetId=' + groupId + '&title=' + title
 	})
@@ -129,15 +129,15 @@ function quitGroup(): void {
 	<view class="page group-info">
 		<view class="header">
 			<view class="group-avatar">
-				<text class="avatar-text">{{ (group.name || "G").substring(0, 1) }}</text>
+				<text class="avatar-text">{{ (group.name !== undefined && group.name !== null ? group.name : "G").substring(0, 1) }}</text>
 			</view>
-			<text class="group-name">{{ group.name || "群聊" }}</text>
-			<text class="group-notice">{{ group.notice || "暂无群公告" }}</text>
+			<text class="group-name">{{ group.name !== undefined && group.name !== null ? group.name : "群聊" }}</text>
+			<text class="group-notice">{{ group.notice !== undefined && group.notice !== null ? group.notice : "暂无群公告" }}</text>
 		</view>
 		<view class="info-list">
 			<view class="info-item">
 				<text class="label">群ID</text>
-				<text class="value">{{ group.id || "--" }}</text>
+				<text class="value">{{ group.id !== undefined && group.id !== null ? group.id : "--" }}</text>
 			</view>
 			<view class="info-item">
 				<text class="label">成员数</text>
@@ -153,7 +153,7 @@ function quitGroup(): void {
 			<view class="member-list">
 				<view v-for="(member, index) in groupMembers" :key="member.userId" v-show="index < 8" class="member-item">
 					<view class="member-avatar">
-						<text class="member-avatar-text">{{ (member.showNickName || "M").substring(0, 1) }}</text>
+						<text class="member-avatar-text">{{ (member.showNickName !== undefined && member.showNickName !== null ? member.showNickName : "M").substring(0, 1) }}</text>
 					</view>
 					<text class="member-name">{{ member.showNickName }}</text>
 				</view>
