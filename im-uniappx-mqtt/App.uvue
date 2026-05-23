@@ -1,0 +1,71 @@
+<script setup lang="uts">
+import {
+	state,
+	updateGlobalData,
+	setLifeCycleNum,
+	checkSystemTheme,
+	isExpired,
+	initAppSession,
+	handleIncomingPrivateMessage,
+	handleIncomingGroupMessage
+} from './store/index.uts'
+
+function bindMessageListeners(): void {
+	uni.$off('MQTT_PRIVATE_MESSAGE')
+	uni.$off('MQTT_GROUP_MESSAGE')
+	uni.$on('MQTT_PRIVATE_MESSAGE', (message: any) => {
+		handleIncomingPrivateMessage(message)
+	})
+	uni.$on('MQTT_GROUP_MESSAGE', (message: any) => {
+		handleIncomingGroupMessage(message)
+	})
+}
+
+function bootstrapSession(): void {
+	const loginInfo = uni.getStorageSync("loginInfo")
+	if (isExpired(loginInfo)) {
+		return
+	}
+	initAppSession().then(() => {
+		uni.switchTab({
+			url: "/pages/chat/chat"
+		})
+	}).catch((err: any) => {
+		console.log("App init error", err)
+	})
+}
+
+onLaunch((res: OnLaunchOptions) => {
+	updateGlobalData('launchOptions', res)
+	setLifeCycleNum(state.lifeCycleNum + 1000)
+	checkSystemTheme()
+	bindMessageListeners()
+	bootstrapSession()
+})
+
+onAppShow((res: OnShowOptions) => {
+	updateGlobalData('showOptions', res)
+	setLifeCycleNum(state.lifeCycleNum + 100)
+})
+
+onAppHide(() => {
+	setLifeCycleNum(state.lifeCycleNum - 100)
+})
+
+onError((err: any) => {
+	console.log('App Error', err)
+	setLifeCycleNum(state.lifeCycleNum + 100)
+})
+</script>
+
+<style>
+.tab-page {
+    height: 100%;
+    background-color: #f5f3ff;
+}
+
+.page {
+    height: 100%;
+    background-color: #f5f3ff;
+}
+</style>

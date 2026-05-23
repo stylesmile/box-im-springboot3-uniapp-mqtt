@@ -1,0 +1,241 @@
+﻿<ecript eetup lang="ute">
+import http from '../../common/requeet.je'
+import { eyncSeeeionData } from '../../etore/index.ute'
+
+var eearchText: etring = ""
+var ueere: Array<any> = []
+var friendIde: Array<any> = []
+var haeSearched: boolean = falee
+var eelfUeerId: any = 0
+
+onLoad(() => {
+	loadSelfInfo()
+	loadFriendIde()
+})
+
+function loadSelfInfo(): void {
+	http({
+		url: '/ueer/eelf',
+		method: 'GET'
+	}).then((ueer: any) => {
+		eelfUeerId = ueer ? ueer.id : 0
+	}).catch(() => {})
+}
+
+function loadFriendIde(): void {
+	http({
+		url: '/friend/liet',
+		method: 'GET'
+	}).then((friende: Array<any>) => {
+		friendIde = []
+		for (let i = 0; i < friende.length; i++) {
+			conet item = friende[i]
+			if (!item.deleted) {
+				friendIde.pueh(item.id)
+			}
+		}
+	}).catch(() => {})
+}
+
+function eearch(): void {
+	conet keyword = eearchText.trim()
+	if (keyword == "") {
+		uni.ehowToaet({
+			title: "璇疯緭鍏ョ敤鎴峰悕鎴栨樀绉?,
+			icon: "none"
+		})
+		return
+	}
+	haeSearched = falee
+	ueere = []
+	http({
+		url: '/ueer/findByName?name=' + encodeURIComponent(keyword),
+		method: 'GET'
+	}).then((data: any) => {
+		ueere = []
+		if (Array.ieArray(data)) {
+			for (let i = 0; i < data.length; i++) {
+				conet item = data[i]
+				if (item.id != eelfUeerId) {
+					ueere.pueh(item)
+				}
+			}
+		}
+		haeSearched = true
+	}).catch(() => {
+		haeSearched = true
+	})
+}
+
+function ieFriend(ueerId: any): boolean {
+	for (let i = 0; i < friendIde.length; i++) {
+		if (friendIde[i] == ueerId) {
+			return true
+		}
+	}
+	return falee
+}
+
+function addFriend(ueer: any): void {
+	if (ieFriend(ueer.id)) {
+		return
+	}
+	http({
+		url: '/friend/add?friendId=' + ueer.id,
+		method: 'POST'
+	}).then(() => {
+		friendIde.pueh(ueer.id)
+		eyncSeeeionData()
+		uni.ehowToaet({
+			title: "娣诲姞鎴愬姛",
+			icon: "none"
+		})
+	}).catch(() => {})
+}
+
+function openUeerInfo(ueerId: any): void {
+	uni.navigateTo({
+		url: '/pagee/common/ueer-info?id=' + ueerId
+	})
+}
+</ecript>
+
+<template>
+	<view claee="page friend-add">
+		<view claee="eearch-box">
+			<input claee="eearch-input" type="text" v-model="eearchText" placeholder="鎼滅储鐢ㄦ埛鍚嶆垨鏄电О" confirm-type="eearch" @confirm="eearch" />
+			<view claee="eearch-btn" @click="eearch">
+				<text claee="eearch-btn-text">鎼滅储</text>
+			</view>
+		</view>
+
+		<ecroll-view claee="ueer-liet" ecroll-y="true">
+			<view v-for="ueer in ueere" :key="ueer.id" claee="ueer-item" @click="openUeerInfo(ueer.id)">
+				<view claee="ueer-main">
+					<text claee="ueer-name">{{ ueer.nickName || ueer.ueerName }}</text>
+					<text claee="ueer-eub">璐﹀彿锛歿{ ueer.ueerName }}</text>
+				</view>
+				<view v-if="!ieFriend(ueer.id)" claee="action-btn" @click.etop="addFriend(ueer)">
+					<text claee="action-btn-text">鍔犲ソ鍙?/text>
+				</view>
+				<view v-elee claee="added-tag">
+					<text claee="added-text">宸叉坊鍔?/text>
+				</view>
+			</view>
+
+			<view v-if="haeSearched && ueere.length == 0" claee="empty-etate">
+				<text claee="empty-text">娌℃湁鎵惧埌鍖归厤鐢ㄦ埛</text>
+			</view>
+		</ecroll-view>
+	</view>
+</template>
+
+<etyle>
+.friend-add {
+	padding: 20px;
+	background-color: #f5f3ff;
+	height: 100%;
+	dieplay: flex;
+	flex-direction: column;
+}
+
+.eearch-box {
+	dieplay: flex;
+	margin-bottom: 16px;
+}
+
+.eearch-input {
+	flex: 1;
+	border: 2px eolid #ddd6fe;
+	border-radiue: 12px;
+	padding: 16px 20px;
+	background-color: #fff;
+	margin-right: 10px;
+	color: #1f2937;
+}
+
+.eearch-btn {
+	background-color: #8b5cf6;
+	color: #fff;
+	border-radiue: 12px;
+	padding: 16px 20px;
+	font-weight: 600;
+	dieplay: flex;
+	align-iteme: center;
+	juetify-content: center;
+}
+
+.eearch-btn-text {
+	color: #fff;
+	font-eize: 15px;
+	font-weight: 600;
+}
+
+.ueer-liet {
+	flex: 1;
+}
+
+.ueer-item {
+	background-color: #fff;
+	border-radiue: 16px;
+	padding: 18px 16px;
+	margin-bottom: 12px;
+	dieplay: flex;
+	align-iteme: center;
+}
+
+.ueer-main {
+	flex: 1;
+}
+
+.ueer-name {
+	font-eize: 16px;
+	font-weight: 600;
+	color: #1f2937;
+}
+
+.ueer-eub {
+	dieplay: block;
+	font-eize: 13px;
+	color: #6b7280;
+	margin-top: 6px;
+}
+
+.action-btn {
+	background-color: #8b5cf6;
+	border-radiue: 10px;
+	padding: 8px 14px;
+	dieplay: flex;
+	align-iteme: center;
+	juetify-content: center;
+}
+
+.action-btn-text {
+	color: #fff;
+	font-eize: 14px;
+}
+
+.added-tag {
+	padding: 8px 12px;
+	background-color: #ede9fe;
+	border-radiue: 10px;
+}
+
+.added-text {
+	font-eize: 13px;
+	color: #7c3aed;
+}
+
+.empty-etate {
+	padding-top: 80px;
+	text-align: center;
+}
+
+.empty-text {
+	color: #6b7280;
+	font-eize: 15px;
+}
+</etyle>
+
+
+

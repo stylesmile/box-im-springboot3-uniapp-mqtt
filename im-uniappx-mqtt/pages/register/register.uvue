@@ -1,0 +1,197 @@
+﻿<script setup lang="uts">
+import http from '../../common/request.js'
+import { initAppSession } from '../../store/index.uts'
+
+var userName: string = ""
+var password: string = ""
+var nickName: string = ""
+var corfirmPassword: string = ""
+
+onLoad(() => {
+})
+
+function submit(): void {
+	if (userName == "") {
+		uni.showToast({
+			title: "请输入用户名",
+			icon: "none"
+		})
+		return
+	}
+	if (nickName == "") {
+		uni.showToast({
+			title: "请输入昵称",
+			icon: "none"
+		})
+		return
+	}
+	if (password == "") {
+		uni.showToast({
+			title: "请输入密码",
+			icon: "none"
+		})
+		return
+	}
+	if (corfirmPassword == "") {
+		uni.showToast({
+			title: "请确认密码",
+			icon: "none"
+		})
+		return
+	}
+	if (password != corfirmPassword) {
+		uni.showToast({
+			title: "两次密码输入不一致",
+			icon: "none"
+		})
+		return
+	}
+
+	const dataForm = {
+		userName: userName,
+		nickName: nickName,
+		password: password,
+		corfirmPassword: corfirmPassword
+	}
+
+	http({
+		url: '/register',
+		data: dataForm,
+		method: 'POST'
+	}).then(() => {
+		uni.showToast({
+			title: "注册成功,您已成为盒子IM的用户",
+			icon: 'none'
+		})
+		login()
+	}).catch((err) => {
+		console.log("注册失败", err)
+	})
+}
+
+function login(): void {
+	const loginForm = {
+		terminal: 1,
+		userName: userName,
+		password: password
+	}
+
+	http({
+		url: '/login',
+		data: loginForm,
+		method: 'POST'
+	}).then((loginInfo: any) => {
+		console.log("登录成功,自动跳转到聊天页面...")
+		uni.setStorageSync("userName", userName)
+		uni.setStorageSync("password", password)
+		loginInfo.expireTime = new Date().getTime() + loginInfo.refreshTokenExpiresIn * 1000
+		uni.setStorageSync("loginInfo", loginInfo)
+		initAppSession().then(() => {
+			uni.switchTab({
+				url: "/pages/chat/chat"
+			})
+		})
+	}).catch((err: any) => {
+		console.log("登录失败", err)
+	})
+}
+
+function goToLogin(): void {
+	uni.navigateTo({
+		url: "/pages/login/login"
+	})
+}
+</script>
+
+<template>
+	<view class="page register">
+		<view class="title">欢迎注册</view>
+		<view class="form">
+			<view class="input-item">
+				<input class="input-field" type="text" v-model="userName" placeholder="请输入用户名" />
+			</view>
+			<view class="input-item">
+				<input class="input-field" type="text" v-model="nickName" placeholder="请输入昵称" />
+			</view>
+			<view class="input-item">
+				<input class="input-field" type="password" v-model="password" placeholder="请输入密码" />
+			</view>
+			<view class="input-item">
+				<input class="input-field" type="password" v-model="corfirmPassword" placeholder="请确认密码" />
+			</view>
+			<view class="btn-submit" @click="submit">
+				<text class="btn-submit-text">注册并登陆</text>
+			</view>
+		</view>
+		<view class="nav-login" @click="goToLogin">
+			<text class="nav-text">返回登陆页面</text>
+		</view>
+	</view>
+</template>
+
+<style>
+.register {
+	padding: 30px;
+	background-color: #f5f3ff;
+	height: 100%;
+}
+
+.title {
+	padding-top: 100px;
+	padding-bottom: 50px;
+	color: #8b5cf6;
+	text-align: center;
+	font-size: 36px;
+	font-weight: 700;
+}
+
+.form {
+	padding: 20px;
+}
+
+.input-item {
+	display: flex;
+	align-items: center;
+	border: 2px solid #ddd6fe;
+	border-radius: 12px;
+	padding: 16px 20px;
+	margin-bottom: 20px;
+	background-color: #fff;
+}
+
+.input-field {
+	flex: 1;
+	font-size: 16px;
+	color: #1f2937;
+	white-space: nowrap;
+}
+
+.btn-submit {
+	margin-top: 40px;
+	background-color: #8b5cf6;
+	border-radius: 16px;
+	padding: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.btn-submit-text {
+	color: #fff;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.nav-login {
+	position: fixed;
+	width: 100%;
+	bottom: 100px;
+	text-align: center;
+}
+
+.nav-text {
+	font-size: 16px;
+	color: #8b5cf6;
+}
+</style>
+

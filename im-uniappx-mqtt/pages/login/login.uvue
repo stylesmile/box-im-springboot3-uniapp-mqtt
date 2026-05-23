@@ -1,0 +1,337 @@
+﻿<script setup lang="uts">
+import http from '../../common/request.js'
+import { initAppSession } from '../../store/index.uts'
+
+var userName: string = ""
+var password: string = ""
+
+onLoad(() => {
+	userName = uni.getStorageSync("userName") as string || ""
+	password = uni.getStorageSync("password") as string || ""
+})
+
+function submit(): void {
+	if (userName == "") {
+		uni.showToast({
+			title: "请输入用户名",
+			icon: "none"
+		})
+		return
+	}
+	if (password == "") {
+		uni.showToast({
+			title: "请输入密码",
+			icon: "none"
+		})
+		return
+	}
+
+	const loginForm = {
+		terminal: 1,
+		userName: userName,
+		password: password
+	}
+
+	http({
+		url: '/login',
+		data: loginForm,
+		method: 'POST'
+	}).then((loginInfo: any) => {
+		console.log("登录成功,自动跳转到聊天页面...")
+		uni.setStorageSync("userName", userName)
+		uni.setStorageSync("password", password)
+		loginInfo.expireTime = new Date().getTime() + loginInfo.refreshTokenExpiresIn * 1000
+		uni.setStorageSync("loginInfo", loginInfo)
+		initAppSession().then(() => {
+			uni.switchTab({
+				url: "/pages/chat/chat"
+			})
+		}).catch(() => {
+			uni.switchTab({
+				url: "/pages/chat/chat"
+			})
+		})
+	}).catch((err: any) => {
+		console.log("登录失败", err)
+		uni.showToast({
+			title: "登录失败，请检查账号密码",
+			icon: "none"
+		})
+	})
+}
+
+function goToRegister(): void {
+	uni.navigateTo({
+		url: "/pages/register/register"
+	})
+}
+</script>
+
+<template>
+	<view class="login">
+		<view class="content">
+			<view class="logo-section">
+				<view class="logo-container">
+					<text class="logo-text">IM</text>
+				</view>
+				<!-- <text class="app-name">IM</text> -->
+				<text class="tagline">让沟通更简单</text>
+			</view>
+
+			<view class="form-card">
+				<text class="form-title">欢迎回来</text>
+				<text class="form-subtitle">请登录您的账号</text>
+
+				<view class="form">
+					<view class="input-wrapper">
+						<input
+							class="input-field"
+							type="text"
+							v-model="userName"
+							placeholder="请输入用户名"
+							placeholder-class="input-placeholder"
+						/>
+					</view>
+
+					<view class="input-wrapper">
+						<input
+							class="input-field"
+							type="password"
+							v-model="password"
+							placeholder="请输入密码"
+							placeholder-class="input-placeholder"
+						/>
+					</view>
+
+					<view class="forgot-password">
+						<text class="forgot-text">忘记密码？</text>
+					</view>
+
+					<view class="btn-submit" @click="submit">
+						<text class="btn-text">登 录</text>
+					</view>
+
+
+
+				</view>
+			</view>
+
+			<view class="register-link" @click="goToRegister">
+				<text class="link-text">还没有账号？</text>
+				<text class="link-action">立即注册</text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<style>
+.login {
+	background-color: #f5f3ff;
+	height: 100%;
+}
+
+.content {
+	padding: 60px 28px 40px;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.logo-section {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	margin-bottom: 40px;
+}
+
+.logo-container {
+	width: 100px;
+	height: 100px;
+	background-color: #8b5cf6;
+	border-radius: 28px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-bottom: 20px;
+}
+
+.logo-text {
+	font-size: 48px;
+	font-weight: 700;
+	color: #ffffff;
+}
+
+.app-name {
+	font-size: 32px;
+	font-weight: 700;
+	color: #1f2937;
+	margin-bottom: 8px;
+	text-align: center;
+}
+
+.tagline {
+	font-size: 14px;
+	color: #6b7280;
+	text-align: center;
+}
+
+.form-card {
+	background-color: #ffffff;
+	border-radius: 24px;
+	padding: 32px 28px;
+}
+
+.form-title {
+	font-size: 24px;
+	font-weight: 700;
+	color: #1f2937;
+	text-align: center;
+	margin-bottom: 6px;
+}
+
+.form-subtitle {
+	font-size: 14px;
+	color: #6b7280;
+	text-align: center;
+	margin-bottom: 30px;
+}
+
+.form {
+	display: flex;
+	flex-direction: column;
+}
+
+.input-wrapper {
+	display: flex;
+	align-items: center;
+	background-color: #f5f3ff;
+	border: 2px solid #ddd6fe;
+	border-radius: 16px;
+	padding: 16px 20px;
+	margin-bottom: 16px;
+}
+
+.input-icon-wrapper {
+	width: 40px;
+	height: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-right: 12px;
+}
+
+.icon-text {
+	font-size: 20px;
+	font-weight: 700;
+	color: #8b5cf6;
+}
+
+.input-field {
+	flex: 1;
+	font-size: 16px;
+	color: #1f2937;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.input-placeholder {
+	color: #9ca3af;
+}
+
+.forgot-password {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: 24px;
+}
+
+.forgot-text {
+	font-size: 14px;
+	color: #8b5cf6;
+	font-weight: 500;
+}
+
+.btn-submit {
+	background-color: #8b5cf6;
+	border-radius: 16px;
+	padding: 16px;
+	border: none;
+	margin-bottom: 28px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.btn-text {
+	color: #ffffff;
+	font-size: 16px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.divider {
+	display: flex;
+	align-items: center;
+	margin-bottom: 24px;
+}
+
+.divider-line {
+	flex: 1;
+	height: 1px;
+	background-color: #ddd6fe;
+}
+
+.divider-text {
+	padding: 0 16px;
+	font-size: 14px;
+	color: #6b7280;
+}
+
+.social-login {
+	display: flex;
+	justify-content: center;
+}
+
+.social-btn {
+	width: 52px;
+	height: 52px;
+	border-radius: 14px;
+	background-color: #f5f3ff;
+	border: 2px solid #ddd6fe;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-left: 8px;
+	margin-right: 8px;
+}
+
+.social-icon {
+	font-size: 18px;
+	font-weight: 700;
+	color: #6b7280;
+}
+
+.register-link {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	margin-top: 32px;
+	padding: 16px 24px;
+	background-color: #ede9fe;
+	border-radius: 12px;
+	border: 1px solid #ddd6fe;
+}
+
+.link-text {
+	font-size: 14px;
+	color: #4b5563;
+	margin-right: 6px;
+}
+
+.link-action {
+	font-size: 14px;
+	color: #7c3aed;
+	font-weight: 700;
+}
+</style>
+
+

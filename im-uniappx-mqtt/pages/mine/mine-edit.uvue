@@ -1,0 +1,157 @@
+﻿<script setup lang="uts">
+import http from '../../common/request.js'
+import { syncSessionData } from '../../store/index.uts'
+
+var userInfo: any = {
+	id: 0,
+	userName: "",
+	nickName: "",
+	signature: "",
+	headImage: "",
+	headImageThumb: ""
+}
+
+onLoad(() => {
+	loadUserInfo()
+})
+
+function loadUserInfo(): void {
+	http({
+		url: '/user/self',
+		method: 'GET'
+	}).then((data: any) => {
+		userInfo = data
+	}).catch(() => {})
+}
+
+function save(): void {
+	if (!userInfo.nickName || userInfo.nickName.trim() == "") {
+		uni.showToast({
+			title: "璇疯緭鍏ユ樀绉?,
+			icon: "none"
+		})
+		return
+	}
+	http({
+		url: '/user/update',
+		method: 'PUT',
+		data: userInfo
+	}).then(() => {
+		syncSessionData()
+		uni.showToast({
+			title: "淇濆瓨鎴愬姛",
+			icon: "success"
+		})
+		setTimeout(() => {
+			uni.navigateBack()
+		}, 800)
+	}).catch(() => {})
+}
+</script>
+
+<template>
+    <view class="page mine-edit">
+        <view class="avatar-section">
+            <view class="avatar">
+                <text class="avatar-text">{{ (userInfo.nickName || userInfo.userName || "IM").substring(0, 1) }}</text>
+            </view>
+            <text class="avatar-tip">uni-app x 鐗堟湰鏆傛湭鎺ュ叆澶村儚涓婁紶</text>
+        </view>
+        <view class="form">
+            <view class="form-item">
+                <text class="label">璐﹀彿</text>
+                <input class="input" type="text" :value="userInfo.userName" disabled />
+            </view>
+            <view class="form-item">
+                <text class="label">鏄电О</text>
+                <input class="input" type="text" v-model="userInfo.nickName" placeholder="璇疯緭鍏ユ樀绉? />
+            </view>
+            <view class="form-item">
+                <text class="label">涓€х鍚?/text>
+                <input class="input" type="text" v-model="userInfo.signature" placeholder="璇疯緭鍏ョ鍚? />
+            </view>
+        </view>
+        <view class="save-btn" @click="save">
+			<text class="save-btn-text">淇濆瓨</text>
+		</view>
+    </view>
+</template>
+
+<style>
+.mine-edit {
+    padding: 20px;
+    background-color: #f5f3ff;
+    height: 100%;
+}
+
+.avatar-section {
+    text-align: center;
+    padding: 30px 0;
+    background-color: #fff;
+    border-radius: 16px;
+    margin-bottom: 20px;
+}
+
+.avatar {
+    width: 80px;
+    height: 80px;
+    background-color: #ede9fe;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.avatar-tip {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.form {
+    background-color: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.form-item {
+    display: flex;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid #ddd6fe;
+}
+
+.form-item:last-child {
+    border-bottom: none;
+}
+
+.label {
+    width: 80px;
+    font-size: 16px;
+    color: #1f2937;
+}
+
+.input {
+    flex: 1;
+    font-size: 16px;
+    color: #1f2937;
+}
+
+.save-btn {
+	background-color: #8b5cf6;
+	border-radius: 16px;
+	padding: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.save-btn-text {
+	color: #fff;
+	font-size: 16px;
+	font-weight: 600;
+}
+</style>
+

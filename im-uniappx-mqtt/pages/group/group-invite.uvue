@@ -1,0 +1,224 @@
+<script setup lang="uts">
+import http from '../../common/request.js'
+import { syncSessionData } from '../../store/index.uts'
+
+var groupId: string = ""
+var searchText: string = ""
+var friendList: Array<any> = []
+var groupMemberIds: Array<any> = []
+
+onLoad((options: any) => {
+	groupId = options.id != null ? String(options.id) : ""
+	loadGroupMembers()
+	loadFriends()
+})
+
+function loadGroupMembers(): void {
+	http({
+		url: '/group/members/' + groupId,
+		method: 'GET'
+	}).then((members: Array<any>) => {
+		groupMemberIds = []
+		for (let i = 0; i < members.length; i++) {
+			const item = members[i]
+			if (!item.quit) {
+				groupMemberIds.push(item.userId)
+			}
+		}
+	}).catch(() => {})
+}
+
+function loadFriends(): void {
+	http({
+		url: '/friend/list',
+		method: 'GET'
+	}).then((friends: Array<any>) => {
+		friendList = []
+		for (let i = 0; i < friends.length; i++) {
+			const item = friends[i]
+			if (!item.deleted) {
+				item.checked = false
+				friendList.push(item)
+			}
+		}
+	}).catch(() => {})
+}
+
+function isInGroup(userId: any): boolean {
+	for (let i = 0; i < groupMemberIds.length; i++) {
+		if (groupMemberIds[i] == userId) {
+			return true
+		}
+	}
+	return false
+}
+
+function toggleFriend(friend: any): void {
+	if (isInGroup(friend.id)) {
+		return
+	}
+	friend.checked = !friend.checked
+}
+
+function showFriend(friend: any): boolean {
+	if (!searchText) {
+		return true
+	}
+	return (friend.nickName && friend.nickName.indexOf(searchText) >= 0) || (friend.userName && friend.userName.indexOf(searchText) >= 0)
+}
+
+function invite(): void {
+	const friendIds: Array<any> = []
+	for (let i = 0; i < friendList.length; i++) {
+		const item = friendList[i]
+		if (item.checked && !isInGroup(item.id)) {
+			friendIds.push(item.id)
+		}
+	}
+	if (friendIds.length == 0) {
+		uni.showToast({
+			title: "请选择要邀请的好友",
+			icon: "none"
+		})
+		return
+	}
+	http({
+		url: '/group/invite',
+		method: 'POST',
+		data: {
+			groupId: groupId,
+			friendIds: friendIds
+		}
+	}).then(() => {
+		syncSessionData()
+		uni.showToast({
+			title: "邀请成功",
+			icon: "success"
+		})
+		setTimeout(() => {
+			uni.navigateBack()
+		}, 800)
+	}).catch(() => {})
+}
+</script>
+
+<template>
+	<view class="page group-invite">
+		<input class="search-input" type="text" v-model="searchText" placeholder="搜索好友昵称或账号" />
+		<scroll-view class="list-box" scroll-y="true">
+			<view v-for="friend in friendList" :key="friend.id" v-show="showFriend(friend)" class="friend-item" @click="toggleFriend(friend)">
+				<view class="friend-main">
+					<text class="friend-name">{{ friend.nickName || friend.userName }}</text>
+					<text class="friend-sub">账号：{{ friend.userName || friend.id }}</text>
+				</view>
+				<text v-if="isInGroup(friend.id)" class="friend-tag disabled-tag">已在群内</text>
+				<text v-else class="friend-tag" :class="friend.checked ? 'checked-tag' : 'normal-tag'">{{ friend.checked ? '已选择' : '选择' }}</text>
+			</view>
+
+			<view v-if="friendList.length == 0" class="empty-state">
+				<text class="empty-text">暂无好友可邀请</text>
+			</view>
+		</scroll-view>
+		<view class="invite-btn" @click="invite">
+			<text class="invite-btn-text">邀请成员</text>
+		</view>
+	</view>
+</template>
+
+<style>
+.group-invite {
+	padding: 20px;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	background-color: #f5f3ff;
+}
+
+.search-input {
+	border: 2px solid #ddd6fe;
+	border-radius: 12px;
+	padding: 14px 16px;
+	background-color: #fff;
+	color: #1f2937;
+	margin-bottom: 16px;
+}
+
+.list-box {
+	flex: 1;
+}
+
+.friend-item {
+	background-color: #fff;
+	border-radius: 16px;
+	padding: 18px 16px;
+	margin-bottom: 12px;
+	display: flex;
+	align-items: center;
+}
+
+.friend-main {
+	flex: 1;
+}
+
+.friend-name {
+	font-size: 16px;
+	font-weight: 600;
+	color: #1f2937;
+}
+
+.friend-sub {
+	font-size: 13px;
+	color: #6b7280;
+	margin-top: 6px;
+}
+
+.friend-tag {
+	font-size: 13px;
+	padding: 6px 10px;
+	border-radius: 10px;
+}
+
+.normal-tag {
+	color: #7c3aed;
+	background-color: #ede9fe;
+}
+
+.checked-tag {
+	color: #fff;
+	background-color: #8b5cf6;
+}
+
+.disabled-tag {
+	color: #6b7280;
+	background-color: #f3f4f6;
+}
+
+.invite-btn {
+	margin-top: 12px;
+	background-color: #8b5cf6;
+	border-radius: 12px;
+	padding: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.invite-btn-text {
+	color: #fff;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.empty-state {
+	padding-top: 80px;
+	text-align: center;
+}
+
+.empty-text {
+	color: #999;
+	font-size: 16px;
+}
+</style>
+
+
+

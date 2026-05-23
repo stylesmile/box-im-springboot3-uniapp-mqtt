@@ -1,0 +1,508 @@
+﻿<script setup lang="uts">
+import http from '../../common/request.js'
+import { MESSAGE_TYPE } from '../../common/enums.js'
+import { isRtcGroup, isRtcPrivate } from '../../common/messageType.js'
+import { initAppSession, setActiveChat, clearActiveChat, resetConversationUnread, recordSentMessage } from '../../store/index.uts'
+
+var chatType: string = "PRIVATE"
+var targetId: string = ""
+var pageTitle: string = "聊天"
+var selfUserId: any = 0
+var selfInfo: any = {
+	id: 0,
+	userName: "",
+	nickName: ""
+}
+var targetInfo: any = {
+	id: 0,
+	userName: "",
+	nickName: "",
+	name: "",
+	showGroupName: ""
+}
+var groupMembers: Array<any> = []
+var messageText: string = ""
+var messageList: Array<any> = []
+var scrollAnchor: string = ""
+var pageLoading: boolean = true
+
+onLoad((options: any) => {
+	chatType = options.type != null ? String(options.type) : "PRIVATE"
+	targetId = options.targetId != null ? String(options.targetId) : ""
+	pageTitle = options.title != null ? decodeURIComponent(String(options.title)) : "聊天"
+	bindMessageListeners()
+	initAppSession().finally(() => {
+		loadSelfInfo()
+		loadTargetInfo()
+		loadMessages()
+		setActiveChat(chatType, targetId)
+		refreshTitle()
+	})
+})
+
+onShow(() => {
+	setActiveChat(chatType, targetId)
+	markReaded()
+	scrollToBottom()
+})
+
+onUnload(() => {
+	uni.$off('MQTT_PRIVATE_MESSAGE', onPrivateMqttMessage)
+	uni.$off('MQTT_GROUP_MESSAGE', onGroupMqttMessage)
+	clearActiveChat()
+})
+
+function bindMessageListeners(): void {
+	uni.$on('MQTT_PRIVATE_MESSAGE', onPrivateMqttMessage)
+	uni.$on('MQTT_GROUP_MESSAGE', onGroupMqttMessage)
+}
+
+function onPrivateMqttMessage(message: any): void {
+	if (chatType != "PRIVATE" || !isPrivateChatMessage(message)) {
+		return
+	}
+	if (message.type == MESSAGE_TYPE.LOADING || message.type == MESSAGE_TYPE.READED || message.type == MESSAGE_TYPE.RECEIPT) {
+		return
+	}
+	if (isRtcPrivate(message.type)) {
+		return
+	}
+	appendMessage(message)
+	markReaded()
+}
+
+function onGroupMqttMessage(message: any): void {
+	if (chatType != "GROUP" || String(message.groupId || "") != targetId) {
+		return
+	}
+	if (message.type == MESSAGE_TYPE.LOADING || message.type == MESSAGE_TYPE.READED || message.type == MESSAGE_TYPE.RECEIPT) {
+		return
+	}
+	if (isRtcGroup(message.type)) {
+		return
+	}
+	appendMessage(message)
+	markReaded()
+}
+
+function isPrivateChatMessage(message: any): boolean {
+	const sendId = String(message.sendId || "")
+	const recvId = String(message.recvId || "")
+	return sendId == targetId || recvId == targetId
+}
+
+function loadSelfInfo(): void {
+	http({
+		url: '/user/self',
+		method: 'GET'
+	}).then((data: any) => {
+		selfInfo = data || selfInfo
+		selfUserId = data ? data.id : 0
+	}).catch(() => {})
+}
+
+function loadTargetInfo(): void {
+	if (chatType == "GROUP") {
+		loadGroupInfo()
+		loadGroupMembers()
+		return
+	}
+	loadFriendInfo()
+}
+
+function loadFriendInfo(): void {
+	http({
+		url: '/user/find/' + targetId,
+		method: 'GET'
+	}).then((data: any) => {
+		targetInfo = data || targetInfo
+		refreshTitle()
+	}).catch(() => {})
+}
+
+function loadGroupInfo(): void {
+	http({
+		url: '/group/find/' + targetId,
+		method: 'GET'
+	}).then((data: any) => {
+		targetInfo = data || targetInfo
+		refreshTitle()
+	}).catch(() => {})
+}
+
+function loadGroupMembers(): void {
+	http({
+		url: '/group/members/' + targetId,
+		method: 'GET'
+	}).then((members: Array<any>) => {
+		groupMembers = []
+		for (let i = 0; i < members.length; i++) {
+			const item = members[i]
+			if (!item.quit) {
+				groupMembers.push(item)
+			}
+		}
+		refreshTitle()
+	}).catch(() => {})
+}
+
+function refreshTitle(): void {
+	if (chatType == "GROUP") {
+		const groupName = targetInfo.showGroupName || targetInfo.name || pageTitle || "群聊"
+		pageTitle = groupMembers.length > 0 ? groupName + "(" + String(groupMembers.length) + ")" : groupName
+	} else {
+		pageTitle = targetInfo.nickName || targetInfo.userName || pageTitle || "聊天"
+	}
+	uni.setNavigationBarTitle({
+		title: pageTitle
+	})
+}
+
+function loadMessages(): void {
+	if (targetId == "") {
+		pageLoading = false
+		return
+	}
+	pageLoading = true
+	const url = chatType == "GROUP"
+		? '/message/group/history?groupId=' + targetId + '&page=1&size=50'
+		: '/message/private/history?friendId=' + targetId + '&page=1&size=50'
+	http({
+		url: url,
+		method: 'GET'
+	}).then((data: Array<any>) => {
+		messageList = sortMessages(data || [])
+		pageLoading = false
+		markReaded()
+		scrollToBottom()
+	}).catch(() => {
+		pageLoading = false
+	})
+}
+
+function sortMessages(list: Array<any>): Array<any> {
+	list.sort((a: any, b: any): number => {
+		return Number(a.sendTime || 0) - Number(b.sendTime || 0)
+	})
+	return list
+}
+
+function markReaded(): void {
+	if (targetId == "") {
+		return
+	}
+	const url = chatType == "GROUP"
+		? '/message/group/readed?groupId=' + targetId
+		: '/message/private/readed?friendId=' + targetId
+	http({
+		url: url,
+		method: 'PUT'
+	}).then(() => {
+		resetConversationUnread(chatType, targetId)
+	}).catch(() => {})
+}
+
+function hasMessage(message: any): boolean {
+	if (!message || !message.id) {
+		return false
+	}
+	for (let i = 0; i < messageList.length; i++) {
+		if (messageList[i].id == message.id) {
+			return true
+		}
+	}
+	return false
+}
+
+function appendMessage(message: any): void {
+	if (hasMessage(message)) {
+		return
+	}
+	message.selfSend = isSelfMessage(message)
+	messageList.push(message)
+	messageList = sortMessages(messageList)
+	scrollToBottom()
+}
+
+function isSelfMessage(message: any): boolean {
+	return String(message.sendId || "") == String(selfUserId || "") || !!message.selfSend
+}
+
+function parseMessageContent(message: any): any {
+	const content = String(message.content || "")
+	if (content == "") {
+		return null
+	}
+	if (content.substring(0, 1) != "{" && content.substring(0, 1) != "[") {
+		return null
+	}
+	try {
+		return JSON.parse(content)
+	} catch (e) {
+		return null
+	}
+}
+
+function formatMessage(message: any): string {
+	if (message.type == MESSAGE_TYPE.RECALL) {
+		return String(message.content || "消息已撤回")
+	}
+	if (message.type == MESSAGE_TYPE.IMAGE) {
+		return "[图片]"
+	}
+	if (message.type == MESSAGE_TYPE.AUDIO) {
+		return "[语音]"
+	}
+	if (message.type == MESSAGE_TYPE.VIDEO) {
+		return "[视频]"
+	}
+	if (message.type == MESSAGE_TYPE.FILE) {
+		const data = parseMessageContent(message)
+		if (data && data.name) {
+			return "[文件] " + String(data.name)
+		}
+		return "[文件]"
+	}
+	if (isRtcPrivate(message.type) || isRtcGroup(message.type)) {
+		return "[音视频通话消息]"
+	}
+	return String(message.content || "")
+}
+
+function messageSender(message: any): string {
+	if (isSelfMessage(message)) {
+		return "我"
+	}
+	if (chatType == "GROUP") {
+		for (let i = 0; i < groupMembers.length; i++) {
+			const item = groupMembers[i]
+			if (String(item.userId || "") == String(message.sendId || "")) {
+				return String(item.showNickName || item.nickName || item.userName || "群成员")
+			}
+		}
+		return String(message.sendNickName || message.showNickName || "群成员")
+	}
+	return String(targetInfo.nickName || targetInfo.userName || message.sendNickName || "瀵规柟")
+}
+
+function sendMessage(): void {
+	const content = messageText.trim()
+	if (content == "") {
+		uni.showToast({
+			title: "不能发送空消息",
+			icon: "none"
+		})
+		return
+	}
+	const data: any = {
+		content: content,
+		type: MESSAGE_TYPE.TEXT
+	}
+	if (chatType == "GROUP") {
+		data.groupId = targetId
+	} else {
+		data.recvId = targetId
+	}
+	http({
+		url: chatType == "GROUP" ? '/message/group/send' : '/message/private/send',
+		method: 'POST',
+		data: data
+	}).then((message: any) => {
+		message.selfSend = true
+		appendMessage(message)
+		recordSentMessage(chatType, targetId, message)
+		messageText = ""
+		scrollToBottom()
+	}).catch(() => {})
+}
+
+function scrollToBottom(): void {
+	scrollAnchor = ""
+	setTimeout(() => {
+		scrollAnchor = "msg-bottom"
+	}, 30)
+}
+
+function goBack(): void {
+	const pages = getCurrentPages()
+	if (pages.length > 1) {
+		uni.navigateBack()
+		return
+	}
+	uni.switchTab({
+		url: '/pages/chat/chat'
+	})
+}
+
+function showMore(): void {
+	if (chatType == "GROUP") {
+		uni.navigateTo({
+			url: '/pages/group/group-info?id=' + targetId
+		})
+		return
+	}
+	uni.navigateTo({
+		url: '/pages/common/user-info?id=' + targetId
+	})
+}
+</script>
+
+<template>
+	<view class="page chat-box">
+		<view class="header">
+			<text class="header-btn" @click="goBack">< 返回</text>
+			<text class="title">{{ pageTitle }}</text>
+			<text class="header-btn" @click="showMore">详情</text>
+		</view>
+
+		<scroll-view class="message-list" scroll-y="true" :scroll-into-view="scrollAnchor">
+			<view v-for="message in messageList" :key="message.id || message.sendTime" class="message-row" :class="isSelfMessage(message) ? 'self-row' : 'other-row'">
+				<view :id="'msg-' + (message.id || message.sendTime)" class="message-bubble" :class="isSelfMessage(message) ? 'self-bubble' : 'other-bubble'">
+					<text class="message-sender">{{ messageSender(message) }}</text>
+					<text class="message-content">{{ formatMessage(message) }}</text>
+				</view>
+			</view>
+
+			<view v-if="pageLoading" class="empty-tip">
+				<text class="empty-text">消息加载中...</text>
+			</view>
+			<view v-else-if="messageList.length == 0" class="empty-tip">
+				<text class="empty-text">暂无消息，开始聊天吧</text>
+			</view>
+			<view id="msg-bottom"></view>
+		</scroll-view>
+
+		<view class="bottom-bar">
+			<input class="input" type="text" v-model="messageText" placeholder="输入消息" confirm-type="send" @confirm="sendMessage" />
+			<view class="send-btn" @click="sendMessage">
+				<text class="send-btn-text">发送</text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<style>
+.chat-box {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	background-color: #f5f3ff;
+}
+
+.header {
+	height: 52px;
+	padding: 0 16px;
+	background-color: #fff;
+	border-bottom: 1px solid #ede9fe;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.header-btn {
+	font-size: 14px;
+	color: #7c3aed;
+	width: 56px;
+}
+
+.title {
+	flex: 1;
+	text-align: center;
+	font-size: 16px;
+	font-weight: 600;
+	color: #1f2937;
+}
+
+.message-list {
+	flex: 1;
+	padding: 16px;
+}
+
+.message-row {
+	display: flex;
+	margin-bottom: 12px;
+}
+
+.self-row {
+	justify-content: flex-end;
+}
+
+.other-row {
+	justify-content: flex-start;
+}
+
+.message-bubble {
+	max-width: 280px;
+	border-radius: 14px;
+	padding: 10px 12px;
+}
+
+.self-bubble {
+	background-color: #8b5cf6;
+}
+
+.other-bubble {
+	background-color: #fff;
+}
+
+.message-sender {
+	font-size: 12px;
+	margin-bottom: 4px;
+	color: #6b7280;
+}
+
+.message-content {
+	font-size: 15px;
+	line-height: 1.5;
+	color: #1f2937;
+}
+
+.self-bubble .message-sender,
+.self-bubble .message-content {
+	color: #fff;
+}
+
+.empty-tip {
+	text-align: center;
+	padding-top: 100px;
+}
+
+.empty-text {
+	color: #6b7280;
+	font-size: 16px;
+}
+
+.bottom-bar {
+	display: flex;
+	padding: 10px;
+	border-top: 1px solid #ddd6fe;
+	background-color: #fff;
+}
+
+.bottom-bar .input {
+	flex: 1;
+	border: 2px solid #ddd6fe;
+	border-radius: 20px;
+	padding: 12px 16px;
+	background-color: #f5f3ff;
+	margin-right: 10px;
+	color: #1f2937;
+}
+
+.send-btn {
+	background-color: #8b5cf6;
+	border-radius: 20px;
+	padding: 10px 20px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.send-btn-text {
+	color: #fff;
+	font-size: 14px;
+	font-weight: 600;
+}
+</style>
+
+

@@ -1,0 +1,280 @@
+﻿<script setup lang="uts">
+import http from '../../common/request.js'
+import { exitAppSession } from '../../store/index.uts'
+
+var userInfo: any = {
+	userName: "",
+	nickName: "",
+	signature: "",
+	headImage: ""
+}
+
+onLoad(() => {
+	loadUserInfo()
+})
+
+onShow(() => {
+	loadUserInfo()
+})
+
+function loadUserInfo(): void {
+	http({
+		url: '/user/self',
+		method: 'GET'
+	}).then((data: any) => {
+		if (!data) {
+			return
+		}
+		userInfo.userName = data.userName || ""
+		userInfo.nickName = data.nickName || ""
+		userInfo.signature = data.signature || ""
+		userInfo.headImage = data.headImage || ""
+	}).catch(() => {})
+}
+
+function editProfile(): void {
+	uni.navigateTo({
+		url: "/pages/mine/mine-edit"
+	})
+}
+
+function modifyPassword(): void {
+	uni.navigateTo({
+		url: "/pages/mine/mine-password"
+	})
+}
+
+function logout(): void {
+	uni.showModal({
+		title: "纭閫€鍑?,
+		content: "閫€鍑哄悗闇€瑕侀噸鏂扮櫥褰曪紝鏄惁缁х画锛?,
+		success: (res) => {
+			if (!res.confirm) {
+				return
+			}
+			exitAppSession()
+		}
+	})
+}
+
+function getAvatarLetter(): string {
+	const name = userInfo.nickName || userInfo.userName || "IM"
+	return name.substring(0, 1).toUpperCase()
+}
+</script>
+
+<template>
+	<view class="page">
+		<view class="header-bg"></view>
+		<view class="profile-card">
+			<view class="avatar-wrap">
+				<view class="avatar">
+					<text class="avatar-letter">{{ getAvatarLetter() }}</text>
+				</view>
+			</view>
+			<text class="nickname">{{ userInfo.nickName || userInfo.userName || "鏈櫥褰? }}</text>
+			<text class="account">@{{ userInfo.userName || "--" }}</text>
+			<text class="signature" v-if="userInfo.signature">{{ userInfo.signature }}</text>
+			<text class="signature hint" v-else>杩欎釜浜哄緢鎳掞紝浠€涔堥兘娌″啓</text>
+			<view class="edit-profile-btn" @click="editProfile">
+				<text class="edit-profile-text">缂栬緫璧勬枡</text>
+			</view>
+		</view>
+
+		<view class="section">
+			<view class="menu-card">
+				<view class="menu-item" @click="modifyPassword">
+					<view class="menu-item-left">
+						<view class="menu-icon-wrap icon-password">
+							<text class="menu-icon">馃攽</text>
+						</view>
+						<text class="menu-label">淇敼瀵嗙爜</text>
+					</view>
+					<text class="menu-arrow">鈥?/text>
+				</view>
+				<view class="menu-divider"></view>
+				<view class="menu-item" @click="logout">
+					<view class="menu-item-left">
+						<view class="menu-icon-wrap icon-logout">
+							<text class="menu-icon">馃毆</text>
+						</view>
+						<text class="menu-label danger-text">閫€鍑虹櫥褰?/text>
+					</view>
+					<text class="menu-arrow">鈥?/text>
+				</view>
+			</view>
+		</view>
+
+		<view class="app-version">
+			<text class="version-text">鐩掑瓙IM v1.0</text>
+		</view>
+	</view>
+</template>
+
+<style>
+.page {
+	background-color: #f0eeff;
+	height: 100%;
+}
+
+.header-bg {
+	height: 200px;
+	background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 40%, #a78bfa 100%);
+	border-radius: 0 0 40px 40px;
+}
+
+.profile-card {
+	background-color: #ffffff;
+	margin: -120px 20px 20px;
+	border-radius: 24px;
+	padding: 32px 24px 28px;
+	box-shadow: 0 8px 32px rgba(124, 58, 237, 0.12);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.avatar-wrap {
+	margin-bottom: 16px;
+}
+
+.avatar {
+	width: 80px;
+	height: 80px;
+	border-radius: 50%;
+	background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 3px solid #ffffff;
+	box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+}
+
+.avatar-letter {
+	font-size: 32px;
+	font-weight: 700;
+	color: #ffffff;
+}
+
+.nickname {
+	font-size: 22px;
+	font-weight: 700;
+	color: #1f2937;
+	margin-top: 4px;
+	text-align: center;
+}
+
+.account {
+	font-size: 14px;
+	color: #8b5cf6;
+	font-weight: 500;
+	margin-top: 4px;
+	text-align: center;
+}
+
+.signature {
+	font-size: 13px;
+	color: #6b7280;
+	margin-top: 10px;
+	text-align: center;
+	line-height: 20px;
+	padding: 0 12px;
+}
+
+.signature.hint {
+	color: #9ca3af;
+	font-style: italic;
+}
+
+.edit-profile-btn {
+	margin-top: 20px;
+	padding: 10px 32px;
+	border-radius: 50px;
+	background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+}
+
+.edit-profile-text {
+	color: #ffffff;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.section {
+	padding: 0 20px;
+}
+
+.menu-card {
+	background-color: #ffffff;
+	border-radius: 20px;
+	padding: 4px 0;
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+.menu-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 18px 20px;
+}
+
+.menu-item-left {
+	display: flex;
+	align-items: center;
+}
+
+.menu-icon-wrap {
+	width: 38px;
+	height: 38px;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-right: 14px;
+}
+
+.icon-password {
+	background-color: #f5f3ff;
+}
+
+.icon-logout {
+	background-color: #fef2f2;
+}
+
+.menu-icon {
+	font-size: 18px;
+}
+
+.menu-label {
+	font-size: 16px;
+	color: #1f2937;
+	font-weight: 500;
+}
+
+.danger-text {
+	color: #dc2626;
+}
+
+.menu-arrow {
+	font-size: 22px;
+	color: #d1d5db;
+	font-weight: 400;
+}
+
+.menu-divider {
+	height: 1px;
+	background-color: #f3f4f6;
+	margin: 0 20px;
+}
+
+.app-version {
+	margin-top: 32px;
+	text-align: center;
+}
+
+.version-text {
+	font-size: 12px;
+	color: #9ca3af;
+}
+</style>
+
+

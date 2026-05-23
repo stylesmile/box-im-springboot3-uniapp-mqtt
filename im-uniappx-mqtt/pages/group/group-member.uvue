@@ -1,0 +1,186 @@
+<script setup lang="uts">
+import http from '../../common/request.js'
+import { syncSessionData } from '../../store/index.uts'
+
+var groupId: string = ""
+var selfUserId: any = 0
+var ownerId: any = 0
+var searchText: string = ""
+var memberList: Array<any> = []
+
+onLoad((options: any) => {
+	groupId = options.id != null ? String(options.id) : ""
+	loadSelfInfo()
+	loadGroupInfo()
+	loadMembers()
+})
+
+function loadSelfInfo(): void {
+	http({
+		url: '/user/self',
+		method: 'GET'
+	}).then((data: any) => {
+		selfUserId = data.id
+	}).catch(() => {})
+}
+
+function loadGroupInfo(): void {
+	http({
+		url: '/group/find/' + groupId,
+		method: 'GET'
+	}).then((group: any) => {
+		ownerId = group.ownerId
+	}).catch(() => {})
+}
+
+function loadMembers(): void {
+	http({
+		url: '/group/members/' + groupId,
+		method: 'GET'
+	}).then((members: Array<any>) => {
+		memberList = []
+		for (let i = 0; i < members.length; i++) {
+			const item = members[i]
+			if (!item.quit) {
+				memberList.push(item)
+			}
+		}
+	}).catch(() => {})
+}
+
+function canKick(member: any): boolean {
+	return ownerId == selfUserId && member.userId != selfUserId
+}
+
+function showMember(member: any): boolean {
+	if (!searchText) {
+		return true
+	}
+	return member.showNickName && member.showNickName.indexOf(searchText) >= 0
+}
+
+function kick(member: any): void {
+	uni.showModal({
+		title: "确认移出",
+		content: "确定移出该成员吗？",
+		success: (res) => {
+			if (!res.confirm) {
+				return
+			}
+			http({
+				url: '/group/kick/' + groupId + '?userId=' + member.userId,
+				method: 'DELETE'
+			}).then(() => {
+				syncSessionData()
+				uni.showToast({
+					title: "已移出群聊",
+					icon: "success"
+				})
+				loadMembers()
+			}).catch(() => {})
+		}
+	})
+}
+
+function openUserInfo(userId: any): void {
+	uni.navigateTo({
+		url: '/pages/common/user-info?id=' + userId
+	})
+}
+</script>
+
+<template>
+	<view class="page group-member">
+		<input class="search-input" type="text" v-model="searchText" placeholder="搜索群成员昵称" />
+		<scroll-view class="list-box" scroll-y="true">
+			<view v-for="member in memberList" :key="member.userId" v-show="showMember(member)" class="member-item" @click="openUserInfo(member.userId)">
+				<view class="member-main">
+					<text class="member-name">{{ member.showNickName }}</text>
+					<text class="member-sub">ID：{{ member.userId }}</text>
+				</view>
+				<view v-if="canKick(member)" class="kick-btn" @click.stop="kick(member)">
+					<text class="kick-btn-text">移出</text>
+				</view>
+			</view>
+
+			<view v-if="memberList.length == 0" class="empty-state">
+				<text class="empty-text">暂无群成员</text>
+			</view>
+		</scroll-view>
+	</view>
+</template>
+
+<style>
+.group-member {
+	padding: 20px;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	background-color: #f5f3ff;
+}
+
+.search-input {
+	border: 2px solid #ddd6fe;
+	border-radius: 12px;
+	padding: 14px 16px;
+	background-color: #fff;
+	color: #1f2937;
+	margin-bottom: 16px;
+}
+
+.list-box {
+	flex: 1;
+}
+
+.member-item {
+	background-color: #fff;
+	border-radius: 16px;
+	padding: 18px 16px;
+	margin-bottom: 12px;
+	display: flex;
+	align-items: center;
+}
+
+.member-main {
+	flex: 1;
+}
+
+.member-name {
+	font-size: 16px;
+	font-weight: 600;
+	color: #1f2937;
+}
+
+.member-sub {
+	font-size: 13px;
+	color: #6b7280;
+	margin-top: 6px;
+}
+
+.kick-btn {
+	background-color: #ef4444;
+	border-radius: 10px;
+	padding: 8px 14px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.kick-btn-text {
+	color: #fff;
+	font-size: 14px;
+}
+
+.empty-state {
+	padding-top: 80px;
+	text-align: center;
+}
+
+.empty-text {
+	color: #999;
+	font-size: 16px;
+}
+</style>
+
+
+

@@ -1,0 +1,150 @@
+{
+    "easycom": {
+        "autoscan": true
+    },
+    "pages": [
+        {
+            "path": "pages/login/login",
+            "style": {
+                "navigationBarTitleText": "登录",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/register/register",
+            "style": {
+                "navigationBarTitleText": "注册",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/chat/chat",
+            "style": {
+                "navigationBarTitleText": "消息",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/chat/chat-box",
+            "style": {
+                "navigationBarTitleText": "聊天",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/friend/friend",
+            "style": {
+                "navigationBarTitleText": "好友",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/friend/friend-add",
+            "style": {
+                "navigationBarTitleText": "添加好友",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/group/group",
+            "style": {
+                "navigationBarTitleText": "群聊",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/group/group-info",
+            "style": {
+                "navigationBarTitleText": "群信息",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/group/group-edit",
+            "style": {
+                "navigationBarTitleText": "编辑群",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/group/group-invite",
+            "style": {
+                "navigationBarTitleText": "邀请成员",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/group/group-member",
+            "style": {
+                "navigationBarTitleText": "群成员",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/mine/mine",
+            "style": {
+                "navigationBarTitleText": "我的",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/mine/mine-edit",
+            "style": {
+                "navigationBarTitleText": "编辑资料",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/mine/mine-password",
+            "style": {
+                "navigationBarTitleText": "修改密码",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        },
+        {
+            "path": "pages/common/user-info",
+            "style": {
+                "navigationBarTitleText": "用户信息",
+                "navigationBarBackgroundColor": "#8b5cf6"
+            }
+        }
+    ],
+    "globalStyle": {
+        "navigationBarTitleText": "BoxIM",
+        "navigationBarTextStyle": "white",
+        "navigationBarBackgroundColor": "#8b5cf6",
+        "backgroundColor": "#f5f3ff"
+    },
+    "tabBar": {
+        "color": "#6b7280",
+        "selectedColor": "#8b5cf6",
+        "borderStyle": "white",
+        "backgroundColor": "#ffffff",
+        "list": [
+            {
+                "pagePath": "pages/chat/chat",
+                "iconPath": "static/tarbar/chat.png",
+                "selectedIconPath": "static/tarbar/chat_active.png",
+                "text": "消息"
+            },
+            {
+                "pagePath": "pages/friend/friend",
+                "iconPath": "static/tarbar/friend.png",
+                "selectedIconPath": "static/tarbar/friend_active.png",
+                "text": "好友"
+            },
+            {
+                "pagePath": "pages/group/group",
+                "iconPath": "static/tarbar/group.png",
+                "selectedIconPath": "static/tarbar/group_active.png",
+                "text": "群聊"
+            },
+            {
+                "pagePath": "pages/mine/mine",
+                "iconPath": "static/tarbar/mine.png",
+                "selectedIconPath": "static/tarbar/mine_active.png",
+                "text": "我的"
+            }
+        ]
+    }
+}

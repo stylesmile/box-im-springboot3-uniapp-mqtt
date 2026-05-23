@@ -1,0 +1,172 @@
+<script setup lang="uts">
+import http from '../../common/request.js'
+
+var searchText: string = ""
+var friendList: Array<any> = []
+
+onLoad(() => {
+	loadFriends()
+})
+
+onShow(() => {
+	loadFriends()
+})
+
+function loadFriends(): void {
+	http({
+		url: '/friend/list',
+		method: 'GET'
+	}).then((data: Array<any>) => {
+		friendList = []
+		for (let i = 0; i < data.length; i++) {
+			const item = data[i]
+			if (!item.deleted) {
+				friendList.push(item)
+			}
+		}
+	}).catch(() => {})
+}
+
+function addFriend(): void {
+	uni.navigateTo({
+		url: "/pages/friend/friend-add"
+	})
+}
+
+function openUserInfo(friendId: any): void {
+	uni.navigateTo({
+		url: "/pages/common/user-info?id=" + friendId
+	})
+}
+
+function showFriend(friend: any): boolean {
+	if (!searchText) {
+		return true
+	}
+	return (friend.nickName && friend.nickName.indexOf(searchText) >= 0) || (friend.userName && friend.userName.indexOf(searchText) >= 0)
+}
+</script>
+
+<template>
+	<view class="page friend">
+		<view class="toolbar">
+			<input class="search-input" type="text" v-model="searchText" placeholder="鎼滅储濂藉弸鏄电О鎴栬处鍙? />
+			<view class="add-btn" @click="addFriend">
+				<text class="add-text">+ 娣诲姞濂藉弸</text>
+			</view>
+		</view>
+
+		<scroll-view class="list-box" scroll-y="true">
+			<view v-for="friend in friendList" :key="friend.id" v-show="showFriend(friend)" class="friend-item" @click="openUserInfo(friend.id)">
+				<view class="friend-main">
+					<text class="friend-name">{{ friend.nickName || friend.userName }}</text>
+					<text class="friend-sub">璐﹀彿锛歿{ friend.userName || friend.id }}</text>
+				</view>
+				<text class="friend-status" :class="friend.online ? 'online' : 'offline'">{{ friend.online ? '鍦ㄧ嚎' : '绂荤嚎' }}</text>
+			</view>
+
+			<view v-if="friendList.length == 0" class="empty-state">
+				<text class="empty-text">鏆傛棤濂藉弸锛屽揩鍘绘坊鍔犲惂</text>
+			</view>
+		</scroll-view>
+	</view>
+</template>
+
+<style>
+.friend {
+	padding: 20px;
+	background-color: #f5f3ff;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+}
+
+.toolbar {
+	display: flex;
+	align-items: center;
+	margin-bottom: 16px;
+}
+
+.search-input {
+	flex: 1;
+	border: 2px solid #ddd6fe;
+	border-radius: 12px;
+	padding: 14px 16px;
+	background-color: #fff;
+	color: #1f2937;
+	margin-right: 10px;
+}
+
+.add-btn {
+	background-color: #8b5cf6;
+	color: #fff;
+	padding: 12px 14px;
+	text-align: center;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.add-text {
+	color: #fff;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.list-box {
+	flex: 1;
+}
+
+.friend-item {
+	background-color: #fff;
+	border-radius: 16px;
+	padding: 18px 16px;
+	margin-bottom: 12px;
+	display: flex;
+	align-items: center;
+}
+
+.friend-main {
+	flex: 1;
+}
+
+.friend-name {
+	font-size: 16px;
+	font-weight: 600;
+	color: #1f2937;
+}
+
+.friend-sub {
+	margin-top: 6px;
+	font-size: 13px;
+	color: #6b7280;
+}
+
+.friend-status {
+	font-size: 13px;
+	padding: 6px 10px;
+	border-radius: 10px;
+}
+
+.online {
+	color: #16a34a;
+	background-color: #dcfce7;
+}
+
+.offline {
+	color: #6b7280;
+	background-color: #f3f4f6;
+}
+
+.empty-state {
+	text-align: center;
+	margin-top: 100px;
+}
+
+.empty-text {
+	color: #6b7280;
+	font-size: 16px;
+}
+</style>
+

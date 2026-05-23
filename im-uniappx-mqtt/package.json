@@ -1,0 +1,93 @@
+{
+    "id": "box-im-uniappx",
+    "name": "box-im-uniappx",
+    "displayName": "BoxIM UniAppX",
+    "version": "1.0.0",
+    "description": "BoxIM 即时通讯 - UniAppX 版本",
+    "repository": "",
+    "keywords": [
+        "uniapp-x",
+        "boxim",
+        "chat",
+        "即时通讯"
+    ],
+    "author": "",
+    "license": "MIT",
+    "dependencies": {
+        "js-audio-recorder": "^1.0.7",
+        "mqtt": "^5.10.1",
+        "pinyin-pro": "^3.23.1"
+    },
+    "engines": {
+        "HBuilderX": "^3.99"
+    },
+    "dcloudext": {
+        "sale": {
+            "regular": {
+                "price": "0.00"
+            },
+            "sourcecode": {
+                "price": "0.00"
+            }
+        },
+        "contact": {
+            "qq": ""
+        },
+        "declaration": {
+            "ads": "无",
+            "data": "不采集任何数据",
+            "permissions": "- android.permission.INTERNET \n- android.permission.READ_EXTERNAL_STORAGE \n- android.permission.WRITE_EXTERNAL_STORAGE \n- android.permission.ACCESS_FINE_LOCATION \n- android.permission.ACCESS_COARSE_LOCATION \n- android.permission.ACCESS_NETWORK_STATE \n- android.permission.READ_MEDIA_IMAGES \n- android.permission.READ_MEDIA_VIDEO \n- android.permission.READ_MEDIA_VISUAL_USER_SELECTED \n- android.permission.CAMERA \n- android.permission.READ_PHONE_STATE \n- android.permission.REQUEST_INSTALL_PACKAGES"
+        },
+        "npmurl": "",
+        "type": "uniapp-template-project"
+    },
+    "uni_modules": {
+        "dependencies": [],
+        "encrypt": [],
+        "platforms": {
+            "cloud": {
+                "tcb": "y",
+                "aliyun": "y"
+            },
+            "client": {
+                "App": {
+                    "app-vue": "n",
+                    "app-nvue": "n",
+                    "app-uvue": "y"
+                },
+                "H5-mobile": {
+                    "Safari": "n",
+                    "Android Browser": "n",
+                    "微信浏览器(Android)": "n",
+                    "QQ浏览器(Android)": "n"
+                },
+                "H5-pc": {
+                    "Chrome": "n",
+                    "IE": "n",
+                    "Edge": "n",
+                    "Firefox": "n",
+                    "Safari": "n"
+                },
+                "小程序": {
+                    "微信": "n",
+                    "阿里": "n",
+                    "百度": "n",
+                    "字节跳动": "n",
+                    "QQ": "n",
+                    "京东": "n",
+                    "钉钉": "n",
+                    "快手": "n",
+                    "飞书": "n"
+                },
+                "快应用": {
+                    "华为": "n",
+                    "联盟": "n"
+                },
+                "Vue": {
+                    "vue2": "n",
+                    "vue3": "y"
+                }
+            }
+        }
+    }
+}

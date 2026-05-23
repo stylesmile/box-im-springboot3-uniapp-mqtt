@@ -1,0 +1,351 @@
+﻿<script setup lang="uts">
+import http from '../../common/request.js'
+import { syncSessionData } from '../../store/index.uts'
+
+var groupId: string = ""
+var selfUserId: any = 0
+var group: any = {
+	id: 0,
+	name: "",
+	notice: "",
+	ownerId: 0
+}
+var groupMembers: Array<any> = []
+
+onLoad((options: any) => {
+	groupId = options.id != null ? String(options.id) : ""
+	loadSelfInfo()
+	loadGroupInfo()
+	loadGroupMembers()
+})
+
+onShow(() => {
+	if (groupId != "") {
+		loadGroupInfo()
+		loadGroupMembers()
+	}
+})
+
+function loadSelfInfo(): void {
+	http({
+		url: '/user/self',
+		method: 'GET'
+	}).then((data: any) => {
+		selfUserId = data.id
+	}).catch(() => {})
+}
+
+function loadGroupInfo(): void {
+	http({
+		url: '/group/find/' + groupId,
+		method: 'GET'
+	}).then((data: any) => {
+		if (data == null) {
+			return
+		}
+		group.id = data.id || 0
+		group.name = data.name || ""
+		group.notice = data.notice || ""
+		group.ownerId = data.ownerId || 0
+		group.showGroupName = data.showGroupName || ""
+	}).catch(() => {})
+}
+
+function loadGroupMembers(): void {
+	http({
+		url: '/group/members/' + groupId,
+		method: 'GET'
+	}).then((members: Array<any>) => {
+		groupMembers = []
+		for (let i = 0; i < members.length; i++) {
+			const item = members[i]
+			if (!item.quit) {
+				groupMembers.push(item)
+			}
+		}
+	}).catch(() => {})
+}
+
+function isOwner(): boolean {
+	return group.ownerId == selfUserId
+}
+
+function inviteMembers(): void {
+	uni.navigateTo({
+		url: '/pages/group/group-invite?id=' + groupId
+	})
+}
+
+function showMembers(): void {
+	uni.navigateTo({
+		url: '/pages/group/group-member?id=' + groupId
+	})
+}
+
+function editGroup(): void {
+	uni.navigateTo({
+		url: '/pages/group/group-edit?id=' + groupId
+	})
+}
+
+function sendMessage(): void {
+	const title = encodeURIComponent(String(group.showGroupName || group.name || "群聊"))
+	uni.navigateTo({
+		url: '/pages/chat/chat-box?type=GROUP&targetId=' + groupId + '&title=' + title
+	})
+}
+
+function quitGroup(): void {
+	const title = isOwner() ? "确认解散群聊？" : "确认退出群聊？"
+	const url = isOwner() ? '/group/delete/' + groupId : '/group/quit/' + groupId
+	uni.showModal({
+		title: "提示",
+		content: title,
+		success: (res) => {
+			if (!res.confirm) {
+				return
+			}
+			http({
+				url: url,
+				method: 'DELETE'
+			}).then(() => {
+				syncSessionData()
+				uni.showToast({
+					title: isOwner() ? "群聊已解散" : "已退出群聊",
+					icon: "success"
+				})
+				setTimeout(() => {
+					uni.switchTab({
+						url: '/pages/group/group'
+					})
+				}, 800)
+			}).catch(() => {})
+		}
+	})
+}
+</script>
+
+<template>
+	<view class="page group-info">
+		<view class="header">
+			<view class="group-avatar">
+				<text class="avatar-text">{{ (group.name || "G").substring(0, 1) }}</text>
+			</view>
+			<text class="group-name">{{ group.name || "群聊" }}</text>
+			<text class="group-notice">{{ group.notice || "暂无群公告" }}</text>
+		</view>
+		<view class="info-list">
+			<view class="info-item">
+				<text class="label">群ID</text>
+				<text class="value">{{ group.id || "--" }}</text>
+			</view>
+			<view class="info-item">
+				<text class="label">成员数</text>
+				<text class="value">{{ groupMembers.length }} 人</text>
+			</view>
+		</view>
+
+		<view class="member-card">
+			<view class="card-title-row">
+				<text class="card-title">群成员</text>
+				<text class="card-link" @click="showMembers">查看全部</text>
+			</view>
+			<view class="member-list">
+				<view v-for="(member, index) in groupMembers" :key="member.userId" v-show="index < 8" class="member-item">
+					<view class="member-avatar">
+						<text class="member-avatar-text">{{ (member.showNickName || "M").substring(0, 1) }}</text>
+					</view>
+					<text class="member-name">{{ member.showNickName }}</text>
+				</view>
+			</view>
+		</view>
+
+		<view class="action-bar">
+			<view class="primary-btn" @click="sendMessage">
+				<text class="primary-btn-text">发消息</text>
+			</view>
+			<view class="primary-btn" @click="inviteMembers">
+				<text class="primary-btn-text">邀请成员</text>
+			</view>
+			<view class="secondary-btn" @click="editGroup">
+				<text class="secondary-btn-text">编辑群资料</text>
+			</view>
+			<view class="danger-btn" @click="quitGroup">
+				<text class="danger-btn-text">{{ isOwner() ? "解散群聊" : "退出群聊" }}</text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<style>
+.group-info {
+    background-color: #f5f5f5;
+    height: 100%;
+}
+
+.header {
+    background-color: #fff;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.group-avatar {
+    width: 80px;
+    height: 80px;
+    background-color: #ede9fe;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.group-name {
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+}
+
+.group-notice {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.info-list {
+    margin-top: 20px;
+    background-color: #fff;
+}
+
+.info-item {
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+}
+
+.label {
+    font-size: 16px;
+    color: #666;
+}
+
+.value {
+    font-size: 16px;
+    color: #333;
+}
+
+.member-card {
+    margin-top: 20px;
+    background-color: #fff;
+    padding: 16px;
+}
+
+.card-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.card-link {
+    font-size: 14px;
+    color: #8b5cf6;
+}
+
+.member-list {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.member-item {
+    width: 25%;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.member-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    background-color: #ede9fe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.member-avatar-text {
+    color: #7c3aed;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.member-name {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #4b5563;
+}
+
+.action-bar {
+    padding: 20px;
+}
+
+.primary-btn {
+	background-color: #8b5cf6;
+	border-radius: 12px;
+	margin-bottom: 12px;
+	padding: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.primary-btn-text {
+	color: #fff;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.secondary-btn {
+	background-color: #ede9fe;
+	border-radius: 12px;
+	margin-bottom: 12px;
+	padding: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.secondary-btn-text {
+	color: #6d28d9;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.danger-btn {
+	background-color: #ef4444;
+	border-radius: 12px;
+	padding: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.danger-btn-text {
+	color: #fff;
+	font-size: 15px;
+	font-weight: 600;
+}
+</style>
+
+
+

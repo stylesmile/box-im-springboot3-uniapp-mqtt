@@ -1,0 +1,300 @@
+import http from '../common/request.js'
+import { mqttConnect, mqttDisconnect, setGroupIds, setUserId } from '../common/mqtt.js'
+
+type GlobalData = {
+	launchOptions: OnLaunchOptions | null
+	showOptions: OnShowOptions | null
+	lifeCycleNum: number
+	initializing: boolean
+	initialized: boolean
+	userInfo: any
+	friendList: Array<any>
+	groupList: Array<any>
+	conversations: Array<any>
+	activeChatKey: string
+}
+
+export var state: GlobalData = {
+	launchOptions: null,
+	showOptions: null,
+	lifeCycleNum: 0,
+	initializing: false,
+	initialized: false,
+	userInfo: null,
+	friendList: [],
+	groupList: [],
+	conversations: [],
+	activeChatKey: ""
+}
+
+export function updateGlobalData(key: string, value: any): void {
+	state[key] = value
+}
+
+export function setLifeCycleNum(value: number): void {
+	state.lifeCycleNum = value
+}
+
+export function checkSystemTheme(): void {}
+
+function conversationKey(chatType: string, targetId: any): string {
+	return chatType + "_" + String(targetId)
+}
+
+function trimMessageContent(content: any): string {
+	const text = String(content || "")
+	if (text == "") {
+		return ""
+	}
+	if (text.substring(0, 1) == "{" || text.substring(0, 1) == "[") {
+		return "[非文本消息]"
+	}
+	return text
+}
+
+function findConversationIndex(chatType: string, targetId: any): number {
+	const key = conversationKey(chatType, targetId)
+	for (let i = 0; i < state.conversations.length; i++) {
+		if (state.conversations[i].key == key) {
+			return i
+		}
+	}
+	return -1
+}
+
+function upsertConversation(item: any): void {
+	const idx = findConversationIndex(item.type, item.targetId)
+	if (idx >= 0) {
+		const oldItem = state.conversations[idx]
+		item.unreadCount = oldItem.unreadCount || 0
+		item.lastMessage = oldItem.lastMessage || ""
+		item.lastMessageTime = oldItem.lastMessageTime || 0
+		state.conversations[idx] = item
+	} else {
+		state.conversations.push(item)
+	}
+	sortConversations()
+}
+
+function sortConversations(): void {
+	state.conversations.sort((a: any, b: any): number => {
+		return Number(b.lastMessageTime || 0) - Number(a.lastMessageTime || 0)
+	})
+	refreshUnreadBadge()
+}
+
+export function isExpired(loginInfo: any): boolean {
+	if (!loginInfo || !loginInfo.expireTime) {
+		return true
+	}
+	return Number(loginInfo.expireTime) < new Date().getTime()
+}
+
+export function setActiveChat(chatType: string, targetId: any): void {
+	state.activeChatKey = conversationKey(chatType, targetId)
+	resetConversationUnread(chatType, targetId)
+}
+
+export function clearActiveChat(): void {
+	state.activeChatKey = ""
+}
+
+export function resetConversationUnread(chatType: string, targetId: any): void {
+	const idx = findConversationIndex(chatType, targetId)
+	if (idx >= 0) {
+		state.conversations[idx].unreadCount = 0
+		refreshUnreadBadge()
+	}
+}
+
+export function refreshUnreadBadge(): void {
+	let unread = 0
+	for (let i = 0; i < state.conversations.length; i++) {
+		unread += Number(state.conversations[i].unreadCount || 0)
+	}
+	if (unread > 0) {
+		uni.setTabBarBadge({
+			index: 0,
+			text: String(unread)
+		})
+	} else {
+		uni.removeTabBarBadge({
+			index: 0
+		})
+	}
+}
+
+function rebuildConversations(): void {
+	const cacheMap: any = {}
+	for (let i = 0; i < state.conversations.length; i++) {
+		const item = state.conversations[i]
+		cacheMap[item.key] = item
+	}
+
+	const nextList: Array<any> = []
+	for (let i = 0; i < state.friendList.length; i++) {
+		const friend = state.friendList[i]
+		const key = conversationKey("PRIVATE", friend.id)
+		const cache = cacheMap[key] || {}
+		nextList.push({
+			key: key,
+			type: "PRIVATE",
+			targetId: friend.id,
+			showName: friend.nickName || friend.userName,
+			avatar: friend.headImage || friend.headImageThumb || "",
+			lastMessage: cache.lastMessage || "",
+			lastMessageTime: cache.lastMessageTime || 0,
+			unreadCount: cache.unreadCount || 0
+		})
+	}
+
+	for (let i = 0; i < state.groupList.length; i++) {
+		const group = state.groupList[i]
+		const key = conversationKey("GROUP", group.id)
+		const cache = cacheMap[key] || {}
+		nextList.push({
+			key: key,
+			type: "GROUP",
+			targetId: group.id,
+			showName: group.showGroupName || group.name,
+			avatar: group.headImage || group.headImageThumb || "",
+			lastMessage: cache.lastMessage || "",
+			lastMessageTime: cache.lastMessageTime || 0,
+			unreadCount: cache.unreadCount || 0
+		})
+	}
+	state.conversations = nextList
+	sortConversations()
+}
+
+export function loadUserInfo(): Promise<any> {
+	return http({
+		url: '/user/self',
+		method: 'GET'
+	}).then((userInfo: any) => {
+		state.userInfo = userInfo
+		return userInfo
+	})
+}
+
+export function loadFriendList(): Promise<any> {
+	return http({
+		url: '/friend/list',
+		method: 'GET'
+	}).then((friends: Array<any>) => {
+		const list: Array<any> = []
+		for (let i = 0; i < friends.length; i++) {
+			const item = friends[i]
+			if (!item.deleted) {
+				list.push(item)
+			}
+		}
+		state.friendList = list
+		rebuildConversations()
+		return list
+	})
+}
+
+export function loadGroupList(): Promise<any> {
+	return http({
+		url: '/group/list',
+		method: 'GET'
+	}).then((groups: Array<any>) => {
+		const list: Array<any> = []
+		for (let i = 0; i < groups.length; i++) {
+			const item = groups[i]
+			if (!item.quit) {
+				list.push(item)
+			}
+		}
+		state.groupList = list
+		rebuildConversations()
+		return list
+	})
+}
+
+export function syncSessionData(): Promise<any> {
+	return Promise.all([loadUserInfo(), loadFriendList(), loadGroupList()]).then((res: Array<any>) => {
+		if (state.userInfo) {
+			setUserId(state.userInfo.id)
+		}
+		const ids: Array<any> = []
+		for (let i = 0; i < state.groupList.length; i++) {
+			ids.push(state.groupList[i].id)
+		}
+		setGroupIds(ids)
+		return res
+	})
+}
+
+export function initAppSession(): Promise<any> {
+	if (state.initializing) {
+		return Promise.resolve(true)
+	}
+	state.initializing = true
+	return syncSessionData().then(() => {
+		state.initialized = true
+		mqttConnect()
+		refreshUnreadBadge()
+		return true
+	}).finally(() => {
+		state.initializing = false
+	})
+}
+
+export function clearSessionState(): void {
+	state.userInfo = null
+	state.friendList = []
+	state.groupList = []
+	state.conversations = []
+	state.activeChatKey = ""
+	state.initialized = false
+	refreshUnreadBadge()
+}
+
+export function exitAppSession(): void {
+	mqttDisconnect()
+	uni.removeStorageSync("loginInfo")
+	clearSessionState()
+	uni.reLaunch({
+		url: '/pages/login/login'
+	})
+}
+
+export function updateConversationPreview(chatType: string, targetId: any, content: any, sendTime: any): void {
+	const idx = findConversationIndex(chatType, targetId)
+	if (idx >= 0) {
+		state.conversations[idx].lastMessage = trimMessageContent(content)
+		state.conversations[idx].lastMessageTime = Number(sendTime || new Date().getTime())
+		sortConversations()
+	}
+}
+
+export function recordSentMessage(chatType: string, targetId: any, message: any): void {
+	updateConversationPreview(chatType, targetId, message.content, message.sendTime)
+	resetConversationUnread(chatType, targetId)
+}
+
+export function handleIncomingPrivateMessage(message: any): void {
+	const mineId = state.userInfo ? state.userInfo.id : 0
+	const targetId = message.sendId == mineId ? message.recvId : message.sendId
+	updateConversationPreview("PRIVATE", targetId, message.content, message.sendTime)
+	if (state.activeChatKey != conversationKey("PRIVATE", targetId)) {
+		const idx = findConversationIndex("PRIVATE", targetId)
+		if (idx >= 0) {
+			state.conversations[idx].unreadCount = Number(state.conversations[idx].unreadCount || 0) + 1
+			refreshUnreadBadge()
+		}
+	}
+}
+
+export function handleIncomingGroupMessage(message: any): void {
+	updateConversationPreview("GROUP", message.groupId, message.content, message.sendTime)
+	if (state.activeChatKey != conversationKey("GROUP", message.groupId)) {
+		const idx = findConversationIndex("GROUP", message.groupId)
+		if (idx >= 0) {
+			state.conversations[idx].unreadCount = Number(state.conversations[idx].unreadCount || 0) + 1
+			refreshUnreadBadge()
+		}
+	}
+}
